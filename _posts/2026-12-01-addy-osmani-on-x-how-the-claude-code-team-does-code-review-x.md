@@ -11,6 +11,7 @@ tags:
 mathjax: false
 author: Geunyeong Cho
 published: true
+date: 2026-12-01 21:37:34 +0900
 ---
 원문 : [https://x.com/addyosmani/status/2114604912520921136?a=EQS9fIootJ77wlCqtIg&s=46](https://x.com/addyosmani/status/2114604912520921136?a=EQS9fIootJ77wlCqtIg&s=46)
 
