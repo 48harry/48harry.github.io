@@ -1,0 +1,61 @@
+name: Article Drafts
+
+# _drafts/_inbox.md에 붙여넣은 새 링크로 초안을 만들고, published: true로 바꾼 초안을 _posts로 옮겨 게시한다.
+# obsidian-git이 _drafts를 push할 때마다 돈다. 할 일이 없으면 바로 끝남.
+# 이 워크플로가 GITHUB_TOKEN으로 push한 커밋은 워크플로를 다시 트리거하지 않으므로 반복 실행되지 않음.
+on:
+  push:
+    branches: [main]
+    paths: ['_drafts/**']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '파일을 바꾸지 않고 로그로만 출력'
+        type: boolean
+        default: false
+
+concurrency:
+  group: article-drafts
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  drafts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests google-genai trafilatura pyyaml
+
+      - name: Make drafts and publish finished ones
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python scripts/article_draft.py
+
+      - name: Commit and push
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add _drafts/ _posts/
+          if git diff --staged --quiet; then
+            echo "바뀐 파일이 없습니다."
+          else
+            git commit -m "🤖 chore: article drafts (${{ github.run_number }})"
+            git pull --rebase origin main
+            git push
+          fi

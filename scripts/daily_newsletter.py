@@ -1,12 +1,8 @@
 import os
 import re
-import time
 from datetime import datetime, timezone, timedelta
 import requests
-from google import genai
-from google.genai import errors, types
-
-GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
+from gemini_util import call_gemini, make_client
 
 KST = timezone(timedelta(hours=9))
 now_kst = datetime.now(KST)
@@ -44,11 +40,7 @@ def fetch_quote():
 
 def generate_blog_post(articles, quote):
     """Gemini API로 블로그용 Jekyll Markdown만 생성"""
-    # timeout은 밀리초 단위(요청당 2분). SDK 자체 재시도는 끄고 call_gemini에서 직접 재시도
-    client = genai.Client(
-        api_key=GEMINI_API_KEY,
-        http_options=types.HttpOptions(timeout=120_000, retry_options=types.HttpRetryOptions(attempts=1)),
-    )
+    client = make_client()
     articles_text = "\n".join(
         [f"- 제목: {a['title']} / URL: {a['url']} / 점수: {a['score']}" for a in articles]
     )
@@ -101,60 +93,6 @@ keywords: ["키워드1", "키워드2", "키워드3", "키워드4"]
 """
     blog_md = call_gemini(client, prompt)
     return normalize_post(blog_md)
-
-
-# 기본 모델이 과부하(503)/한도초과(429)/없음(404)이면 API가 알려주는 다른 flash 모델로 넘어감
-PRIMARY_MODEL = "gemini-3.8-flash"
-RETRYABLE = {429, 500, 503, 504}
-SKIP_WORDS = ("preview", "exp", "image", "tts", "audio", "live", "embedding", "thinking")
-
-
-def fallback_models(client, limit=3):
-    """이 API 키로 쓸 수 있는 텍스트용 flash 모델을 최신 버전 순으로 반환"""
-    try:
-        names = [
-            m.name.removeprefix("models/")
-            for m in client.models.list()
-            if "generateContent" in (m.supported_actions or [])
-        ]
-    except Exception as e:
-        print(f"      모델 목록 조회 실패: {e}", flush=True)
-        return []
-    flash = sorted(
-        (n for n in names if "flash" in n and n != PRIMARY_MODEL and not any(w in n for w in SKIP_WORDS)),
-        reverse=True,
-    )
-    print(f"      대체 후보: {flash[:limit]}", flush=True)
-    return flash[:limit]
-
-
-def call_gemini(client, prompt, attempts_per_model=3):
-    last_error = None
-    models = [PRIMARY_MODEL]
-    tried_listing = False
-    while models:
-        model = models.pop(0)
-        for attempt in range(1, attempts_per_model + 1):
-            try:
-                print(f"      {model} 시도 {attempt}/{attempts_per_model}", flush=True)
-                text = client.models.generate_content(model=model, contents=prompt).text
-                if text and text.strip():
-                    return text.strip()
-                last_error = RuntimeError(f"{model}: 빈 응답")
-            except errors.APIError as e:
-                last_error = e
-                print(f"      → {e.code} {e.status}", flush=True)
-                if e.code not in RETRYABLE:
-                    break  # 404 등은 재시도해도 소용없음 → 다음 모델
-            except Exception as e:  # 타임아웃 등 네트워크 오류
-                last_error = e
-                print(f"      → {type(e).__name__}: {e}", flush=True)
-            if attempt < attempts_per_model:
-                time.sleep(15 * attempt)
-        if not models and not tried_listing:
-            tried_listing = True
-            models = fallback_models(client)
-    raise RuntimeError(f"모든 Gemini 모델 실패: {last_error}")
 
 
 def normalize_post(blog_md):
