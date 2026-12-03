@@ -14,7 +14,6 @@ hide-title: true
     <p class="profile-role">Industrial Engineering &amp; Applied AI @ Ajou University</p>
     <p class="profile-focus">Data, ML, Automation</p>
     <div class="profile-links">
-      <a class="profile-btn primary" href="https://app.notion.com/p/Geunyeong-Cho-30fe1c4e64ee4130a9e8c7081873789d" target="_blank" rel="noopener">{% include icon.html name="file-lines" %} Resume</a>
       <a class="profile-icon" href="https://github.com/48harry" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">{% include icon.html name="github" %}</a>
       <a class="profile-icon" href="https://www.linkedin.com/in/geunyeong-cho-929a6239a" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">{% include icon.html name="linkedin-in" %}</a>
       <a class="profile-icon" href="https://www.kaggle.com/48harry" target="_blank" rel="noopener" title="Kaggle" aria-label="Kaggle">{% include icon.html name="kaggle" %}</a>
