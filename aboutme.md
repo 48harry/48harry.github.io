@@ -83,11 +83,15 @@ hide-title: true
     <h2 class="about-title">Tech Stack</h2>
     <ul class="chip-list">
       <li class="chip">Python</li>
+      <li class="chip">C / C#</li>
       <li class="chip">SQL <small>MySQL</small></li>
-      <li class="chip">C#</li>
-      <li class="chip">AI <small>ML, DL</small></li>
+      <li class="chip">ML, DL <small>PyTorch, scikit-learn</small></li>
+      <li class="chip">LLM Apps <small>LangChain, LangGraph</small></li>
+      <li class="chip">Vector DB <small>ChromaDB, FAISS</small></li>
+      <li class="chip">Backend <small>FastAPI</small></li>
       <li class="chip">Automation <small>Docker, n8n</small></li>
-      <li class="chip">GitHub</li>
+      <li class="chip">Cloud <small>AWS EC2</small></li>
+      <li class="chip">Git <small>GitHub</small></li>
     </ul>
   </section>
 
