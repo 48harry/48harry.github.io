@@ -12,7 +12,7 @@ hide-title: true
   <div class="profile-body">
     <h1 class="profile-name">Geunyeong Cho</h1>
     <p class="profile-role">Industrial Engineering &amp; Applied AI @ Ajou University</p>
-    <p class="profile-focus">Data, ML, Automation</p>
+    <p class="profile-focus">AI, Optimization, ML, Data, Automation</p>
     <div class="profile-links">
       <a class="profile-icon" href="https://github.com/48harry" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">{% include icon.html name="github" %}</a>
       <a class="profile-icon" href="https://www.linkedin.com/in/geunyeong-cho-929a6239a" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">{% include icon.html name="linkedin-in" %}</a>
