@@ -5,4 +5,4 @@
 초안을 다 고쳤으면 그 노트 맨 위 published를 true로 바꾸면 오늘 날짜로 게시돼요.
 처리된 링크는 지우지 않아도 다시 처리되지 않아요.
 
-https://x.com/addyosmani/status/2114604912520921136?a=EQS9fIootJ77wlCqtIg&s=46
+https://x.com/addyosmani/status/2128026328871952420?a=qv4JFDxI-KFw40SygLU&s=46
