@@ -4,7 +4,7 @@ title: "알고리즘 퍼즐부터 앱스토어 보안 허점, 그리고 죽음�
 date: 2026-12-02 00:51:33 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["Advent of Code", "Fake Meta Ads Manager", "Micromorts", "Tech Trends"]
+keywords: ["Advent of Code", "App Store"]
 ---
 
 연말을 맞아 전 세계 개발자들을 잠 못 이루게 하는 알고리즘 축제부터, 대형 플랫폼의 보안 허점을 파고든 가짜 앱 사태, 그리고 일상 속 위험을 데이터로 바라보는 독특한 시선까지 흥미로운 기술 소식들을 모았습니다.

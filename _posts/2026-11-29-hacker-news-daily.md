@@ -4,7 +4,7 @@ title: "디지털 소유권의 위기와 AI 에이전트의 딜레마: 3가지 �
 date: 2026-11-29 02:29:29 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["Audible", "Claude Code", "Physics Breakthrough Simulator", "디지털 소유권"]
+keywords: ["DRM", "Claude Code"]
 ---
 
 "High thoughts must have high language." - Aristophanes

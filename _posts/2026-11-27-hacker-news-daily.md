@@ -4,7 +4,7 @@ title: "DIY 인프라의 부활: 치솟는 하드 드라이브 가격 속 로컬
 date: 2026-11-27 09:00:00 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["Hard Drive", "셀프 호스팅", "Local AI", "시스템 아키텍처"]
+keywords: ["Hard Drive", "셀프 호스팅", "Local AI"]
 ---
 
 "It takes half your life before you discover life is a do-it-yourself project." - Napoleon Hill

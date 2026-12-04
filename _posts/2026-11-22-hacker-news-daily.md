@@ -4,7 +4,7 @@ title: "수학적 절대 검증부터 극단적 모델 경량화와 신약 혁�
 date: 2026-11-22 11:19:59 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["Daraxonrasib", "Lean", "Riemann Hypothesis", "Inkling-2-Mini", "양자화"]
+keywords: ["Lean", "Inkling-2-Mini", "양자화"]
 ---
 
 형식 검증을 통한 수학적 난제 증명부터 거대 언어 모델의 5.4GB 경량 배포 기술, 그리고 난치병 치료를 겨냥한 표적 치료제 혁신까지 다채로운 기술적 도약이 이어지고 있습니다. 인프라의 한계를 뚫어내는 압축 기법과 기계가 보증하는 논리적 완결성이 현업 시스템 아키텍처에 던지는 의미를 짚어봅니다.

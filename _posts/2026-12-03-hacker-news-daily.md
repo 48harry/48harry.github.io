@@ -4,7 +4,7 @@ title: "양자 암호 전환 압박부터 AI 내부 모델의 베일 벗기까�
 date: 2026-12-03 06:33:57 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["NSA", "Post-Quantum Cryptography", "Anthropic", "OpenAI"]
+keywords: ["PQC", "Anthropic", "OpenAI"]
 ---
 
 > "Absurdity is the ecstasy of intellectualism." - Criss Jami

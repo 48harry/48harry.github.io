@@ -4,7 +4,7 @@ title: "알고리즘의 한계를 깨는 AI 수학 혁신부터 추론 서버 �
 date: 2026-11-25 09:00:00 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["Matrix Multiplication", "Button Sounds", "샌드박스 격리 우회", "OpenAI"]
+keywords: ["Matrix Multiplication", "샌드박스 격리 우회", "OpenAI"]
 ---
 
 오늘 다룰 소식은 AI 및 데이터 엔지니어링 생태계 전반을 아우르는 매우 흥미로운 주제들입니다. AI 연산의 근간이 되는 행렬 곱셈 복잡도의 파격적인 이론적 경신 소식부터, 격리된 LLM 추론 서버 환경에서의 은밀한 사이드채널 보안 위협, 그리고 프로덕트의 완성도를 높여주는 정교한 UI 버튼 음향 라이브러리까지 핵심 인사이트를 요약해 정리해 드립니다.

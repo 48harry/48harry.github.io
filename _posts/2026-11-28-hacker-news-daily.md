@@ -4,7 +4,7 @@ title: "소행성 충돌 현장 관측부터 AI 과학 탐구, 실시간 물리 
 date: 2026-11-28 00:30:36 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["Hera", "DART", "Kimi for Science", "bouncemarket"]
+keywords: ["Kimi for Science"]
 ---
 
 우주 공간에서의 물리적 임팩트 검증부터 생성형 AI를 활용한 과학적 연구 가속화, 그리고 실시간 튀기는 공의 궤적을 예측하는 재밌는 엣지 데이터 시스템까지 다채로운 기술 소식이 도착했습니다. 극단적인 심우주 컴퓨팅 환경부터 대규모 도메인 LLM, 그리고 저지연 이벤트 드라이븐 시스템의 관점에서 오늘 공유할 3가지 기사를 깊이 있게 짚어봅니다.

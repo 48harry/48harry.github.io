@@ -4,7 +4,7 @@ title: "AI의 폭발적 도약과 보안의 기본기: Anthropic의 Lean 4 검�
 date: 2026-11-26 09:00:00 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["Scott Aaronson", "1Password", "보안 사고", "Lean 4", "Anthropic"]
+keywords: ["1Password", "보안 사고", "Lean 4", "Anthropic"]
 ---
 
 프론티어 AI의 파괴적인 발전 속도에 감탄하다가도, 결국 우리가 발을 딛고 있는 시스템의 근본은 견고한 보안이라는 것을 절실히 느끼게 되는 한 주입니다. 거대 수학 문제를 풀어나가는 최첨단 인공지능의 성과와 함께 엔터프라이즈 인프라의 핵심인 인증 보안 소식까지, 엔지니어링 관점에서 놓쳐서는 안 될 핵심 뉴스 3가지를 정리합니다.

@@ -4,7 +4,7 @@ title: "인도 야당의 Meta 항의 방문부터 Exchange 대체재 등장까�
 date: 2026-11-24 09:00:00 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["Instagram", "Nvidia", "Jensen Huang", "Stalwart", "Microsoft Exchange"]
+keywords: ["Nvidia", "Stalwart", "Microsoft Exchange"]
 ---
 
 안녕하세요, 시니어 테크 블로그에 찾아오신 것을 환영합니다. 오늘은 소셜 미디어를 둘러싼 정치적 갈등부터 하드웨어 거인의 리더십 재확인, 그리고 전통적인 엔터프라이즈 인프라를 겨냥한 대안 오픈소스까지, 엔지니어와 시스템 설계자라면 반드시 주목해야 할 기술 트렌드를 짚어봅니다.

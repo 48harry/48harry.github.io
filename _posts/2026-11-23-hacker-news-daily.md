@@ -4,7 +4,7 @@ title: "데이터의 재발굴부터 리만 가설 그리고 로컬 AI 파인튜
 date: 2026-11-23 09:00:00 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["spelunkr.tv", "Internet Archive", "리만 가설", "Unsloth", "Qwen"]
+keywords: ["Unsloth", "Qwen"]
 ---
 
 오늘날 테크 생태계는 방치되어 있던 아카이브 데이터의 재해석부터 순수 수학의 깊은 이론, 그리고 온프레미스 AI 파이프라인의 극단적 효율화에 이르기까지 폭넓게 진화하고 있습니다. 묵혀두었던 데이터 자원의 활용과 복잡한 문제 해결을 위한 이론적 통찰, 그리고 실전 MLOps 파인튜닝 기술을 아우르는 최신 기술 트렌드를 살펴봅니다.
