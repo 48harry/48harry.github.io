@@ -4,7 +4,7 @@ title: "AI 보안의 허점부터 인프라 회복력, 그리고 가족 보안�
 date: 2026-11-30 02:44:15 +0900
 categories: [Tech, News]
 tags: [Hacker News, Tech Trend]
-keywords: ["TrojanMaxxing", "failover", "two-factor authentication", "AI Security"]
+keywords: ["TrojanMaxxing", "failover", "two-factor authentication"]
 ---
 
 > "My definition of success is control." - Kenneth Branagh

@@ -1,7 +1,9 @@
+import json
 import os
 import re
 from datetime import datetime, timezone, timedelta
 import requests
+from google.genai import types
 from gemini_util import call_gemini, make_client
 
 KST = timezone(timedelta(hours=9))
@@ -38,9 +40,8 @@ def fetch_quote():
         return '"Simplicity is prerequisite for reliability." - Edsger W. Dijkstra'
 
 
-def generate_blog_post(articles, quote):
+def generate_blog_post(client, articles, quote):
     """Gemini API로 블로그용 Jekyll Markdown만 생성"""
-    client = make_client()
     articles_text = "\n".join(
         [f"- 제목: {a['title']} / URL: {a['url']} / 점수: {a['score']}" for a in articles]
     )
@@ -118,6 +119,109 @@ def normalize_post(blog_md):
     return f"---\n{front}\n---\n" + blog_md[match.end():]
 
 
+MAX_KEYWORDS = 5
+BAD_KEYWORD_CHARS = set('"\',:&[]#')
+
+
+def split_post(blog_md):
+    """front matter와 본문으로 나눔"""
+    match = re.match(r"^---\n(.*?)\n---\n", blog_md, re.DOTALL)
+    return match.group(1), blog_md[match.end():]
+
+
+def news_items(body):
+    """### 기사 단위로 자른 본문 (홈 화면이 키워드를 찾아 링크하는 범위). 명언 섹션은 뺌"""
+    parts = re.split(r"(?m)^(?=### )", body)
+    return [p.strip() for p in parts if p.startswith("### ") and "명언" not in p.splitlines()[0]]
+
+
+def current_keywords(front):
+    match = re.search(r"^keywords:\s*(\[.*\])\s*$", front, re.MULTILINE)
+    if not match:
+        return []
+    try:
+        value = json.loads(match.group(1))
+    except ValueError:
+        return []
+    return [k for k in value if isinstance(k, str)]
+
+
+def pick_keywords(items, candidates):
+    """기사 본문에 표기 그대로 있는 것만, 중복 없이, 최대 5개"""
+    picked, seen = [], set()
+    for k in candidates:
+        if not isinstance(k, str):
+            continue
+        k = k.strip()
+        if not k or len(k) > 40 or BAD_KEYWORD_CHARS & set(k) or k.lower() in seen:
+            continue
+        if not any(k in item for item in items):
+            continue  # 본문에 없으면 홈 화면에서 기사로 링크할 수 없음
+        picked.append(k)
+        seen.add(k.lower())
+        if len(picked) == MAX_KEYWORDS:
+            break
+    return picked
+
+
+def set_keywords(blog_md, keywords):
+    front, body = split_post(blog_md)
+    line = "keywords: " + json.dumps(keywords, ensure_ascii=False)
+    if re.search(r"^keywords:.*$", front, re.MULTILINE):
+        front = re.sub(r"^keywords:.*$", lambda _: line, front, count=1, flags=re.MULTILINE)
+    else:
+        front += "\n" + line  # 블록 리스트(tags: 다음 줄들)를 깨지 않도록 맨 끝에 추가
+    return f"---\n{front}\n---\n" + body
+
+
+def keyword_prompt(items):
+    joined = "\n\n".join(items)
+    return f"""
+아래는 블로그 글의 기사들이야. 블로그 홈 화면에 떠다니며 각 기사로 링크되는 기술 키워드를 뽑아 줘.
+
+[규칙]
+1. 기술 키워드만: 제품·모델·프로그래밍 언어·도구·라이브러리·프로토콜·프로젝트·테크 기업 이름(예: Rust, Gemini 4, PostgreSQL, OpenSSL, Cloudflare)이나 짧은 기술 주제어(예: 데이터 유출, 양자화, 프롬프트 인젝션).
+2. 넣지 말 것: 사람 이름, 나라·도시·기관·정부·법원, 정치·경제·법·의학·생물·우주·순수 수학 주제, 뜻이 모호한 일반 단어(예: Postmortem, Scarcity, Big Tech, 인간미).
+3. 각 키워드는 아래 본문에 쓰인 표기 그대로(대소문자, 띄어쓰기, 하이픈까지) 복사할 것. 본문에 없는 말을 만들지 말 것.
+4. 기술 기사마다 1~2개, 전체 최대 {MAX_KEYWORDS}개. 비기술 기사는 건너뛸 것. 키워드는 짧게(1~4단어).
+5. 키워드 안에 따옴표, 쉼표, 콜론, &, 대괄호를 쓰지 말 것.
+6. JSON 문자열 배열 하나만 출력할 것. 예: ["Rust", "Nvdriver", "데이터 유출"]
+
+[기사]
+{joined}
+"""
+
+
+def extract_keywords(client, blog_md):
+    """글과 따로 Gemini를 한 번 더 불러 기술 키워드만 뽑고, 본문 표기와 맞는지 코드로 검사.
+    실패하면 글을 쓸 때 나온 키워드 중 본문에 있는 것만 남김. 둘 다 없으면 그대로 둠 (게시는 막지 않음)"""
+    front, body = split_post(blog_md)
+    items = news_items(body)
+    original = current_keywords(front)
+    picked = []
+    try:
+        raw = call_gemini(
+            client,
+            keyword_prompt(items),
+            config=types.GenerateContentConfig(response_mime_type="application/json"),
+            attempts_per_model=2,
+        )
+        candidates = json.loads(raw)
+        if not isinstance(candidates, list):
+            raise ValueError(f"배열이 아님: {raw[:200]}")
+        picked = pick_keywords(items, candidates)
+        print(f"      추출: {candidates} → 채택: {picked}", flush=True)
+    except Exception as e:
+        print(f"      키워드 추출 실패, 기존 키워드로 대체: {e}", flush=True)
+    if not picked:
+        picked = pick_keywords(items, original)
+        print(f"      기존 키워드 {original} → 채택: {picked}", flush=True)
+    if not picked:
+        print("      쓸 수 있는 키워드 없음 → 그대로 둠", flush=True)
+        return blog_md
+    return set_keywords(blog_md, picked)
+
+
 def save_blog_post(markdown_content):
     """Jekyll _posts 폴더에 마크다운 파일 저장 (DRY_RUN이면 출력만)"""
     if os.environ.get("DRY_RUN") == "true":
@@ -137,13 +241,16 @@ if __name__ == "__main__":
     if os.path.exists(post_path) and os.environ.get("FORCE") != "true" and not dry_run:
         print(f"{post_path} 이미 있음 → 건너뜀 (덮어쓰려면 force로 수동 실행)", flush=True)
         raise SystemExit(0)
-    print("[1/4] Hacker News 수집 중...", flush=True)
+    print("[1/5] Hacker News 수집 중...", flush=True)
     articles = fetch_hacker_news(top_n=3)
     print(f"      {len(articles)}개 기사: {[a['title'] for a in articles]}", flush=True)
-    print("[2/4] 명언 수집 중...", flush=True)
+    print("[2/5] 명언 수집 중...", flush=True)
     quote = fetch_quote()
-    print("[3/4] Gemini로 포스트 생성 중...", flush=True)
-    blog_md = generate_blog_post(articles, quote)
+    print("[3/5] Gemini로 포스트 생성 중...", flush=True)
+    client = make_client()
+    blog_md = generate_blog_post(client, articles, quote)
     print(f"      {len(blog_md)}자 생성 완료", flush=True)
-    print("[4/4] 저장", flush=True)
+    print("[4/5] 기술 키워드 추출 중...", flush=True)
+    blog_md = extract_keywords(client, blog_md)
+    print("[5/5] 저장", flush=True)
     save_blog_post(blog_md)
