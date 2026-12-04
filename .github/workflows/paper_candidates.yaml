@@ -1,0 +1,62 @@
+name: Paper Candidates
+
+# 매주 월·목(KST)에 Hugging Face Daily Papers에서 논문 후보 노트(_drafts/papers/<날짜>.md)를 만든다.
+# GitHub 예약 실행은 밀리거나 빠지기도 해서 같은 시각대에 여러 번 건다. 오늘 노트가 이미 있으면 스크립트가 바로 끝낸다.
+on:
+  schedule:
+    # (KST 월·목 07:17 / 08:47 / 11:17)
+    - cron: '17 22 * * 0,3'
+    - cron: '47 23 * * 0,3'
+    - cron: '17 2 * * 1,4'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '노트를 커밋하지 않고 로그로만 출력'
+        type: boolean
+        default: false
+
+concurrency:
+  group: paper-candidates
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests google-genai pyyaml lxml
+
+      - name: Make paper candidate note
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python scripts/paper_candidates.py
+
+      - name: Commit and push
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add _drafts/papers/
+          if git diff --staged --quiet; then
+            echo "바뀐 파일이 없습니다."
+          else
+            git commit -m "🤖 chore: paper candidates"
+            git pull --rebase origin main
+            git push
+          fi
