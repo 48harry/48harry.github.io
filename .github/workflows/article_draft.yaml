@@ -38,7 +38,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests google-genai trafilatura pyyaml
+          pip install requests google-genai trafilatura pyyaml lxml pillow
 
       - name: Make drafts and publish finished ones
         env:
@@ -46,12 +46,19 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: python scripts/article_draft.py
 
+      - name: Paper review drafts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python scripts/paper_review.py
+
       - name: Commit and push
         if: ${{ !inputs.dry_run }}
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add _drafts/ _posts/
+          if [ -d assets/img/papers ]; then git add assets/img/papers/; fi  # 그림 폴더가 아직 없으면 pathspec 오류
           if git diff --staged --quiet; then
             echo "바뀐 파일이 없습니다."
           else
