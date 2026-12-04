@@ -8,7 +8,7 @@ tags:
   - 데이터
 mathjax: false
 author: Geunyeong Cho
-published: false
+published: true
 date: 2026-11-24 23:23:38 +0900
 redirect_from:
 ---
