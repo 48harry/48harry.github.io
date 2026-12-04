@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from paper_candidates import (latest_covers_end, note_window, pick_top,
                               render_note)
@@ -48,3 +48,25 @@ def test_latest_covers_end(tmp_path):
     (tmp_path / "b.md").write_text("---\ncovers: [2026-12-02, 2026-12-05]\n---\n# y\n", encoding="utf-8")
     (tmp_path / "c.md").write_text("no front matter\n", encoding="utf-8")
     assert latest_covers_end(tmp_path) == date(2026, 12, 5)
+
+
+def test_main_aborts_without_note_when_a_day_fails(tmp_path, monkeypatch):
+    import pytest
+
+    import article_draft
+    import paper_candidates as pc
+
+    monkeypatch.setattr(article_draft, "DRAFTS", tmp_path)
+    monkeypatch.setattr(article_draft, "DRY_RUN", False)
+    monkeypatch.setattr(article_draft, "now_kst", datetime(2026, 12, 7, 9, 0, tzinfo=article_draft.KST))
+
+    def fake(day):
+        if day == date(2026, 12, 4):
+            raise RuntimeError("HF 503")
+        return [{"id": "2612.00001", "title": "T", "summary": "s", "upvotes": 1, "github": None, "day": str(day)}]
+
+    monkeypatch.setattr(pc, "fetch_hf_day", fake)
+    with pytest.raises(SystemExit) as e:
+        pc.main()
+    assert e.value.code == 1
+    assert not (tmp_path / "papers").exists()

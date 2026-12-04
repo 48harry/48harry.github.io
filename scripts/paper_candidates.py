@@ -140,16 +140,22 @@ def main():
     print(f"창: {start} ~ {end}")
 
     papers = []
+    failed = []
     day = start
     while day <= end:
         try:
             got = fetch_hf_day(day)
         except Exception as e:
             print(f"  {day} 가져오기 실패: {e}")
+            failed.append(day)
             got = []
         print(f"  {day}: {len(got)}편")
         papers += got
         day += timedelta(days=1)
+    if failed:
+        # 노트를 쓰면 covers에 실패한 날이 들어가 영영 다시 안 가져오므로, 쓰지 않고 실패로 끝낸다
+        print(f"가져오기 실패한 날 {[d.isoformat() for d in failed]}: 노트를 쓰지 않음, 다음 실행에서 재시도")
+        raise SystemExit(1)
     top = pick_top(papers, CANDIDATES_PER_NOTE)
     if not top:
         print("후보 없음")
