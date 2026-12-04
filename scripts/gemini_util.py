@@ -10,11 +10,11 @@ RETRYABLE = {429, 500, 503, 504}
 SKIP_WORDS = ("preview", "exp", "image", "tts", "audio", "live", "embedding", "thinking")
 
 
-def make_client():
-    # timeout은 밀리초 단위(요청당 2분). SDK 자체 재시도는 끄고 call_gemini에서 직접 재시도
+def make_client(timeout_ms=120_000):
+    # timeout은 밀리초 단위(기본 요청당 2분). SDK 자체 재시도는 끄고 call_gemini에서 직접 재시도
     return genai.Client(
         api_key=os.environ["GEMINI_API_KEY"],
-        http_options=types.HttpOptions(timeout=120_000, retry_options=types.HttpRetryOptions(attempts=1)),
+        http_options=types.HttpOptions(timeout=timeout_ms, retry_options=types.HttpRetryOptions(attempts=1)),
     )
 
 

@@ -204,7 +204,7 @@ def extract_keywords(client, blog_md):
             client,
             keyword_prompt(items),
             config=types.GenerateContentConfig(response_mime_type="application/json"),
-            attempts_per_model=2,
+            attempts_per_model=1,  # 모델당 1번 + 짧은 timeout: Gemini가 막혀도 몇 분 안에 끝나 job 시간 제한(40분)을 넘지 않음
         )
         candidates = json.loads(raw)
         if not isinstance(candidates, list):
@@ -251,6 +251,6 @@ if __name__ == "__main__":
     blog_md = generate_blog_post(client, articles, quote)
     print(f"      {len(blog_md)}자 생성 완료", flush=True)
     print("[4/5] 기술 키워드 추출 중...", flush=True)
-    blog_md = extract_keywords(client, blog_md)
+    blog_md = extract_keywords(make_client(timeout_ms=45_000), blog_md)
     print("[5/5] 저장", flush=True)
     save_blog_post(blog_md)
