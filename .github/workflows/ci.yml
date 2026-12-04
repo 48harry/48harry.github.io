@@ -5,6 +5,17 @@ name: Jekyll build check
 on: [push, pull_request]
 
 jobs:
+  test:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pytest pyyaml requests lxml pillow google-genai
+      - run: python -m pytest scripts/tests -q
+
   build:
     name: Build Jekyll
     runs-on: ubuntu-latest

@@ -16,6 +16,8 @@ from pathlib import Path
 
 import yaml
 
+from paper_ids import is_paper_url
+
 ROOT = Path(os.environ.get("ARTICLE_ROOT") or Path(__file__).resolve().parent.parent)
 DRAFTS = ROOT / "_drafts"
 POSTS = ROOT / "_posts"
@@ -304,6 +306,8 @@ def make_drafts():
     seen = seen_urls()
     new = []
     for u in find_urls(INBOX.read_text(encoding="utf-8")):
+        if is_paper_url(u):  # 논문 링크는 paper_review가 처리
+            continue
         if norm_url(u) not in seen and norm_url(u) not in {norm_url(x) for x in new}:
             new.append(u)
     if not new:
