@@ -1,0 +1,202 @@
+[
+ {
+  "paper": {
+   "id": "2612.04123",
+   "authors": [
+    {
+     "_id": "6b118daa1337e7a8a145bf3d",
+     "user": {
+      "_id": "6628f9ffcd36b08d03e18ea9",
+      "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6628f9ffcd36b08d03e18ea9/Uf-LB4DxSWhTpD4o4y_qL.png",
+      "isPro": false,
+      "fullname": "Francesco Ortame",
+      "user": "francescoortame",
+      "type": "user",
+      "name": "francescoortame"
+     },
+     "name": "Francesco Ortame",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-03T16:45:05.141Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b118daa1337e7a8a145bf3e",
+     "name": "Roberto Navigli",
+     "hidden": false
+    }
+   ],
+   "mediaUrls": [
+    "https://cdn-uploads.huggingface.co/production/uploads/6628f9ffcd36b08d03e18ea9/OcRJaxKr7IQvNUUSTtpZn.mp4"
+   ],
+   "publishedAt": "2026-12-02T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-04T00:00:00.000Z",
+   "title": "Variable-size Discovery and Representation of Atomic Propositions",
+   "submittedOnDailyBy": {
+    "_id": "6628f9ffcd36b08d03e18ea9",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6628f9ffcd36b08d03e18ea9/Uf-LB4DxSWhTpD4o4y_qL.png",
+    "isPro": false,
+    "fullname": "Francesco Ortame",
+    "user": "francescoortame",
+    "type": "user",
+    "name": "francescoortame"
+   },
+   "summary": "Sentence embeddings represent meaning as a single fixed-size vector, regardless of the complexity of the input sentence. This design compresses all propositional structure into a single point, losing part of the internal structure of the sentence in the process. To address this, we introduce Atomic Proposition Embeddings (APE) to dynamically discover and encode atomic propositions in sentences as variable-size bags of vectors. We use a slot mechanism, inspired by object detection in computer vision, over an encoder backbone. APE is trained on a proposition-decomposed version of WikiSplit, and matches or outperforms sentence encoders up to 15x its size on PAWS-Wiki and SNLI with no task-specific fine-tuning, using proposition-level scoring rules at inference time. We further introduce PropSearch, a retrieval benchmark for proposition-level embeddings in which models must retrieve source sentences given atomic propositions. APE leads on PropSearch over proposition-level alternatives, with its advantage growing with sentence complexity. Ablations confirm the gains are architectural rather than data-driven and that APE can generalize over its training signal. We release our code, data and models for research purposes at https://github.com/SapienzaNLP/APE.",
+   "upvotes": 6,
+   "discussionId": "6b118dba1337e7a8a145bf3f",
+   "projectPage": "https://huggingface.co/sapienzanlp/ape-bge-small",
+   "githubRepo": "https://github.com/SapienzaNLP/APE",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "Atomic Proposition Embeddings dynamically encode sentences as variable-size bags of atomic proposition vectors via a slot mechanism, matching larger sentence encoders and improving proposition-level retrieval without task-specific fine-tuning.",
+   "ai_keywords": [
+    "sentence embeddings",
+    "fixed-size vector",
+    "Atomic Proposition Embeddings",
+    "APE",
+    "atomic propositions",
+    "variable-size bags of vectors",
+    "slot mechanism",
+    "object detection",
+    "encoder backbone",
+    "sentence encoders",
+    "WikiSplit",
+    "PAWS-Wiki",
+    "SNLI",
+    "task-specific fine-tuning",
+    "proposition-level scoring rules",
+    "PropSearch",
+    "retrieval benchmark",
+    "proposition-level embeddings",
+    "ablations"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "githubStars": 6,
+   "organization": {
+    "_id": "65ad07335c84d7d5e796ed95",
+    "name": "sapienzanlp",
+    "fullname": "Sapienza NLP, Sapienza University of Rome",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/618d248d19d7d2a706004ba5/fWH1AzZr0oIgj7mhC3YIG.png"
+   }
+  },
+  "publishedAt": "2026-12-01T19:00:00.000Z",
+  "title": "Variable-size Discovery and Representation of Atomic Propositions",
+  "summary": "Sentence embeddings represent meaning as a single fixed-size vector, regardless of the complexity of the input sentence. This design compresses all propositional structure into a single point, losing part of the internal structure of the sentence in the process. To address this, we introduce Atomic Proposition Embeddings (APE) to dynamically discover and encode atomic propositions in sentences as variable-size bags of vectors. We use a slot mechanism, inspired by object detection in computer vision, over an encoder backbone. APE is trained on a proposition-decomposed version of WikiSplit, and matches or outperforms sentence encoders up to 15x its size on PAWS-Wiki and SNLI with no task-specific fine-tuning, using proposition-level scoring rules at inference time. We further introduce PropSearch, a retrieval benchmark for proposition-level embeddings in which models must retrieve source sentences given atomic propositions. APE leads on PropSearch over proposition-level alternatives, with its advantage growing with sentence complexity. Ablations confirm the gains are architectural rather than data-driven and that APE can generalize over its training signal. We release our code, data and models for research purposes at https://github.com/SapienzaNLP/APE.",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/6628f9ffcd36b08d03e18ea9/OcRJaxKr7IQvNUUSTtpZn.mp4"
+  ],
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.04123.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "6628f9ffcd36b08d03e18ea9",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6628f9ffcd36b08d03e18ea9/Uf-LB4DxSWhTpD4o4y_qL.png",
+   "fullname": "Francesco Ortame",
+   "name": "francescoortame",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 3,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "65ad07335c84d7d5e796ed95",
+   "name": "sapienzanlp",
+   "fullname": "Sapienza NLP, Sapienza University of Rome",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/618d248d19d7d2a706004ba5/fWH1AzZr0oIgj7mhC3YIG.png"
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.00725",
+   "authors": [
+    {
+     "_id": "6b0fb739c4114dfa98f9ac56",
+     "user": {
+      "_id": "6b078097b2e2a3223637ec6a",
+      "avatarUrl": "/avatars/84478042ecf205311451292e34e52efb.svg",
+      "isPro": false,
+      "fullname": "Ran Chen",
+      "user": "r1234chen",
+      "type": "user",
+      "name": "r1234chen"
+     },
+     "name": "Ran Chen",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-02T08:45:06.102Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b0fb739c4114dfa98f9ac57",
+     "name": "Haodong Wang",
+     "hidden": false
+    },
+    {
+     "_id": "6b0fb739c4114dfa98f9ac58",
+     "name": "Haojian Huang",
+     "hidden": false
+    }
+   ],
+   "mediaUrls": [
+    "https://cdn-uploads.huggingface.co/production/uploads/6b078097b2e2a3223637ec6a/fWKzvECIAmERnrP3vEZkl.mp4"
+   ],
+   "publishedAt": "2026-12-01T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-04T00:00:00.000Z",
+   "title": "PuzzleMixEscape: Let Multimodal Large Language Models Explore, Think, and Act",
+   "submittedOnDailyBy": {
+    "_id": "6b078097b2e2a3223637ec6a",
+    "avatarUrl": "/avatars/84478042ecf205311451292e34e52efb.svg",
+    "isPro": false,
+    "fullname": "Ran Chen",
+    "user": "r1234chen",
+    "type": "user",
+    "name": "r1234chen"
+   },
+   "summary": "As multimodal large language models (MLLMs) move from static perception into embodied agents, they must do more than interpret a curated frame: they must actively explore an environment, synthesize scattered clues, and act reliably as their own interventions reshape the world. Yet existing benchmarks rarely disentangle whether an agent fails to find evidence, reason over it, or execute multi-stage dependencies. We introduce PuzzleMixEscape, an interactive 3D escape-room benchmark of 94 levels spanning six core capabilities and four difficulty tiers that cross exploration scope with puzzle complexity. Across six frontier MLLMs, we uncover a striking knowing--doing chasm: models readily solve standalone puzzles---and reach up to 81.8% escape rates when clues are localized---yet collapse to 9.1% when complex puzzles must be solved alongside extensive exploration, whereas human players escape every level. Trajectory diagnostics show that models usually locate key clues and act purposefully, but struggle to perceive failed physical actions visually and to sustain multi-stage plans. To mitigate long-horizon state loss, we propose CoordMem, an evidence-grounded memory architecture that decouples memory curation from action selection; selectively surfacing task-relevant context lifts escape rate by +4.2%, whereas dumping full memory yields zero gain.",
+   "upvotes": 231,
+   "discussionId": "6b0fb739c4114dfa98f9ac59",
+   "projectPage": "https://r1234chen.github.io/PuzzleMixEscape/",
+   "githubRepo": "https://github.com/r1234chen/PuzzleMixEscape",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "PuzzleMixEscape is an interactive 3D escape-room benchmark that reveals frontier multimodal large language models struggle with long-horizon exploration and multi-stage reasoning, and CoordMem, an evidence-grounded memory architecture, improves performance by selectively surfacing task-relevant context.",
+   "ai_keywords": [
+    "multimodal large language models (MLLMs)",
+    "embodied agents",
+    "frontier MLLMs",
+    "interactive 3D escape-room benchmark",
+    "trajectory diagnostics",
+    "evidence-grounded memory architecture",
+    "CoordMem",
+    "memory curation",
+    "action selection",
+    "long-horizon state loss",
+    "task-relevant context",
+    "multi-stage plans"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "githubStars": 5
+  },
+  "publishedAt": "2026-11-30T19:00:00.000Z",
+  "title": "PuzzleMixEscape: Let Multimodal Large Language Models Explore, Think, and Act",
+  "summary": "As multimodal large language models (MLLMs) move from static perception into embodied agents, they must do more than interpret a curated frame: they must actively explore an environment, synthesize scattered clues, and act reliably as their own interventions reshape the world. Yet existing benchmarks rarely disentangle whether an agent fails to find evidence, reason over it, or execute multi-stage dependencies. We introduce PuzzleMixEscape, an interactive 3D escape-room benchmark of 94 levels spanning six core capabilities and four difficulty tiers that cross exploration scope with puzzle complexity. Across six frontier MLLMs, we uncover a striking knowing--doing chasm: models readily solve standalone puzzles---and reach up to 81.8% escape rates when clues are localized---yet collapse to 9.1% when complex puzzles must be solved alongside extensive exploration, whereas human players escape every level. Trajectory diagnostics show that models usually locate key clues and act purposefully, but struggle to perceive failed physical actions visually and to sustain multi-stage plans. To mitigate long-horizon state loss, we propose CoordMem, an evidence-grounded memory architecture that decouples memory curation from action selection; selectively surfacing task-relevant context lifts escape rate by +4.2%, whereas dumping full memory yields zero gain.",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/6b078097b2e2a3223637ec6a/fWKzvECIAmERnrP3vEZkl.mp4"
+  ],
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.00725.png",
+  "numComments": 2,
+  "submittedBy": {
+   "_id": "6b078097b2e2a3223637ec6a",
+   "avatarUrl": "/avatars/84478042ecf205311451292e34e52efb.svg",
+   "fullname": "Ran Chen",
+   "name": "r1234chen",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 179,
+   "isUserFollowing": false
+  },
+  "isAuthorParticipating": true
+ }
+]
