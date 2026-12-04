@@ -23,7 +23,7 @@ def test_parse_hf_day():
 def test_parse_arxiv_meta():
     m = parse_arxiv_meta(load("arxiv_meta.xml"))
     assert m["id"] == "2407.04620" and m["title"].startswith("Learning to (Learn at Test Time)") and len(m["authors"]) > 3
-    assert m["published"] == "2024-07-05" or len(m["published"]) == 10
+    assert m["published"] == "2024-07-05"
 
 
 def test_venue_from_comment():
@@ -35,11 +35,13 @@ def test_venue_from_comment():
 
 def test_parse_figures():
     figs = parse_figures(load("arxiv_html.html"), "https://arxiv.org/html/2612.04123")
-    assert [f["n"] for f in figs] == [1, 2, 3]
+    assert [f["n"] for f in figs] == [1, 2, 3, 4]
     assert figs[0]["src"] == "https://arxiv.org/html/2612.04123v1/ape-arch.png"
     assert not figs[0]["caption"].startswith("Figure")
     assert figs[0]["caption"].startswith("APE represents")
     assert figs[1]["src"].endswith("/a.png")
+    assert figs[3] == {"n": 4, "src": "https://arxiv.org/html/2612.04123v1/pa.png",
+                       "caption": "Outer caption for both panels."}
     assert figs[2]["src"].endswith("/c.svg") and figs[2]["caption"] == "Model f works."
 
 

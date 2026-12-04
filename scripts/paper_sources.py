@@ -84,25 +84,28 @@ def venue_from_comment(comment):
 def parse_figures(html: str, page_url: str) -> list:
     doc = lxml_html.fromstring(html)
     figs = []
-    for fig in doc.xpath('//figure[contains(concat(" ", normalize-space(@class), " "), " ltx_figure ")]'):
-        caps = fig.xpath(".//figcaption")
-        # LaTeXML emits <img>, or <object data=...> for SVG figures
-        srcs = fig.xpath(".//img/@src | .//object/@data")
-        if not caps or not srcs:
+    cls = 'contains(concat(" ", normalize-space(@class), " "), " ltx_figure ")'
+    # outermost figures only: nested subfigure panels belong to their parent
+    for fig in doc.xpath(f"//figure[{cls}][not(ancestor::figure[{cls}])]"):
+        # the outer caption is the direct child; panel captions ("(a) ...") are nested
+        caps = fig.xpath("./figcaption") + fig.xpath(".//figcaption")
+        srcs = fig.xpath(".//img/@src | .//object/@data")  # <img>, or <object> for SVG
+        if not srcs:
             continue
-        for math in caps[0].xpath(".//math"):  # keep alttext only; MathML doubles text
-            for child in list(math):
-                math.remove(child)
-            math.text = math.get("alttext") or ""
-        cap = " ".join(caps[0].text_content().split())
-        m = re.match(r"Figure\s+(\d+)\s*[:.]?\s*(.*)$", cap, re.S)
-        if not m:
-            continue
-        figs.append({
-            "n": int(m.group(1)),
-            "src": urljoin(page_url, srcs[0]),
-            "caption": m.group(2).strip(),
-        })
+        for cap_el in caps:
+            for math in cap_el.xpath(".//math"):  # keep alttext only; MathML doubles text
+                for child in list(math):
+                    math.remove(child)
+                math.text = math.get("alttext") or ""
+            cap = " ".join(cap_el.text_content().split())
+            m = re.match(r"Figure\s+(\d+)\s*[:.]?\s*(.*)$", cap, re.S)
+            if m:
+                figs.append({
+                    "n": int(m.group(1)),
+                    "src": urljoin(page_url, srcs[0]),
+                    "caption": m.group(2).strip(),
+                })
+                break
     return figs
 
 
