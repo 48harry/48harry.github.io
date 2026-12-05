@@ -8,10 +8,10 @@ tags:
   - 머신러닝
   - 회고
   - 인지과학
-date: 2026-12-05 13:53:11 +0900
 mathjax: false
 author: Geunyeong Cho
 published: true
+date: 2026-12-05 14:29:51 +0900
 ---
 원문 : [https://davidbessis.substack.com/p/attention-is-all-we-have](https://davidbessis.substack.com/p/attention-is-all-we-have)
 
