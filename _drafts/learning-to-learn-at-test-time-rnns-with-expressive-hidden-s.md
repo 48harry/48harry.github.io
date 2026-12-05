@@ -2,13 +2,16 @@
 layout: post
 title: "Learning to (Learn at Test Time): RNNs with Expressive Hidden States"
 subtitle:
-description: "RNN 은닉 상태를 모델로 두고 테스트 시점에 자가지도 학습으로 갱신하는 TTT 계층을 제안한 논문 리뷰"
-tags: ["paper-review", "LLM", "머신러닝", "AI"]
+description: RNN 은닉 상태를 모델로 두고 테스트 시점에 자가지도 학습으로 갱신하는 TTT 계층을 제안한 논문 리뷰
+tags:
+  - paper-review
+  - LLM
+  - 머신러닝
+  - AI
 mathjax: true
 author: Geunyeong Cho
-published: false
+published: true
 ---
-
 논문 : [arXiv 2407.04620](https://arxiv.org/abs/2407.04620) · Yu Sun, Xinhao Li, Karan Dalal et al.
 
 ### 배경
