@@ -232,5 +232,5 @@ def test_main_stops_starting_papers_after_deadline(site, monkeypatch):
 
 def test_normalize_math_converts_latex_delimiters():
     assert normalize_math(r"| + learnable \(W_0\) | (\(b=16\)) |") == "| + learnable $$W_0$$ | ($$b=16$$) |"
-    assert normalize_math("a\n\[\nx = y\n+ z\n\]\nb") == "a\n$$\nx = y\n+ z\n$$\nb"
+    assert normalize_math("a\n\\[\nx = y\n+ z\n\\]\nb") == "a\n$$\nx = y\n+ z\n$$\nb"
     assert normalize_math(r"keep $$x$$ and $$\frac{a}{b}$$") == r"keep $$x$$ and $$\frac{a}{b}$$"
