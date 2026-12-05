@@ -9,7 +9,7 @@ import article_draft
 import paper_review as pr
 from article_draft import split_front
 from paper_review import (checked_ids, pending_ids, place_figures, render_review,
-                          reviewed_ids, sanitize_liquid, save_figure)
+                          normalize_math, reviewed_ids, sanitize_liquid, save_figure)
 
 
 def test_checked_ids():
@@ -228,3 +228,9 @@ def test_main_stops_starting_papers_after_deadline(site, monkeypatch):
     monkeypatch.setattr(pr, "RUN_DEADLINE_SECONDS", 0)
     monkeypatch.setattr(pr, "review_one", lambda *a: pytest.fail("should not start"))
     assert pr.main() == []
+
+
+def test_normalize_math_converts_latex_delimiters():
+    assert normalize_math(r"| + learnable \(W_0\) | (\(b=16\)) |") == "| + learnable $$W_0$$ | ($$b=16$$) |"
+    assert normalize_math("a\n\[\nx = y\n+ z\n\]\nb") == "a\n$$\nx = y\n+ z\n$$\nb"
+    assert normalize_math(r"keep $$x$$ and $$\frac{a}{b}$$") == r"keep $$x$$ and $$\frac{a}{b}$$"

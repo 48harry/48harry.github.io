@@ -97,6 +97,12 @@ def pending_ids(note_texts, inbox_text, done):
 
 # ---------- 본문 만들기 ----------
 
+def normalize_math(text):
+    r"""Gemini가 가끔 쓰는 \(...\), \[...\]를 kramdown의 $$...$$로 바꾼다(이미 있는 $$는 그대로)"""
+    text = re.sub(r"\\\[(.+?)\\\]", lambda m: "$$" + m.group(1) + "$$", text, flags=re.DOTALL)
+    return re.sub(r"\\\((.+?)\\\)", lambda m: "$$" + m.group(1) + "$$", text, flags=re.DOTALL)
+
+
 def sanitize_liquid(text):
     """Jekyll Liquid가 {{ }}, {% %}를 태그로 읽지 않게 띄운다(수식의 \\frac{{a}} 등)"""
     text = re.sub(r"\{(?=[{%])", "{ ", text)
@@ -140,7 +146,7 @@ def render_review(meta, draft, body):
     line = f"논문 : [arXiv {meta['id']}]({abs_url(meta['id'])})"
     venue = venue_from_comment(meta.get("comment"))
     line += "".join(f" · {x}" for x in (who, venue) if x)
-    body = clean_body(sanitize_liquid(body))
+    body = clean_body(sanitize_liquid(normalize_math(body)))
     if not re.search(r"^### 마치면서\s*$", body, re.MULTILINE):
         body += "\n\n### 마치면서\n\n<!-- ✏️ 내 생각 -->"
     return f"""---

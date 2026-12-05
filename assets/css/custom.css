@@ -1013,6 +1013,8 @@ body::after {
 }
 .blog-post p > img:only-child { margin: .5rem auto; }
 .blog-post img.zoomable { cursor: zoom-in; }
+/* arXiv SVG figures are transparent with black ink: give them paper in dark mode */
+:root[data-theme="dark"] .blog-post img[src$=".svg"] { background: #fff; padding: .5rem; border-radius: 8px; }
 
 .blog-post hr { border: 0; height: 1px; margin: 2.75rem 0; background: var(--border); }
 
