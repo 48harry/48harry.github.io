@@ -11,6 +11,7 @@ tags:
 mathjax: true
 author: Geunyeong Cho
 published: true
+date: 2026-12-05 12:54:40 +0900
 ---
 논문 : [arXiv 2407.04620](https://arxiv.org/abs/2407.04620) · Yu Sun, Xinhao Li, Karan Dalal et al.
 
