@@ -9,7 +9,9 @@
 """
 import io
 import json
+import html
 import re
+import time
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urlparse
@@ -25,12 +27,13 @@ MAX_REVIEWS_PER_RUN = 3
 MAX_FIGURES = 4
 MAX_WIDTH = 1600
 FIGURE_MAX_BYTES = 10 * 1024 * 1024
-PDF_MAX_BYTES = 18 * 1024 * 1024
+PDF_MAX_BYTES = 14 * 1024 * 1024  # base64로 부풀면 Gemini 인라인 요청 한도(~20MB) 안에 들어와야 함
+RUN_DEADLINE_SECONDS = 15 * 60  # 이 시간이 지나면 새 논문을 시작하지 않고 다음 실행으로 넘김
 FIGURE_EXTS = {"png", "jpg", "jpeg", "gif", "svg"}
 
 CHECKED_RE = re.compile(r"^\s*- \[[xX]\] ")
-FIG_RE = re.compile(r"\{\{FIG:(\d+)\}\}")
-SVG_SCRIPT_RE = re.compile(rb"<script|\bon\w+\s*=|javascript:", re.IGNORECASE)
+FIG_RE = re.compile(r"\{\{\s*FIG\s*:\s*(\d+)\s*\}\}")
+SVG_SCRIPT_RE = re.compile(rb"<script|<foreignObject|\bon\w+\s*=|javascript:|href\s*=\s*[\"']\s*data:", re.IGNORECASE)
 
 
 # ---------- 대상 고르기 ----------
@@ -278,7 +281,8 @@ def save_figure(data, dest):
 
     dest = Path(dest)
     if dest.suffix.lower() == ".svg":
-        if b"<svg" not in data or SVG_SCRIPT_RE.search(data):
+        unescaped = html.unescape(data.decode("utf-8", "replace")).encode("utf-8")
+        if b"<svg" not in data or SVG_SCRIPT_RE.search(data) or SVG_SCRIPT_RE.search(unescaped):
             raise ValueError("SVG가 아니거나 스크립트가 있음")
         out = data
     else:
@@ -319,10 +323,13 @@ def fetch_figure(id, fig):
 def review_one(client, id, known_tags):
     """논문 한 편의 초안을 쓰고 초안 파일 경로를 돌려준다"""
     meta = fetch_arxiv_meta(id)
+    meta["id"] = id  # 중복 판정은 요청한 정규화 id 기준(API가 돌려준 id는 버전 등이 붙을 수 있음)
     print(f"      제목: {meta['title']!r}", flush=True)
     figures = fetch_figures(id)
     print(f"      그림 {len(figures)}개, PDF 받는 중...", flush=True)
     pdf = download(f"https://arxiv.org/pdf/{id}", PDF_MAX_BYTES)
+    if not pdf.startswith(b"%PDF-"):
+        raise RuntimeError("PDF가 아님")
     print(f"      PDF {len(pdf) // 1024}KB → 리뷰 작성 중...", flush=True)
     draft = write_review(client, pdf, meta, figures, known_tags)
     draft["title"] = meta["title"] or draft["title"]
@@ -360,10 +367,16 @@ def main():
     print(f"리뷰할 논문 {len(todo)}편: {todo}", flush=True)
 
     from gemini_util import make_client
-    client = make_client()
+    client = make_client(timeout_ms=300_000)
     known_tags = article_draft.article_tags()
     status = []
+    started = time.monotonic()
+    started_count = 0
     for id in todo[:MAX_REVIEWS_PER_RUN]:
+        if time.monotonic() - started >= RUN_DEADLINE_SECONDS:
+            print(f"실행 시간 한도 도달: 나머지 {len(todo) - started_count}편은 다음 실행에서 처리", flush=True)
+            break
+        started_count += 1
         url = abs_url(id)
         print(f"[{id}]", flush=True)
         try:
@@ -374,7 +387,7 @@ def main():
             print(f"      실패: {type(e).__name__}: {reason}", flush=True)
             n = sum(1 for l in status_lines if "❌ 논문" in l and id in {arxiv_id(u) for u in find_urls(l)}) + 1
             status.append(f"- {article_draft.stamp()} ❌ 논문 실패 ({n}/{article_draft.MAX_FAILURES}): {url} — {reason}")
-    if len(todo) > MAX_REVIEWS_PER_RUN:
+    if len(todo) > MAX_REVIEWS_PER_RUN and started_count == MAX_REVIEWS_PER_RUN:
         print(f"나머지 {len(todo) - MAX_REVIEWS_PER_RUN}편은 다음 실행에서 처리", flush=True)
     if status:
         article_draft.write_status(status)

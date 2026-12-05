@@ -46,6 +46,11 @@ def test_place_figures():
     assert "![Figure 1](/assets/img/papers/2612.00001/fig1.png)\n*Figure 1. 구조 (출처: 논문)*" in out
 
 
+def test_place_figures_tolerates_spacing():
+    out = place_figures("A\n\n{{ FIG: 3 }}\n\nB", {3: {"caption": "c", "path": "/x/fig3.png"}})
+    assert "![Figure 3](/x/fig3.png)" in out and "FIG" not in out
+
+
 def test_place_figures_drops_unknown():
     out = place_figures("A\n\n{{FIG:7}}\n\nB", {})
     assert "{{FIG" not in out and out == "A\n\nB"
@@ -106,6 +111,34 @@ def test_save_figure_rejects_scripted_svg(tmp_path):
     assert not (tmp_path / "fig3.svg").exists()
 
 
+@pytest.mark.parametrize("svg", [
+    b'<svg><foreignObject><div/></foreignObject></svg>',
+    b'<svg><a href="javascript&#58;alert(1)"/></svg>',
+    b'<svg><image href="data:image/png;base64,AA"/></svg>',
+    b"<svg><image href='data:text/html,x'/></svg>",
+])
+def test_save_figure_rejects_more_svg_tricks(tmp_path, svg):
+    with pytest.raises(ValueError):
+        save_figure(svg, tmp_path / "fig3.svg")
+
+
+def test_review_one_rejects_non_pdf(monkeypatch):
+    monkeypatch.setattr(pr, "fetch_arxiv_meta", lambda id: {"id": id, "title": "T", "authors": []})
+    monkeypatch.setattr(pr, "fetch_figures", lambda id: [])
+    monkeypatch.setattr(pr, "download", lambda url, n: b"<html>not a pdf")
+    with pytest.raises(RuntimeError, match="PDF가 아님"):
+        pr.review_one("client", "2612.00001", [])
+
+
+def test_review_one_line_uses_requested_id(site, monkeypatch):
+    monkeypatch.setattr(pr, "fetch_arxiv_meta", lambda id: {"id": id + "v2", "title": "T", "authors": []})
+    monkeypatch.setattr(pr, "fetch_figures", lambda id: [])
+    monkeypatch.setattr(pr, "download", lambda url, n: b"%PDF-1.4")
+    monkeypatch.setattr(pr, "write_review", lambda *a: {"title": "T", "description": "d", "tags": [], "body": "### 배경\n\nx", "figures": []})
+    path = pr.review_one("client", "2612.00001", [])
+    assert "논문 : [arXiv 2612.00001](https://arxiv.org/abs/2612.00001)" in path.read_text(encoding="utf-8")
+
+
 def test_figure_target_only_arxiv_hosts():
     assert pr.figure_target("2407.04620", {"n": 2, "src": "https://arxiv.org/html/2407.04620v1/x2.png"}) == (
         "https://arxiv.org/html/2407.04620v1/x2.png", "assets/img/papers/2407.04620/fig2.png")
@@ -129,7 +162,7 @@ def site(tmp_path, monkeypatch):
     monkeypatch.setattr(article_draft, "DRY_RUN", False)
     monkeypatch.setattr(article_draft, "now_kst", datetime(2026, 12, 7, 9, 0, tzinfo=article_draft.KST))
     import gemini_util
-    monkeypatch.setattr(gemini_util, "make_client", lambda: "client")
+    monkeypatch.setattr(gemini_util, "make_client", lambda **kw: "client")
     return tmp_path
 
 
@@ -187,4 +220,11 @@ def test_main_skips_reviewed_and_failed_out(site, monkeypatch):
         "---\ntags: [\"paper-review\"]\n---\n논문 : [arXiv 2407.04620](https://arxiv.org/abs/2407.04620) · A\n", encoding="utf-8")
     (site / "_drafts" / "_inbox.md").write_text("https://arxiv.org/abs/2407.04620\n", encoding="utf-8")
     monkeypatch.setattr(pr, "fetch_arxiv_meta", lambda id: pytest.fail("should not fetch"))
+    assert pr.main() == []
+
+
+def test_main_stops_starting_papers_after_deadline(site, monkeypatch):
+    (site / "_drafts" / "_inbox.md").write_text("https://arxiv.org/abs/2612.00001\n", encoding="utf-8")
+    monkeypatch.setattr(pr, "RUN_DEADLINE_SECONDS", 0)
+    monkeypatch.setattr(pr, "review_one", lambda *a: pytest.fail("should not start"))
     assert pr.main() == []
