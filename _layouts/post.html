@@ -109,6 +109,7 @@ layout: base
       {%- case section_key -%}
         {%- when "news" -%}{%- assign nav_posts = site.categories.News | sort: "date" -%}
         {%- when "bdai" -%}{%- assign nav_posts = site.tags.bdai | sort: "date" -%}
+        {%- when "paper-review" -%}{%- assign nav_posts = site.tags["paper-review"] | sort: "date" -%}
         {%- else -%}
           {%- assign nav_posts = "" | split: "" -%}
           {%- for p in site.posts reversed -%}

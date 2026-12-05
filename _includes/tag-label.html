@@ -5,5 +5,6 @@
 {%- case include.tag -%}
   {%- when "article" -%}{{ site.data.sections.articles.name }}
   {%- when "bdai" -%}{{ site.data.sections.bdai.name }}
+  {%- when "paper-review" -%}{{ site.data.sections["paper-review"].name }}
   {%- else -%}{{ include.tag }}
 {%- endcase -%}

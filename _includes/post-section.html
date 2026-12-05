@@ -1,13 +1,14 @@
 {%- comment -%}
   Works out which section include.post (or the current page) belongs to and sets
   section_key and section (its entry in _data/sections.yml) for the caller.
-  Posts: the News category is the newsletter, the bdai tag is BDAI, anything else an article.
+  Posts: the News category is the newsletter, the bdai tag is BDAI, the paper-review tag is 논문리뷰, anything else an article.
 {%- endcomment -%}
 {%- assign _sp = include.post | default: page -%}
 {%- assign section_key = nil -%}
 {%- if _sp.collection == "posts" -%}
   {%- if _sp.categories contains "News" -%}{%- assign section_key = "news" -%}
   {%- elsif _sp.tags contains "bdai" -%}{%- assign section_key = "bdai" -%}
+  {%- elsif _sp.tags contains "paper-review" -%}{%- assign section_key = "paper-review" -%}
   {%- else -%}{%- assign section_key = "articles" -%}{%- endif -%}
 {%- else -%}
   {%- for _s in site.data.sections -%}

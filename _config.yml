@@ -26,9 +26,9 @@ navbar-sections: [articles, news, archive, about]
 # Language of the pages (the <html lang> attribute)
 language: ko
 
-# Tags that only sort posts into sections (newsletter, article, BDAI). They stay in front matter
+# Tags that only sort posts into sections (newsletter, article, BDAI, paper review). They stay in front matter
 # but are left out of the tags page, tag chips and related posts, which show topics only.
-system-tags: [Hacker News, Tech Trend, article, bdai]
+system-tags: [Hacker News, Tech Trend, article, bdai, paper-review]
 
 ################
 # --- Logo --- #

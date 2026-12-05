@@ -19,6 +19,12 @@ bdai:
   icon: layer-group
   kind: b
   parent: articles
+paper-review:
+  name: 논문리뷰
+  url: /papers/
+  icon: file-lines
+  kind: p
+  parent: articles
 archive:
   name: 아카이브
   url: /archive/

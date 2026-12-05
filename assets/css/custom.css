@@ -57,6 +57,7 @@
   --kind-n: #2B7DE9;
   --kind-a: #2DA44E;
   --kind-b: #E8710A;
+  --kind-p: #8250DF;
   /* older names some scripts still read (Mermaid colours) */
   --accent-2: var(--kind-a);
   --accent-3: var(--kind-b);
@@ -102,6 +103,7 @@
   --kind-n: #4C94F5;
   --kind-a: #3FB950;
   --kind-b: #F0883E;
+  --kind-p: #A371F7;
   --cell-empty: #2C2C2E;
   --sun: #FF6961;
   --sat: #64A8FF;
@@ -1670,6 +1672,7 @@ details.callout[open] .callout-fold { transform: rotate(180deg); }
 .cell.is-future { opacity: .4; }
 .cell.kind-a { --k: var(--kind-a); }
 .cell.kind-b { --k: var(--kind-b); }
+.cell.kind-p { --k: var(--kind-p); }
 .cell.lv-1 { background: color-mix(in srgb, var(--k) 50%, var(--surface)); }
 .cell.lv-2 { background: color-mix(in srgb, var(--k) 75%, var(--surface)); }
 .cell.lv-3, .cell.lv-4 { background: var(--k); }
@@ -1690,6 +1693,7 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
 .kind-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; flex-shrink: 0; background: var(--kind-n); }
 .kind-dot.kind-a { background: var(--kind-a); }
 .kind-dot.kind-b { background: var(--kind-b); }
+.kind-dot.kind-p { background: var(--kind-p); }
 
 .heat-tip {
   position: fixed;
@@ -1774,6 +1778,7 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
 .archive-kind::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--k); }
 .archive-kind.kind-a { --k: var(--kind-a); }
 .archive-kind.kind-b { --k: var(--kind-b); }
+.archive-kind.kind-p { --k: var(--kind-p); }
 /* phones: the dot alone (the name stays for screen readers) */
 @media (max-width: 575px) {
   .archive-list a { grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: .7rem; }
