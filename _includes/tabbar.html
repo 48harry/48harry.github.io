@@ -11,7 +11,7 @@
 <nav class="tabbar" aria-label="빠른 이동">
   <a class="tab{% if tab == 'home' %} is-active{% endif %}" href="{{ '/' | relative_url }}"{% if tab == 'home' %} aria-current="page"{% endif %}>{% include icon.html name="house" %}<span>홈</span></a>
   {%- for key in site.navbar-sections -%}
-    {%- unless key == "articles" or key == "news" or key == "archive" -%}{%- continue -%}{%- endunless -%}
+    {%- unless key == "articles" or key == "news" or key == "paper-review" or key == "archive" -%}{%- continue -%}{%- endunless -%}
     {%- assign s = site.data.sections[key] %}
   <a class="tab{% if tab == key %} is-active{% endif %}" href="{{ s.url | relative_url }}"{% if tab == key %} aria-current="{{ tab_state }}"{% endif %}>{% include icon.html name=s.icon %}<span>{{ s.name }}</span></a>
   {%- endfor %}

@@ -24,7 +24,6 @@ paper-review:
   url: /papers/
   icon: file-lines
   kind: p
-  parent: articles
 archive:
   name: 아카이브
   url: /archive/

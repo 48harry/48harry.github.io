@@ -20,6 +20,7 @@ import yaml
 
 import article_draft
 from article_draft import clean_body, find_urls, split_front
+from math_md import to_obsidian
 from paper_ids import abs_url, arxiv_id
 from paper_sources import download, fetch_arxiv_meta, fetch_figures, venue_from_comment
 
@@ -97,12 +98,6 @@ def pending_ids(note_texts, inbox_text, done):
 
 # ---------- 본문 만들기 ----------
 
-def normalize_math(text):
-    r"""Gemini가 가끔 쓰는 \(...\), \[...\]를 kramdown의 $$...$$로 바꾼다(이미 있는 $$는 그대로)"""
-    text = re.sub(r"\\\[(.+?)\\\]", lambda m: "$$" + m.group(1) + "$$", text, flags=re.DOTALL)
-    return re.sub(r"\\\((.+?)\\\)", lambda m: "$$" + m.group(1) + "$$", text, flags=re.DOTALL)
-
-
 def sanitize_liquid(text):
     """Jekyll Liquid가 {{ }}, {% %}를 태그로 읽지 않게 띄운다(수식의 \\frac{{a}} 등)"""
     text = re.sub(r"\{(?=[{%])", "{ ", text)
@@ -146,7 +141,7 @@ def render_review(meta, draft, body):
     line = f"논문 : [arXiv {meta['id']}]({abs_url(meta['id'])})"
     venue = venue_from_comment(meta.get("comment"))
     line += "".join(f" · {x}" for x in (who, venue) if x)
-    body = clean_body(sanitize_liquid(normalize_math(body)))
+    body = clean_body(sanitize_liquid(to_obsidian(body)))
     if not re.search(r"^### 마치면서\s*$", body, re.MULTILINE):
         body += "\n\n### 마치면서\n\n<!-- ✏️ 내 생각 -->"
     return f"""---
@@ -155,6 +150,7 @@ title: {q(title)}
 subtitle:
 description: {q(description)}
 tags: [{", ".join(q(t) for t in tags)}]
+date: {article_draft.now_kst:%Y-%m-%d %H:%M:%S +0900}
 mathjax: true
 author: Geunyeong Cho
 published: false
@@ -233,9 +229,9 @@ def review_prompt(meta, figures, known_tags):
   이 헤딩 아래에는 <!-- ✏️ 내 생각 --> 한 줄만 둔다. 다른 내용은 쓰지 말 것.
 
 [수식]
-- 수식은 kramdown용으로 $$...$$로 감싼다. 문장 안의 인라인 수식도 $...$가 아니라 $$...$$로 쓴다.
-- 블록 수식은 앞뒤에 빈 줄을 두고 한 줄에 $$ 수식 $$으로 쓴다.
-- 수식 바로 아래에 기호마다 뜻을 리스트로 붙인다(예: "- $$W_t$$: t 시점의 hidden state 가중치").
+- 수식은 Obsidian 문법으로 쓴다. 문장 안의 인라인 수식은 $...$로 감싸고, 여는 $ 바로 뒤와 닫는 $ 바로 앞에 공백을 두지 않는다.
+- 블록 수식은 앞뒤에 빈 줄을 두고 한 줄에 $$ 수식 $$으로 쓴다. 블록이 아닌 곳에 $$를 쓰지 말 것.
+- 수식 바로 아래에 기호마다 뜻을 리스트로 붙인다(예: "- $W_t$: t 시점의 hidden state 가중치").
 - 표 안의 수식에는 | 대신 \\lvert, \\rvert, \\Vert를 쓴다.
 
 [그림 자리]

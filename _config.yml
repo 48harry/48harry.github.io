@@ -21,7 +21,7 @@ author: Geunyeong Cho
 
 # Sections shown in the navigation bar, in order. Their names and addresses are in
 # _data/sections.yml; GitHub, YouTube and the Naver blog are linked from the footer and About.
-navbar-sections: [articles, news, archive, about]
+navbar-sections: [articles, news, paper-review, archive, about]
 
 # Language of the pages (the <html lang> attribute)
 language: ko

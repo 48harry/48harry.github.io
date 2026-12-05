@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 논문리뷰
-subtitle: 아티클 › 새 AI 논문 리뷰
+subtitle: 화제의 AI 논문을 골라 읽고 정리한 리뷰
 permalink: /papers/
 ---
 

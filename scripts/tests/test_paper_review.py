@@ -9,7 +9,7 @@ import article_draft
 import paper_review as pr
 from article_draft import split_front
 from paper_review import (checked_ids, pending_ids, place_figures, render_review,
-                          normalize_math, reviewed_ids, sanitize_liquid, save_figure)
+                          reviewed_ids, sanitize_liquid, save_figure)
 
 
 def test_checked_ids():
@@ -73,7 +73,7 @@ def test_render_review_layout():
                          "### 배경\n\n$$\\frac{{a}}{b}$$\n\n### 마치면서\n\n<!-- ✏️ 내 생각 -->")
     front_raw, body = split_front(text)
     keys = [l.split(":")[0] for l in front_raw.splitlines()]
-    assert keys == ["layout", "title", "subtitle", "description", "tags", "mathjax", "author", "published"]
+    assert keys == ["layout", "title", "subtitle", "description", "tags", "date", "mathjax", "author", "published"]
     assert yaml.safe_load(front_raw)["tags"] == ["paper-review", "LLM", "a", "b"]
     assert "논문 : [arXiv 2407.04620](https://arxiv.org/abs/2407.04620) · A\n" in body
     assert "{{" not in body
@@ -230,7 +230,15 @@ def test_main_stops_starting_papers_after_deadline(site, monkeypatch):
     assert pr.main() == []
 
 
-def test_normalize_math_converts_latex_delimiters():
-    assert normalize_math(r"| + learnable \(W_0\) | (\(b=16\)) |") == "| + learnable $$W_0$$ | ($$b=16$$) |"
-    assert normalize_math("a\n\\[\nx = y\n+ z\n\\]\nb") == "a\n$$\nx = y\n+ z\n$$\nb"
-    assert normalize_math(r"keep $$x$$ and $$\frac{a}{b}$$") == r"keep $$x$$ and $$\frac{a}{b}$$"
+
+def test_publish_converts_obsidian_math_only_for_mathjax_posts(site):
+    drafts = site / "_drafts"
+    body = "\n가중치 $W_t$를 쓴다.\n$$ x = 1 $$\n값은 $5 정도\n"
+    (drafts / "paper.md").write_text("---\ntitle: P\ntags:\n  - paper-review\ndate: 2026-12-01 10:00:00 +0900\nmathjax: true\npublished: true\n---\n" + body, encoding="utf-8")
+    (drafts / "plain.md").write_text("---\ntitle: A\nmathjax: false\npublished: true\n---\n" + body, encoding="utf-8")
+    article_draft.publish_drafts()
+    paper = (site / "_posts" / "2026-12-07-paper.md").read_text(encoding="utf-8")
+    plain = (site / "_posts" / "2026-12-07-plain.md").read_text(encoding="utf-8")
+    assert "가중치 $$W_t$$를 쓴다.\n\n$$ x = 1 $$\n\n값은 $5 정도" in paper
+    assert paper.count("date:") == 1 and "date: 2026-12-07 09:00:00 +0900" in paper
+    assert body in plain

@@ -16,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+from math_md import to_kramdown
 from paper_ids import is_paper_url
 
 ROOT = Path(os.environ.get("ARTICLE_ROOT") or Path(__file__).resolve().parent.parent)
@@ -116,6 +117,8 @@ def publish_drafts():
         while target.exists():
             target = POSTS / f"{now_kst:%Y-%m-%d}-{path.stem}-{n}.md"
             n += 1
+        if data.get("mathjax") is True:  # 초안의 Obsidian 수식($x$)을 kramdown 수식($$x$$)으로
+            body = to_kramdown(body)
         content = f"---\n{front}\n---\n{body}"
         print(f"게시: {path.name} → {target.relative_to(ROOT).as_posix()}", flush=True)
         if DRY_RUN:
@@ -278,6 +281,7 @@ title: {q(title)}
 subtitle:
 description: {q(description)}
 tags: [{", ".join(q(t) for t in tags)}]
+date: {now_kst:%Y-%m-%d %H:%M:%S +0900}
 mathjax: false
 author: Geunyeong Cho
 published: false
