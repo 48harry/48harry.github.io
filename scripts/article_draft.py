@@ -6,6 +6,11 @@
 수집함(_inbox.md)은 사용자 파일이라 이 스크립트는 읽기만 한다(obsidian-git과 충돌 방지).
 결과는 이 스크립트만 쓰는 _drafts/_status.md에 남긴다. 실패한 링크는 다음 실행 때 자동으로 다시 시도하고,
 MAX_FAILURES번 실패하면 포기한다. 그 뒤 다시 시도하려면 그 링크의 ❌ 줄들을 지우면 된다.
+
+3. (이 PC에서만) python scripts/article_draft.py --clips
+   Obsidian Web Clipper로 _drafts/_clips/에 저장한 원문 전체로 초안을 만든다. 저장소가 공개라서
+   남의 글 전문이 올라가지 않게 _clips/는 .gitignore에 있고, 초안을 만든 클립은 지운다.
+   이미 초안이 있는 링크면 기존 초안은 두고 <slug>-v2.md 같은 새 버전으로 만든다.
 """
 import json
 import os
@@ -23,6 +28,7 @@ ROOT = Path(os.environ.get("ARTICLE_ROOT") or Path(__file__).resolve().parent.pa
 DRAFTS = ROOT / "_drafts"
 POSTS = ROOT / "_posts"
 INBOX = DRAFTS / "_inbox.md"
+CLIPS = DRAFTS / "_clips"
 STATUS = DRAFTS / "_status.md"
 DRY_RUN = os.environ.get("DRY_RUN") == "true"
 MAX_NEW_PER_RUN = 5
@@ -335,12 +341,15 @@ published: false
 """
 
 
-def draft_path(title):
+def draft_path(title, versioned=False):
+    """새 초안 파일 경로. versioned면 같은 글의 새 버전이므로 <slug>-v2, -v3 ..."""
     slug = slugify(title)
     taken = {p.stem for p in DRAFTS.glob("*.md")} | {re.sub(r"^\d{4}-\d{1,2}-\d{1,2}-", "", p.stem) for p in POSTS.glob("*.md")}
-    name, n = slug, 2
+    n = 2
+    name = f"{slug}-v{n}" if versioned else slug
     while name in taken:
-        name, n = f"{slug}-{n}", n + 1
+        name = f"{slug}-v{n}" if versioned else f"{slug}-{n}"
+        n += 1
     return DRAFTS / f"{name}.md"
 
 
@@ -384,7 +393,7 @@ def make_drafts():
             draft = write_draft_json(client, url, title, text, known_tags)
             if title:
                 draft["title"] = title
-            path = draft_path(draft["title"])
+            path = draft_path(draft["title"], versioned=bool(regen))
             content = render_draft(clean_url(url), draft, partial)
             if DRY_RUN:
                 print(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{content}")
@@ -403,7 +412,56 @@ def make_drafts():
     return status
 
 
+def make_drafts_from_clips():
+    """_drafts/_clips/의 Web Clipper 노트(원문 전체)로 초안을 만든다. 이 PC에서만 실행"""
+    clips = sorted(CLIPS.glob("*.md")) if CLIPS.exists() else []
+    if not clips:
+        print(f"{CLIPS.relative_to(ROOT).as_posix()}/에 클립이 없습니다", flush=True)
+        return
+    from gemini_util import make_client
+    client = make_client()
+    known_tags = article_tags()
+    seen = seen_urls()
+    for clip in clips:
+        text = clip.read_text(encoding="utf-8")
+        parts = split_front(text)
+        data, body = {}, text
+        if parts:
+            try:
+                data = yaml.safe_load(parts[0]) or {}
+            except yaml.YAMLError:
+                data = {}
+            body = parts[1]
+        urls = [str(data.get(k)) for k in ("source", "url") if data.get(k)] or find_urls(body)[:1]
+        if not urls:
+            print(f"[{clip.name}] 원문 링크(source 속성)가 없어 건너뜀", flush=True)
+            continue
+        url = clean_url(urls[0])
+        title = " ".join(str(data.get("title") or "").split())
+        if len(body.strip()) < 300:
+            print(f"[{clip.name}] 본문이 너무 짧아 건너뜀 ({len(body.strip())}자)", flush=True)
+            continue
+        print(f"[{clip.name}] {url}, {len(body)}자 → 초안 작성 중...", flush=True)
+        draft = write_draft_json(client, url, title, body.strip(), known_tags)
+        if title:
+            draft["title"] = title
+        path = draft_path(draft["title"], versioned=norm_url(url) in seen)
+        if DRY_RUN:
+            print(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{render_draft(url, draft)}")
+            continue
+        path.write_text(render_draft(url, draft), encoding="utf-8", newline="\n")
+        clip.unlink()
+        seen.add(norm_url(url))
+        print(f"      저장: {path.relative_to(ROOT).as_posix()} (클립은 지움)", flush=True)
+
+
 if __name__ == "__main__":
-    status = publish_drafts() + make_drafts()
-    if status:
-        write_status(status)
+    import sys
+
+    if "--clips" in sys.argv:
+        # _status.md는 Actions가 쓰는 파일이라 여기선 건드리지 않음(obsidian-git 충돌 방지). 초안 안의 원문 링크로 중복이 걸러짐
+        make_drafts_from_clips()
+    else:
+        status = publish_drafts() + make_drafts()
+        if status:
+            write_status(status)

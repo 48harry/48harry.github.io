@@ -17,3 +17,6 @@ beautiful-jekyll-theme-*.gem
 # Obsidian UI state (open tabs, recently opened files): personal, changes constantly
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
+
+# Obsidian Web Clipper로 저장한 원문 전체: 남의 글이라 공개 저장소에 올리지 않음 (scripts/article_draft.py --clips가 이 PC에서 처리)
+_drafts/_clips/
