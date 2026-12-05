@@ -3,6 +3,7 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-05 11:49 ❌ 실패 (2/3): https://davidbessis.substack.com/p/attention-is-all-we-have?r=2qo4wz — 본문을 가져오지 못함
 - 2026-12-04 16:18 ❌ 실패 (1/3): https://davidbessis.substack.com/p/attention-is-all-we-have?r=2qo4wz — 모든 Gemini 모델 실패: gemini-3.5-flash-lite: 빈 응답
 - 2026-12-03 15:36 ✅ 초안: [[addy-osmani-on-x-your-ambition-is-your-agent-s-bottleneck-x]] ← https://x.com/addyosmani/status/2128026328871952420?a=qv4JFDxI-KFw40SygLU&s=46
 - 2026-12-01 21:37 📤 게시: _posts/2026-12-01-addy-osmani-on-x-how-the-claude-code-team-does-code-review-x.md
