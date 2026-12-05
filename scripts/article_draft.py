@@ -51,7 +51,7 @@ def find_urls(text):
 
 
 def norm_url(url):
-    url = url.split("#", 1)[0].rstrip("/")
+    url = clean_url(url).rstrip("/")
     return re.sub(r"^https?://(www\.)?", "", url).lower()
 
 
@@ -169,18 +169,44 @@ def article_tags():
     return [t for t, _ in counts.most_common(40)]
 
 
-def fetch_article(url):
-    """(제목, 본문). 본문을 못 얻으면 ("", "")"""
+TRACKING_PARAMS = re.compile(r"^(r|s|ref|ref_src|source|fbclid|gclid|utm_\w+)$", re.IGNORECASE)
+MIN_TEXT = 500
+PARTIAL_NOTE = "\n<!-- ⚠️ 원문 사이트가 막아서 전체 본문 대신 Gemini가 읽어온 내용으로 쓴 초안. 원문과 꼭 대조할 것 -->\n"
+
+
+def clean_url(url):
+    """추천인·추적용 쿼리(?r=, utm_ 등)를 뺀 주소. 중복 판단과 원문 링크, Gemini 요청에 쓴다"""
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+    p = urlsplit(url)
+    query = urlencode([(k, v) for k, v in parse_qsl(p.query) if not TRACKING_PARAMS.match(k)])
+    return urlunsplit((p.scheme, p.netloc, p.path, query, ""))
+
+
+def extract_html(html):
     import trafilatura
 
-    downloaded = trafilatura.fetch_url(url)
-    if not downloaded:
-        return "", ""
-    raw = trafilatura.extract(downloaded, output_format="json", with_metadata=True, include_comments=False)
+    raw = trafilatura.extract(html, output_format="json", with_metadata=True, include_comments=False)
     if not raw:
         return "", ""
     doc = json.loads(raw)
     return (doc.get("title") or "").strip(), (doc.get("text") or "").strip()
+
+
+def _via_trafilatura(url):
+    import trafilatura
+
+    html = trafilatura.fetch_url(url)
+    return extract_html(html) if html else ("", "")
+
+
+def fetch_article(url):
+    """(제목, 본문). 본문을 못 얻으면 ("", "")"""
+    try:
+        return _via_trafilatura(clean_url(url))
+    except Exception as e:
+        print(f"      trafilatura: {type(e).__name__}: {' '.join(str(e).split())[:120]}", flush=True)
+        return "", ""
 
 
 def fetch_with_gemini(client, url):
@@ -279,7 +305,7 @@ def clean_body(body):
     return re.sub(r"\n{3,}", "\n\n", body)
 
 
-def render_draft(url, draft):
+def render_draft(url, draft, partial=False):
     title = " ".join(str(draft["title"]).split())
     description = " ".join(str(draft["description"]).split())
     tags = ["article"]
@@ -302,7 +328,7 @@ published: false
 ---
 
 원문 : [{url}]({url})
-
+{PARTIAL_NOTE if partial else ""}
 {clean_body(draft["body"])}
 
 <!-- ✏️ 마지막에 내 생각 한두 줄 쓰고, 다 고쳤으면 위의 published를 true로 -->
@@ -345,10 +371,13 @@ def make_drafts():
         try:
             print(f"[{url}] 본문 가져오는 중...", flush=True)
             title, text = fetch_article(url)
-            if len(text) < 500:
+            partial = len(text) < MIN_TEXT
+            if partial:
                 print("      직접 추출 실패 → Gemini url_context로 시도", flush=True)
-                title2, text = fetch_with_gemini(client, url)
+                title2, text2 = fetch_with_gemini(client, clean_url(url))
                 title = title or title2
+                if len(text2) > len(text):
+                    text = text2
             if len(text) < 300:
                 raise RuntimeError("본문을 가져오지 못함")
             print(f"      제목: {title!r}, {len(text)}자 → 초안 작성 중...", flush=True)
@@ -356,13 +385,14 @@ def make_drafts():
             if title:
                 draft["title"] = title
             path = draft_path(draft["title"])
-            content = render_draft(url, draft)
+            content = render_draft(clean_url(url), draft, partial)
             if DRY_RUN:
                 print(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{content}")
             else:
                 path.write_text(content, encoding="utf-8", newline="\n")
             print(f"      저장: {path.name}", flush=True)
-            status.append(f"- {stamp()} ✅ 초안: [[{path.stem}]] ← {url}")
+            warn = " ⚠️ 원문 전체를 못 읽고 Gemini가 읽은 내용으로 작성(빠진 내용이 있을 수 있음)" if partial else ""
+            status.append(f"- {stamp()} ✅ 초안: [[{path.stem}]] ← {url}{warn}")
         except Exception as e:
             reason = " ".join(str(e).split())[:200]
             print(f"      실패: {type(e).__name__}: {reason}", flush=True)
