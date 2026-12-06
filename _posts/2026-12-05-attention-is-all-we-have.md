@@ -6,7 +6,6 @@ description: 지능의 격차가 유전이 아닌 주의력과 메타인지적 �
 tags:
   - article
   - 머신러닝
-  - 회고
   - 인지과학
 mathjax: false
 author: Geunyeong Cho

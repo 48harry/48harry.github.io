@@ -27,7 +27,7 @@ hide-title: true
 <div class="about-grid">
 
   {%- comment -%}
-    Projects: every post tagged 회고, newest first, named by its subtitle (the project, without the
+    Projects: every post tagged 회고 (except article summaries), newest first, named by its subtitle (the project, without the
     trailing "회고"). Hidden until one is published.
   {%- endcomment -%}
   {%- assign project_posts = site.tags["회고"] -%}
@@ -36,6 +36,7 @@ hide-title: true
     <h2 class="about-title">Projects</h2>
     <ul class="project-list">
       {%- for p in project_posts %}
+      {%- if p.tags contains "article" %}{% continue %}{% endif %}
       {%- assign project_name = p.subtitle | default: p.title | strip_html | strip %}
       {%- assign name_end = project_name | slice: -3, 3 %}
       {%- if name_end == " 회고" %}
