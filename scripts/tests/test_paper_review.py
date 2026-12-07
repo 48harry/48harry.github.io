@@ -1,5 +1,6 @@
 import io
-from datetime import datetime
+from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 import yaml
@@ -242,3 +243,102 @@ def test_publish_converts_obsidian_math_only_for_mathjax_posts(site):
     assert "가중치 $$W_t$$를 쓴다.\n\n$$ x = 1 $$\n\n값은 $5 정도" in paper
     assert paper.count("date:") == 1 and "date: 2026-12-07 09:00:00 +0900" in paper
     assert body in plain
+
+
+def make_pdf(texts):
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    w = PdfWriter()
+    font = w._add_object(DictionaryObject({NameObject("/Type"): NameObject("/Font"),
+                                           NameObject("/Subtype"): NameObject("/Type1"),
+                                           NameObject("/BaseFont"): NameObject("/Helvetica")}))
+    for t in texts:
+        page = w.add_blank_page(612, 792)
+        page[NameObject("/Resources")] = DictionaryObject(
+            {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})})
+        stream = DecodedStreamObject()
+        stream.set_data(f"BT /F1 12 Tf 72 700 Td ({t}) Tj ET".encode())
+        page[NameObject("/Contents")] = w._add_object(stream)
+    buf = io.BytesIO()
+    w.write(buf)
+    return buf.getvalue()
+
+
+def test_trim_appendix_keeps_pages_up_to_references():
+    from pypdf import PdfReader
+
+    trimmed = pr.trim_appendix(make_pdf(["Intro", "Method", "Results", "References", "A Appendix", "B More"]))
+    pages = PdfReader(io.BytesIO(trimmed)).pages
+    assert [p.extract_text().strip() for p in pages] == ["Intro", "Method", "Results", "References"]
+    assert pr.trim_appendix(make_pdf(["Intro", "Method", "Results"])) is None
+
+
+def test_fit_pdf(monkeypatch):
+    monkeypatch.setattr(pr, "PDF_FILE_MAX", 10)
+    assert pr.fit_pdf(b"x" * 10) == b"x" * 10
+    monkeypatch.setattr(pr, "trim_appendix", lambda pdf: b"y" * 5)
+    assert pr.fit_pdf(b"x" * 11) == b"y" * 5
+    monkeypatch.setattr(pr, "trim_appendix", lambda pdf: b"y" * 11)
+    with pytest.raises(pr.PermanentFailure, match="직접 작성 필요"):
+        pr.fit_pdf(b"x" * 11)
+    monkeypatch.setattr(pr, "trim_appendix", lambda pdf: None)
+    with pytest.raises(pr.PermanentFailure):
+        pr.fit_pdf(b"x" * 11)
+
+
+def _inbox(site, n):
+    (site / "_drafts" / "_inbox.md").write_text(
+        "".join(f"https://arxiv.org/abs/2612.0000{i}\n" for i in range(1, n + 1)), encoding="utf-8")
+
+
+def _fake_review(made):
+    def review_one(client, id, known_tags):
+        made.append(id)
+        return Path(f"draft-{id}.md")
+    return review_one
+
+
+def test_main_caps_drafts_per_day(site, monkeypatch):
+    _inbox(site, 5)
+    made = []
+    monkeypatch.setattr(pr, "review_one", _fake_review(made))
+    monkeypatch.setattr(article_draft, "article_tags", lambda: [])
+    pr.main()
+    assert made == ["2612.00001", "2612.00002"]
+    pr.main()  # 같은 날 다시 돌아도 더 만들지 않음
+    assert made == ["2612.00001", "2612.00002"]
+    monkeypatch.setattr(article_draft, "now_kst", article_draft.now_kst + timedelta(days=1))
+    pr.main()
+    assert made == ["2612.00001", "2612.00002", "2612.00003", "2612.00004"]
+
+
+def test_main_failures_do_not_use_up_the_daily_cap(site, monkeypatch):
+    _inbox(site, 4)
+    made = []
+
+    def review_one(client, id, known_tags):
+        if id == "2612.00001":
+            raise pr.PermanentFailure("PDF가 너무 큼(80MB) — 직접 작성 필요")
+        return _fake_review(made)(client, id, known_tags)
+
+    monkeypatch.setattr(pr, "review_one", review_one)
+    monkeypatch.setattr(article_draft, "article_tags", lambda: [])
+    status = pr.main()
+    assert made == ["2612.00002", "2612.00003"]
+    assert "❌ 논문 실패 (3/3): https://arxiv.org/abs/2612.00001 — PDF가 너무 큼(80MB) — 직접 작성 필요" in status[0]
+    monkeypatch.setattr(article_draft, "now_kst", article_draft.now_kst + timedelta(days=1))
+    pr.main()  # 3/3이라 다시 시도하지 않음
+    assert made == ["2612.00002", "2612.00003", "2612.00004"]
+
+
+def test_review_one_marks_huge_download_permanent(site, monkeypatch):
+    monkeypatch.setattr(pr, "fetch_arxiv_meta", lambda id: {"id": id, "title": "T", "authors": [], "comment": None})
+    monkeypatch.setattr(pr, "fetch_figures", lambda id: [])
+
+    def download(url, max_bytes):
+        raise pr.TooLarge(300 * 1024 * 1024)
+
+    monkeypatch.setattr(pr, "download", download)
+    with pytest.raises(pr.PermanentFailure, match="300MB"):
+        pr.review_one("client", "2612.00001", [])

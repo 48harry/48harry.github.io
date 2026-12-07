@@ -2,11 +2,15 @@ name: Article Drafts
 
 # _drafts/_inbox.md에 붙여넣은 새 링크로 초안을 만들고, published: true로 바꾼 초안을 _posts로 옮겨 게시한다.
 # obsidian-git이 _drafts를 push할 때마다 돈다. 할 일이 없으면 바로 끝남.
+# 논문 리뷰는 하루 2편까지라 남은 논문은 매일 아침 정기 실행이 이어서 만든다(cron이 밀리거나 빠질 때를 대비해 두 번).
 # 이 워크플로가 GITHUB_TOKEN으로 push한 커밋은 워크플로를 다시 트리거하지 않으므로 반복 실행되지 않음.
 on:
   push:
     branches: [main]
     paths: ['_drafts/**']
+  schedule:
+    - cron: '7 23 * * *'   # KST 08:07
+    - cron: '7 3 * * *'    # KST 12:07
   workflow_dispatch:
     inputs:
       dry_run:
@@ -44,7 +48,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests google-genai trafilatura pyyaml lxml pillow
+          pip install requests google-genai trafilatura pyyaml lxml pillow pypdf
 
       - name: Make drafts and publish finished ones
         env:

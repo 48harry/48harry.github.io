@@ -9,6 +9,29 @@ from lxml import html as lxml_html
 
 HEADERS = {"User-Agent": "48harry-blog-bot"}
 TIMEOUT = 30
+RETRY_STATUS = {429, 500, 502, 503, 504}
+RETRY_WAITS = (10, 30)  # 429/5xx면 이만큼(또는 Retry-After만큼, 최대 MAX_WAIT) 쉬고 다시
+MAX_WAIT = 90
+
+
+class TooLarge(ValueError):
+    def __init__(self, size):
+        super().__init__(f"too large ({size / 1024 / 1024:.0f}MB)")
+        self.size = size
+
+
+def _get(url, params=None, stream=False):
+    """GET. 429와 5xx는 기다렸다가 두 번 더 시도한다"""
+    for wait in (*RETRY_WAITS, None):
+        r = requests.get(url, params=params, headers=HEADERS, timeout=TIMEOUT, stream=stream)
+        if r.status_code not in RETRY_STATUS or wait is None:
+            r.raise_for_status()
+            return r
+        retry_after = r.headers.get("Retry-After", "")
+        wait = int(retry_after) if retry_after.isdigit() else wait
+        print(f"      {r.status_code} ← {url} ({min(wait, MAX_WAIT)}초 후 재시도)", flush=True)
+        r.close()
+        time.sleep(min(wait, MAX_WAIT))
 _ATOM = {"a": "http://www.w3.org/2005/Atom"}
 _ARXIV_NS = "{http://arxiv.org/schemas/atom}"
 
@@ -40,12 +63,8 @@ def parse_hf_day(data: list) -> list:
 
 
 def fetch_hf_day(day) -> list:
-    r = requests.get(
-        "https://huggingface.co/api/daily_papers",
-        params={"date": day.strftime("%Y-%m-%d"), "limit": 100},
-        headers=HEADERS, timeout=TIMEOUT,
-    )
-    r.raise_for_status()
+    r = _get("https://huggingface.co/api/daily_papers",
+             params={"date": day.strftime("%Y-%m-%d"), "limit": 100})
     return parse_hf_day(r.json() or [])
 
 
@@ -64,12 +83,30 @@ def parse_arxiv_meta(xml: str) -> dict:
     }
 
 
+def parse_hf_meta(data: dict) -> dict:
+    return {
+        "id": _strip_version(data.get("id", "")),
+        "title": " ".join((data.get("title") or "").split()),
+        "authors": [" ".join(a["name"].split()) for a in data.get("authors") or [] if a.get("name")],
+        "published": (data.get("publishedAt") or "")[:10],
+        "comment": None,  # 학회 정보(arXiv comment)는 HF에 없음
+    }
+
+
 def fetch_arxiv_meta(id: str) -> dict:
+    """arXiv API로 메타데이터를 받는다. arXiv가 막으면(공유 IP 429 등) Hugging Face 논문 API로 대신"""
     time.sleep(3)  # arXiv API etiquette
-    r = requests.get("https://export.arxiv.org/api/query",
-                     params={"id_list": id}, headers=HEADERS, timeout=TIMEOUT)
-    r.raise_for_status()
-    return parse_arxiv_meta(r.text)
+    try:
+        return parse_arxiv_meta(_get("https://export.arxiv.org/api/query", params={"id_list": id}).text)
+    except Exception as e:
+        print(f"      arXiv API 실패({type(e).__name__}: {e}) → Hugging Face로 대신", flush=True)
+        try:
+            meta = parse_hf_meta(_get(f"https://huggingface.co/api/papers/{id}").json())
+        except Exception:
+            raise e
+        if not meta["title"]:
+            raise e
+        return meta
 
 
 def venue_from_comment(comment):
@@ -112,8 +149,7 @@ def parse_figures(html: str, page_url: str) -> list:
 def fetch_figures(id: str) -> list:
     url = f"https://arxiv.org/html/{id}"
     try:
-        r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-        r.raise_for_status()
+        r = _get(url)
         # Resolve relative srcs against the requested URL, not a redirected
         # versioned one (srcs are written as "<id>v1/fig.png").
         return parse_figures(r.text, url)
@@ -122,8 +158,13 @@ def fetch_figures(id: str) -> list:
 
 
 def download(url: str, max_bytes: int) -> bytes:
-    r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-    r.raise_for_status()
-    if len(r.content) > max_bytes:
-        raise ValueError("too large")
-    return r.content
+    with _get(url, stream=True) as r:
+        size = int(r.headers.get("Content-Length") or 0)
+        if size > max_bytes:
+            raise TooLarge(size)
+        buf = bytearray()
+        for chunk in r.iter_content(1 << 16):
+            buf += chunk
+            if len(buf) > max_bytes:
+                raise TooLarge(len(buf))
+        return bytes(buf)

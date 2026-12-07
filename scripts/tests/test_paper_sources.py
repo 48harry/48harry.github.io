@@ -45,14 +45,76 @@ def test_parse_figures():
     assert figs[2]["src"].endswith("/c.svg") and figs[2]["caption"] == "Model f works."
 
 
+class FakeResp:
+    def __init__(self, status=200, body=b"", headers=None, json_data=None):
+        self.status_code, self.body, self.headers, self.json_data = status, body, headers or {}, json_data
+        self.text = body.decode("utf-8", "replace")
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise ps.requests.HTTPError(f"{self.status_code} Client Error")
+
+    def iter_content(self, n):
+        for i in range(0, len(self.body), n):
+            yield self.body[i:i + n]
+
+    def json(self):
+        return self.json_data
+
+    def close(self):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        pass
+
+
+def fake_get(monkeypatch, responses):
+    calls = []
+
+    def get(url, **k):
+        calls.append(url)
+        return responses.pop(0)
+
+    monkeypatch.setattr(ps.requests, "get", get)
+    monkeypatch.setattr(ps.time, "sleep", lambda s: None)
+    return calls
+
+
 def test_download_too_large(monkeypatch):
-    class R:
-        headers = {}
-        content = b"x" * 11
-
-        def raise_for_status(self):
-            pass
-
-    monkeypatch.setattr(ps.requests, "get", lambda *a, **k: R())
-    with pytest.raises(ValueError, match="too large"):
+    fake_get(monkeypatch, [FakeResp(body=b"x" * 11)])
+    with pytest.raises(ps.TooLarge, match="too large"):
         ps.download("http://x/y", 10)
+    fake_get(monkeypatch, [FakeResp(body=b"x", headers={"Content-Length": "99"})])
+    with pytest.raises(ps.TooLarge):
+        ps.download("http://x/y", 10)
+
+
+def test_get_retries_429_then_succeeds(monkeypatch):
+    calls = fake_get(monkeypatch, [FakeResp(429, headers={"Retry-After": "5"}), FakeResp(503), FakeResp(body=b"ok")])
+    assert ps.download("http://x/y", 10) == b"ok"
+    assert len(calls) == 3
+
+
+def test_get_gives_up_after_three_429(monkeypatch):
+    fake_get(monkeypatch, [FakeResp(429), FakeResp(429), FakeResp(429)])
+    with pytest.raises(ps.requests.HTTPError, match="429"):
+        ps.download("http://x/y", 10)
+
+
+def test_arxiv_meta_falls_back_to_hugging_face(monkeypatch):
+    hf = {"id": "2612.05086", "title": "A  Paper", "authors": [{"name": "Kim A"}, {"name": "Lee  B"}],
+          "publishedAt": "2026-12-04T17:00:00.000Z"}
+    calls = fake_get(monkeypatch, [FakeResp(429)] * 3 + [FakeResp(json_data=hf)])
+    meta = ps.fetch_arxiv_meta("2612.05086")
+    assert meta == {"id": "2612.05086", "title": "A Paper", "authors": ["Kim A", "Lee B"],
+                    "published": "2026-12-04", "comment": None}
+    assert calls[-1] == "https://huggingface.co/api/papers/2612.05086"
+
+
+def test_arxiv_meta_raises_arxiv_error_when_both_fail(monkeypatch):
+    fake_get(monkeypatch, [FakeResp(429)] * 3 + [FakeResp(404)])
+    with pytest.raises(ps.requests.HTTPError, match="429"):
+        ps.fetch_arxiv_meta("2612.05086")

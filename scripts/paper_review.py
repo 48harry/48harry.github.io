@@ -22,13 +22,16 @@ import article_draft
 from article_draft import clean_body, find_urls, split_front
 from math_md import to_obsidian
 from paper_ids import abs_url, arxiv_id
-from paper_sources import download, fetch_arxiv_meta, fetch_figures, venue_from_comment
+from paper_sources import TooLarge, download, fetch_arxiv_meta, fetch_figures, venue_from_comment
 
-MAX_REVIEWS_PER_RUN = 3
+MAX_REVIEWS_PER_RUN = 3  # 한 번 실행에서 시도하는 최대 편수(실패 포함)
+MAX_REVIEWS_PER_DAY = 2  # 하루(KST)에 만드는 초안 수. 나머지는 다음 날 아침 실행에서
 MAX_FIGURES = 4
 MAX_WIDTH = 1600
 FIGURE_MAX_BYTES = 10 * 1024 * 1024
-PDF_MAX_BYTES = 14 * 1024 * 1024  # base64로 부풀면 Gemini 인라인 요청 한도(~20MB) 안에 들어와야 함
+PDF_INLINE_MAX = 14 * 1024 * 1024  # 이하면 요청에 바로 싣는다(base64로 부풀어도 인라인 한도 ~20MB 안)
+PDF_FILE_MAX = 50 * 1024 * 1024  # 이하면 Gemini Files API로 올린다. 넘으면 부록을 잘라 맞춰 본다
+PDF_DOWNLOAD_MAX = 200 * 1024 * 1024
 RUN_DEADLINE_SECONDS = 15 * 60  # 이 시간이 지나면 새 논문을 시작하지 않고 다음 실행으로 넘김
 FIGURE_EXTS = {"png", "jpg", "jpeg", "gif", "svg"}
 
@@ -250,15 +253,77 @@ def write_review(client, pdf, meta, figures, known_tags):
     from google.genai import types
     from gemini_util import call_gemini
 
-    if len(pdf) > PDF_MAX_BYTES:
-        raise RuntimeError("PDF가 너무 큼")
-    contents = [types.Part.from_bytes(data=pdf, mime_type="application/pdf"),
-                review_prompt(meta, figures, known_tags)]
     config = types.GenerateContentConfig(
         response_mime_type="application/json",
         response_schema=REVIEW_SCHEMA,
     )
-    return json.loads(call_gemini(client, contents, config=config))
+    prompt = review_prompt(meta, figures, known_tags)
+    if len(pdf) <= PDF_INLINE_MAX:
+        part = types.Part.from_bytes(data=pdf, mime_type="application/pdf")
+        return json.loads(call_gemini(client, [part, prompt], config=config))
+    uploaded = upload_pdf(client, pdf)
+    try:
+        return json.loads(call_gemini(client, [uploaded, prompt], config=config))
+    finally:
+        try:
+            client.files.delete(name=uploaded.name)
+        except Exception as e:
+            print(f"      업로드 파일 삭제 실패(48시간 뒤 자동 삭제): {e}", flush=True)
+
+
+def upload_pdf(client, pdf, wait_seconds=120):
+    """큰 PDF를 Gemini Files API로 올리고 처리가 끝날 때까지 기다린다"""
+    from google.genai import types
+
+    print(f"      PDF {len(pdf) // 1024 // 1024}MB → Files API로 업로드", flush=True)
+    f = client.files.upload(file=io.BytesIO(pdf), config=types.UploadFileConfig(mime_type="application/pdf"))
+    deadline = time.monotonic() + wait_seconds
+    while f.state == types.FileState.PROCESSING and time.monotonic() < deadline:
+        time.sleep(3)
+        f = client.files.get(name=f.name)
+    if f.state != types.FileState.ACTIVE:
+        raise RuntimeError(f"Files API 처리 실패: {f.state}")
+    return f
+
+
+class PermanentFailure(RuntimeError):
+    """다시 시도해도 같은 결과인 실패. 바로 3/3으로 기록해 더 시도하지 않는다"""
+
+
+REFS_RE = re.compile(r"^\s*(?:\d+\.?\s*)?(?:References|REFERENCES|Bibliography)\s*$", re.MULTILINE)
+
+
+def trim_appendix(pdf):
+    """참고문헌이 시작하는 쪽까지만 남긴 PDF(부록 제거). 참고문헌을 못 찾으면 None"""
+    from pypdf import PdfReader, PdfWriter
+
+    reader = PdfReader(io.BytesIO(pdf))
+    for i, page in enumerate(reader.pages):
+        if i >= 2 and REFS_RE.search(page.extract_text() or ""):
+            writer = PdfWriter()
+            for kept in reader.pages[:i + 1]:
+                writer.add_page(kept)
+            writer.compress_identical_objects()
+            buf = io.BytesIO()
+            writer.write(buf)
+            print(f"      부록 제거: {len(reader.pages)}쪽 → {i + 1}쪽", flush=True)
+            return buf.getvalue()
+    return None
+
+
+def fit_pdf(pdf):
+    """Gemini가 받을 수 있는 크기로 맞춘 PDF. 안 되면 PermanentFailure"""
+    if len(pdf) <= PDF_FILE_MAX:
+        return pdf
+    mb = len(pdf) // 1024 // 1024
+    try:
+        trimmed = trim_appendix(pdf)
+    except Exception as e:
+        print(f"      부록 자르기 실패: {type(e).__name__}: {e}", flush=True)
+        trimmed = None
+    if trimmed and len(trimmed) <= PDF_FILE_MAX:
+        return trimmed
+    raise PermanentFailure(f"PDF가 너무 큼({mb}MB) — 직접 작성 필요")
 
 
 # ---------- 그림 ----------
@@ -322,6 +387,12 @@ def fetch_figure(id, fig):
 
 # ---------- 실행 ----------
 
+def drafts_today(status_lines):
+    """오늘(KST) 만든 논문 초안 수"""
+    today = f"- {article_draft.now_kst:%Y-%m-%d} "
+    return sum(1 for l in status_lines if l.startswith(today) and "📄 논문" in l)
+
+
 def review_one(client, id, known_tags):
     """논문 한 편의 초안을 쓰고 초안 파일 경로를 돌려준다"""
     meta = fetch_arxiv_meta(id)
@@ -329,9 +400,13 @@ def review_one(client, id, known_tags):
     print(f"      제목: {meta['title']!r}", flush=True)
     figures = fetch_figures(id)
     print(f"      그림 {len(figures)}개, PDF 받는 중...", flush=True)
-    pdf = download(f"https://arxiv.org/pdf/{id}", PDF_MAX_BYTES)
+    try:
+        pdf = download(f"https://arxiv.org/pdf/{id}", PDF_DOWNLOAD_MAX)
+    except TooLarge as e:
+        raise PermanentFailure(f"PDF가 너무 큼({e.size // 1024 // 1024}MB) — 직접 작성 필요") from e
     if not pdf.startswith(b"%PDF-"):
         raise RuntimeError("PDF가 아님")
+    pdf = fit_pdf(pdf)
     print(f"      PDF {len(pdf) // 1024}KB → 리뷰 작성 중...", flush=True)
     draft = write_review(client, pdf, meta, figures, known_tags)
     draft["title"] = meta["title"] or draft["title"]
@@ -366,15 +441,21 @@ def main():
     if not todo:
         print("리뷰할 새 논문 없음", flush=True)
         return []
-    print(f"리뷰할 논문 {len(todo)}편: {todo}", flush=True)
+    room = MAX_REVIEWS_PER_DAY - drafts_today(status_lines)
+    if room <= 0:
+        print(f"오늘 몫({MAX_REVIEWS_PER_DAY}편)을 이미 만듦: {len(todo)}편은 내일 아침 실행에서 {todo}", flush=True)
+        return []
+    print(f"리뷰할 논문 {len(todo)}편(오늘 {room}편까지): {todo}", flush=True)
 
     from gemini_util import make_client
     client = make_client(timeout_ms=300_000)
     known_tags = article_draft.article_tags()
     status = []
     started = time.monotonic()
-    started_count = 0
+    started_count = made = 0
     for id in todo[:MAX_REVIEWS_PER_RUN]:
+        if made >= room:
+            break
         if time.monotonic() - started >= RUN_DEADLINE_SECONDS:
             print(f"실행 시간 한도 도달: 나머지 {len(todo) - started_count}편은 다음 실행에서 처리", flush=True)
             break
@@ -384,13 +465,16 @@ def main():
         try:
             path = review_one(client, id, known_tags)
             status.append(f"- {article_draft.stamp()} 📄 논문 초안: [[{path.stem}]] ← {url}")
+            made += 1
         except Exception as e:
             reason = " ".join(str(e).split())[:200]
             print(f"      실패: {type(e).__name__}: {reason}", flush=True)
             n = sum(1 for l in status_lines if "❌ 논문" in l and id in {arxiv_id(u) for u in find_urls(l)}) + 1
+            if isinstance(e, PermanentFailure):
+                n = article_draft.MAX_FAILURES
             status.append(f"- {article_draft.stamp()} ❌ 논문 실패 ({n}/{article_draft.MAX_FAILURES}): {url} — {reason}")
-    if len(todo) > MAX_REVIEWS_PER_RUN and started_count == MAX_REVIEWS_PER_RUN:
-        print(f"나머지 {len(todo) - MAX_REVIEWS_PER_RUN}편은 다음 실행에서 처리", flush=True)
+    if len(todo) > started_count:
+        print(f"나머지 {len(todo) - started_count}편은 다음 실행에서 처리", flush=True)
     if status:
         article_draft.write_status(status)
     return status
