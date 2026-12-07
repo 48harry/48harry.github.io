@@ -3,6 +3,9 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-07 14:30 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.03216 — 429 Client Error: Unknown Error for url: https://export.arxiv.org/api/query?id_list=2612.03216
+- 2026-12-07 14:30 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.05086 — 429 Client Error: Unknown Error for url: https://export.arxiv.org/api/query?id_list=2612.05086
+- 2026-12-07 14:30 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.04349 — 429 Client Error: Unknown Error for url: https://export.arxiv.org/api/query?id_list=2612.04349
 - 2026-12-05 14:29 📤 게시: _posts/2026-12-05-attention-is-all-we-have.md
 - 2026-12-05 12:54 📤 게시: _posts/2026-12-05-learning-to-learn-at-test-time-rnns-with-expressive-hidden-s.md
 - 2026-12-05 12:54 ✅ 초안: [[attention-is-all-we-have]] ← https://davidbessis.substack.com/p/attention-is-all-we-have?r=2qo4wz
