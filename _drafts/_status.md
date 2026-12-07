@@ -3,6 +3,7 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-07 17:28 📄 논문 초안: [[seoul-world-model-2-agentic-simulation-of-a-real-city-from-g]] ← https://arxiv.org/abs/2612.05086
 - 2026-12-07 17:13 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.05086 — too large
 - 2026-12-07 17:13 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.04349 — too large
 - 2026-12-07 17:13 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.03900 — too large
