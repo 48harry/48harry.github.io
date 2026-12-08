@@ -3,6 +3,9 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-08 11:00 📄 논문 초안: [[diffusionpond-scalable-and-online-reinforcement-learning-for]] ← https://arxiv.org/abs/2612.03900
+- 2026-12-08 11:00 📄 논문 초안: [[3agamefactory-gamebench-a-benchmark-for-evaluating-llms-real]] ← https://arxiv.org/abs/2612.01413
+- 2026-12-08 11:00 📤 게시: _posts/2026-12-08-seeing-motion-from-the-right-perspective-improving-mllms-wit.md
 - 2026-12-07 18:10 📄 논문 초안: [[seeing-motion-from-the-right-perspective-improving-mllms-wit]] ← https://arxiv.org/abs/2612.04349
 - 2026-12-07 17:13 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.05086 — too large
 - 2026-12-07 17:13 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.04349 — too large
