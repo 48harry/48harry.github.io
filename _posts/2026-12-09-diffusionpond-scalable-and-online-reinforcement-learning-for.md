@@ -10,8 +10,8 @@ tags:
   - 성능
 mathjax: true
 author: Geunyeong Cho
-published: true
-date: 2026-12-08 15:26:50 +0900
+published: false
+date: 2026-12-09 10:36:50 +0900
 ---
 논문 : [arXiv 2612.03900](https://arxiv.org/abs/2612.03900) · Zhenglin Cheng, Peng Sun, Jun Xie et al.
 

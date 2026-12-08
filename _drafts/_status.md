@@ -9,9 +9,6 @@ GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 �
 - 2026-12-08 11:00 📄 논문 초안: [[3agamefactory-gamebench-a-benchmark-for-evaluating-llms-real]] ← https://arxiv.org/abs/2612.01413
 - 2026-12-08 11:00 📤 게시: _posts/2026-12-08-seeing-motion-from-the-right-perspective-improving-mllms-wit.md
 - 2026-12-07 18:10 📄 논문 초안: [[seeing-motion-from-the-right-perspective-improving-mllms-wit]] ← https://arxiv.org/abs/2612.04349
-- 2026-12-07 17:13 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.05086 — too large
-- 2026-12-07 17:13 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.04349 — too large
-- 2026-12-07 17:13 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.03900 — too large
 - 2026-12-07 17:04 📤 게시: _posts/2026-12-07-beers-unlocking-pixel-space-generation-in-pretrained-vision.md
 - 2026-12-07 15:17 📄 논문 초안: [[beers-unlocking-pixel-space-generation-in-pretrained-vision]] ← https://arxiv.org/abs/2612.03216
 - 2026-12-05 14:29 📤 게시: _posts/2026-12-05-attention-is-all-we-have.md
