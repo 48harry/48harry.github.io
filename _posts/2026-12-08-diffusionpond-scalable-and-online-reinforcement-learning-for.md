@@ -8,10 +8,10 @@ tags:
   - AI
   - 머신러닝
   - 성능
-date: 2026-12-08 11:00:46 +0900
 mathjax: true
 author: Geunyeong Cho
 published: true
+date: 2026-12-08 15:26:50 +0900
 ---
 논문 : [arXiv 2612.03900](https://arxiv.org/abs/2612.03900) · Zhenglin Cheng, Peng Sun, Jun Xie et al.
 
@@ -45,47 +45,47 @@ RLCM, PSO, FestDPO 등은 전이 확률 밀도를 가정하는 반면 소수 스
 ![Figure 2](/assets/img/papers/2612.03900/fig2.svg)
 *Figure 2. 블랙박스 보상으로 정렬된 롤아웃을 통해 양성과 음성 분포를 구성하고 온라인-음성 혼합 분포를 양성 목표로 수송하는 DiffusionPOND의 구조 개요 (출처: 논문)*
 
-조건 $c$에 대해 EMA 참조 생성기 $G_{\bar{\theta} }$로부터 $N$개의 후보 $x_0^{1:N} \sim \pi_{\bar{\theta} }$를 생성하고 블랙박스 보상 $r(x_0^i, c)$로 평가한다. 이들을 순위화하여 상위 표본들로 양성 분포 $\pi^+$를, 하위 표본들로 음성 분포 $\pi^-$를 구성한다. 온라인 생성기 $G_\theta$가 생성하는 정책을 $\pi_\theta$라 할 때, 음성 혼합 가중치 $\rho \in [0, 1)$를 도입하여 혼합 분포 $\pi_{\text{mix} } = (1 - \rho)\pi_\theta + \rho \pi^-$를 정의한다.
+조건 $$c$$에 대해 EMA 참조 생성기 $$G_{\bar{\theta} }$$로부터 $$N$$개의 후보 $$x_0^{1:N} \sim \pi_{\bar{\theta} }$$를 생성하고 블랙박스 보상 $$r(x_0^i, c)$$로 평가한다. 이들을 순위화하여 상위 표본들로 양성 분포 $$\pi^+$$를, 하위 표본들로 음성 분포 $$\pi^-$$를 구성한다. 온라인 생성기 $$G_\theta$$가 생성하는 정책을 $$\pi_\theta$$라 할 때, 음성 혼합 가중치 $$\rho \in [0, 1)$$를 도입하여 혼합 분포 $$\pi_{\text{mix} } = (1 - \rho)\pi_\theta + \rho \pi^-$$를 정의한다.
 
-분포 매칭을 위해 두 개의 보조 속도 크리틱 $v_{\phi_+}$와 $v_{\phi_{\text{mix} } }$를 학습한다. 임의의 깨끗한 표본 $x_0$와 노이즈 $z' \sim \mathcal{N}(0, \mathbf{I})$, $t \sim \mathcal{U}(0, 1)$에 대해 $x_t = (1 - t)x_0 + t z'$를 구성할 때, 크리틱 손실은 다음과 같다.
+분포 매칭을 위해 두 개의 보조 속도 크리틱 $$v_{\phi_+}$$와 $$v_{\phi_{\text{mix} } }$$를 학습한다. 임의의 깨끗한 표본 $$x_0$$와 노이즈 $$z' \sim \mathcal{N}(0, \mathbf{I})$$, $$t \sim \mathcal{U}(0, 1)$$에 대해 $$x_t = (1 - t)x_0 + t z'$$를 구성할 때, 크리틱 손실은 다음과 같다.
 
 $$\mathcal{L}_{\text{aux} }(\phi; \pi) = \mathbb{E}_{x_0 \sim \pi, t, z'} \left[ \Vert v_\phi(x_t, t) - (z' - x_0) \Vert_2^2 \right]$$
 
-- $\phi$: 크리틱 파라미터
-- $\pi$: 학습 표본이 추출되는 분포
-- $x_t$: 시점 $t$에서의 선형 보간된 노이즈 상태
-- $z'$: 전방 노이징에 사용된 표준 정규 잡음
-- $x_0$: 모델 또는 데이터로부터 생성된 원본 표본
+- $$\phi$$: 크리틱 파라미터
+- $$\pi$$: 학습 표본이 추출되는 분포
+- $$x_t$$: 시점 $$t$$에서의 선형 보간된 노이즈 상태
+- $$z'$$: 전방 노이징에 사용된 표준 정규 잡음
+- $$x_0$$: 모델 또는 데이터로부터 생성된 원본 표본
 
-양성 크리틱은 $\mathcal{L}_{\text{aux} }^+(\phi_+) = \mathcal{L}_{\text{aux} }(\phi_+; \pi^+)$로 학습되고, 혼합 크리틱은 $\mathcal{L}_{\text{aux} }^{\text{mix} }(\phi_{\text{mix} }) = (1 - \rho)\mathcal{L}_{\text{aux} }(\phi_{\text{mix} }; \pi_\theta) + \rho \mathcal{L}_{\text{aux} }(\phi_{\text{mix} }; \pi^-)$로 학습되어 각각 $s_{+, t} = \nabla_{x_t} \log \pi_t^+$와 $s_{\text{mix}, t} = \nabla_{x_t} \log \pi_{\text{mix}, t}$를 추정한다.
+양성 크리틱은 $$\mathcal{L}_{\text{aux} }^+(\phi_+) = \mathcal{L}_{\text{aux} }(\phi_+; \pi^+)$$로 학습되고, 혼합 크리틱은 $$\mathcal{L}_{\text{aux} }^{\text{mix} }(\phi_{\text{mix} }) = (1 - \rho)\mathcal{L}_{\text{aux} }(\phi_{\text{mix} }; \pi_\theta) + \rho \mathcal{L}_{\text{aux} }(\phi_{\text{mix} }; \pi^-)$$로 학습되어 각각 $$s_{+, t} = \nabla_{x_t} \log \pi_t^+$$와 $$s_{\text{mix}, t} = \nabla_{x_t} \log \pi_{\text{mix}, t}$$를 추정한다.
 
-생성기 업데이트는 혼합 분포 $\pi_{\text{mix}, t}$와 타겟 양성 분포 $\pi_t^+$ 사이의 역방향 KL 발산을 최소화하는 목적식으로 공식화된다.
+생성기 업데이트는 혼합 분포 $$\pi_{\text{mix}, t}$$와 타겟 양성 분포 $$\pi_t^+$$ 사이의 역방향 KL 발산을 최소화하는 목적식으로 공식화된다.
 
 $$\mathcal{L}_\rho(\theta) = \mathbb{E}_t \left[ \frac{\lambda(t)}{1 - \rho} D_{\text{KL} }(\pi_{\text{mix}, t} \parallel \pi_t^+) \right]$$
 
-- $\theta$: 학습 대상인 생성기 파라미터
-- $\rho$: 혼합 분포 내 음성 표본의 비율 파라미터
-- $\lambda(t)$: 시간별 가중치 함수
-- $\pi_{\text{mix}, t}$: 시점 $t$에서의 노이즈가 부가된 혼합 분포
-- $\pi_t^+$: 시점 $t$에서의 노이즈가 부가된 양성 타겟 분포
+- $$\theta$$: 학습 대상인 생성기 파라미터
+- $$\rho$$: 혼합 분포 내 음성 표본의 비율 파라미터
+- $$\lambda(t)$$: 시간별 가중치 함수
+- $$\pi_{\text{mix}, t}$$: 시점 $$t$$에서의 노이즈가 부가된 혼합 분포
+- $$\pi_t^+$$: 시점 $$t$$에서의 노이즈가 부가된 양성 타겟 분포
 
-이 목적식의 생성기 파라미터 $\theta$에 대한 기울기는 다음과 같이 정리된다.
+이 목적식의 생성기 파라미터 $$\theta$$에 대한 기울기는 다음과 같이 정리된다.
 
 $$\nabla_\theta \mathcal{L}_\rho = \mathbb{E} \left[ \lambda(t) \left( \frac{\partial x_t}{\partial \theta} \right)^{\top} (s_{\text{mix}, t} - s_{+, t}) \right]$$
 
-- $\frac{\partial x_t}{\partial \theta}$: 생성된 표본에 대한 생성기 파라미터의 자코비안
-- $s_{\text{mix}, t}$: 혼합 분포의 점수 함수 추정치
-- $s_{+, t}$: 양성 분포의 점수 함수 추정치
+- $$\frac{\partial x_t}{\partial \theta}$$: 생성된 표본에 대한 생성기 파라미터의 자코비안
+- $$s_{\text{mix}, t}$$: 혼합 분포의 점수 함수 추정치
+- $$s_{+, t}$$: 양성 분포의 점수 함수 추정치
 
-국소 음성 기여율 $\omega_t = \rho \pi_t^-(x_t) / \pi_{\text{mix}, t}(x_t)$를 정의하면 출력 공간의 하강 방향 $s_{+, t} - s_{\text{mix}, t}$는 다음과 같이 정확히 분해된다.
+국소 음성 기여율 $$\omega_t = \rho \pi_t^-(x_t) / \pi_{\text{mix}, t}(x_t)$$를 정의하면 출력 공간의 하강 방향 $$s_{+, t} - s_{\text{mix}, t}$$는 다음과 같이 정확히 분해된다.
 
 $$s_{+, t} - s_{\text{mix}, t} = (1 - \omega_t)(s_{+, t} - s_{\theta, t}) + \omega_t(s_{+, t} - s_{-, t})$$
 
-- $\omega_t$: 상태 $x_t$에서의 국소 음성 밀도 비율 가중치
-- $(s_{+, t} - s_{\theta, t})$: 온라인 분포를 양성 목표로 유인하는 온라인-양성 유인항
-- $(s_{+, t} - s_{-, t})$: 음성 표본의 영향권을 벗어나 양성으로 밀어내는 양성-음성 대조항
+- $$\omega_t$$: 상태 $$x_t$$에서의 국소 음성 밀도 비율 가중치
+- $$(s_{+, t} - s_{\theta, t})$$: 온라인 분포를 양성 목표로 유인하는 온라인-양성 유인항
+- $$(s_{+, t} - s_{-, t})$$: 음성 표본의 영향권을 벗어나 양성으로 밀어내는 양성-음성 대조항
 
-실제 구현에서는 DMD 정규화 대리 손실(Surrogate Loss)을 도입하여 안정성을 확보한다. 변위 벡터 $d = t [v_{\phi_{\text{mix} } }(x_t, t) - v_{\phi_+}(x_t, t)]$를 정규화하여 $d_{\text{norm} } = d / (\text{mean}\lvert x_0 - x_t + t v_{\phi_+}(x_t, t) \rvert + \eta)$를 구하고, $\mathcal{L}_G(\theta) = \mathbb{E} [ \Vert x_0 - \text{sg}(x_0 + d_{\text{norm} }) \Vert_2^2 ]$을 역전파한다. 크리틱과 생성기는 4:1 업데이트 비율을 유지하며, 참조 정책은 매 스텝 $\bar{\theta} \leftarrow \beta \bar{\theta} + (1 - \beta)\theta$로 지수 갱신된다. 롤아웃 시 전체 단계를 다시 풀지 않고 무작위 이산 스텝 $t_j$에서 노이징하는 random-step replay를 채택하여 데이터 효율성을 극대화한다.
+실제 구현에서는 DMD 정규화 대리 손실(Surrogate Loss)을 도입하여 안정성을 확보한다. 변위 벡터 $$d = t [v_{\phi_{\text{mix} } }(x_t, t) - v_{\phi_+}(x_t, t)]$$를 정규화하여 $$d_{\text{norm} } = d / (\text{mean}\lvert x_0 - x_t + t v_{\phi_+}(x_t, t) \rvert + \eta)$$를 구하고, $$\mathcal{L}_G(\theta) = \mathbb{E} [ \Vert x_0 - \text{sg}(x_0 + d_{\text{norm} }) \Vert_2^2 ]$$을 역전파한다. 크리틱과 생성기는 4:1 업데이트 비율을 유지하며, 참조 정책은 매 스텝 $$\bar{\theta} \leftarrow \beta \bar{\theta} + (1 - \beta)\theta$$로 지수 갱신된다. 롤아웃 시 전체 단계를 다시 풀지 않고 무작위 이산 스텝 $$t_j$$에서 노이징하는 random-step replay를 채택하여 데이터 효율성을 극대화한다.
 
 ### 실험 결과
 
@@ -141,7 +141,7 @@ Causal-rCM 2단계 자가 강제(Self-forcing) 인과적 비디오 모델에서�
 
 1. GenEval과 같은 이산형 메트릭 학습 시 후보 표본 간 동점(Tie) 비율이 62.7%에 달하고 그룹의 28.7%가 완전히 동률을 이루어 순위화의 변별력이 약화되는 현상이 존재한다. (Flow-GRPO 대비 GenEval 향상 폭이 제한되었다.)
 
-2. 극단적인 음성 가중치 설정($\rho \to 1$) 시 순수 대조 방향만 남아 학습이 극도로 불안정해지는 민감도가 존재한다.
+2. 극단적인 음성 가중치 설정($$\rho \to 1$$) 시 순수 대조 방향만 남아 학습이 극도로 불안정해지는 민감도가 존재한다.
 
 3. 크리틱 2개를 독립적으로 운용하며 4:1 비율로 학습시키는 구조는 단일 스텝 생성기 대비 추가 메모리와 연산 오버헤드를 발생시킨다. 대규모 모델(14B, 33B) 확장 시 LoRA를 적용했음에도 크리틱의 수렴성과 보정 오차가 생성기 파라미터 업데이트의 편향으로 이어지지 않는지 장기 학습 안정성에 대한 검증이 더 필요하다고 생각한다.
 
