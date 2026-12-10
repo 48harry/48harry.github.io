@@ -3,6 +3,8 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-10 13:19 📄 논문 초안: [[seoul-drive-model-turning-real-world-streets-into-programmab]] ← https://arxiv.org/abs/2612.11222
+- 2026-12-10 13:19 📄 논문 초안: [[orgworld-benchmarking-ai-agents-as-collaborative-coworkers-i]] ← https://arxiv.org/abs/2612.04464
 - 2026-12-08 15:26 📤 게시: _posts/2026-12-08-3agamefactory-gamebench-a-benchmark-for-evaluating-llms-real.md
 - 2026-12-08 15:26 📤 게시: _posts/2026-12-08-diffusionpond-scalable-and-online-reinforcement-learning-for.md
 - 2026-12-08 11:00 📄 논문 초안: [[diffusionpond-scalable-and-online-reinforcement-learning-for]] ← https://arxiv.org/abs/2612.03900
