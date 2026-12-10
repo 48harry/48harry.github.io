@@ -8,10 +8,10 @@ tags:
   - 에이전트
   - 평가
   - LLM
-date: 2026-12-10 13:19:43 +0900
 mathjax: true
 author: Geunyeong Cho
 published: true
+date: 2026-12-10 14:30:50 +0900
 ---
 논문 : [arXiv 2612.04464](https://arxiv.org/abs/2612.04464) · Yingpeng Ma, Yifei Leng, Yixin Huang et al.
 
@@ -62,8 +62,8 @@ ORGWorld는 7개 부서(Finance, HR, Marketing, Operations, Sales, Support, IT)�
 
 $$ \sum_e p^{n_e} $$
 
-- $p$: 풀링된 requirement check 통과율
-- $n_e$: 환경 $e$에서의 requirement check 수
+- $$p$$: 풀링된 requirement check 통과율
+- $$n_e$$: 환경 $$e$$에서의 requirement check 수
 
 ### 실험 결과
 
