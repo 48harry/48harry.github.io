@@ -32,6 +32,14 @@ SUMMARY_SCHEMA = {
 }
 
 
+NOTE_WEEKDAYS = (0, 3)  # 월, 목
+
+
+def slot_date(today: date) -> date:
+    """오늘 이전(포함) 가장 가까운 월·목. GitHub 예약 실행이 하루를 넘겨 밀려도 그 회차의 노트로 친다"""
+    return today - timedelta(days=min((today.weekday() - w) % 7 for w in NOTE_WEEKDAYS))
+
+
 def note_window(run_date: date, prev_end: date | None):
     end = run_date - timedelta(days=2)
     start = prev_end + timedelta(days=1) if prev_end else end - timedelta(days=2)
@@ -127,10 +135,10 @@ def render_note(start: date, end: date, papers: list, blurbs: dict) -> str:
 
 def main():
     notes_dir = article_draft.DRAFTS / "papers"
-    run_date = article_draft.now_kst.date()
+    run_date = slot_date(article_draft.now_kst.date())
     note = notes_dir / f"{run_date.isoformat()}.md"
     if note.exists():
-        print(f"오늘 노트가 이미 있음: {note.name}")
+        print(f"이번 회차({run_date}) 노트가 이미 있음: {note.name}")
         return
     win = note_window(run_date, latest_covers_end(notes_dir))
     if win is None:

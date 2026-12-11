@@ -1,3 +1,4 @@
+import pytest
 from datetime import date, datetime
 
 from paper_candidates import (latest_covers_end, note_window, pick_top,
@@ -70,3 +71,26 @@ def test_main_aborts_without_note_when_a_day_fails(tmp_path, monkeypatch):
         pc.main()
     assert e.value.code == 1
     assert not (tmp_path / "papers").exists()
+
+
+def test_slot_date_maps_late_runs_to_monday_or_thursday():
+    from paper_candidates import slot_date
+
+    assert slot_date(date(2026, 12, 10)) == date(2026, 12, 10)  # 목
+    assert slot_date(date(2026, 12, 11)) == date(2026, 12, 10)  # 금 → 목 회차
+    assert slot_date(date(2026, 12, 13)) == date(2026, 12, 10)  # 일 → 목 회차
+    assert slot_date(date(2026, 12, 14)) == date(2026, 12, 14)  # 월
+    assert slot_date(date(2026, 12, 16)) == date(2026, 12, 14)  # 수 → 월 회차
+
+
+def test_main_late_run_skips_when_slot_note_exists(tmp_path, monkeypatch):
+    import article_draft
+    import paper_candidates as pc
+
+    (tmp_path / "papers").mkdir()
+    (tmp_path / "papers" / "2026-12-10.md").write_text("---\ncovers: [2026-12-06, 2026-12-08]\n---\n", encoding="utf-8")
+    monkeypatch.setattr(article_draft, "DRAFTS", tmp_path)
+    monkeypatch.setattr(article_draft, "now_kst", datetime(2026, 12, 11, 1, 50, tzinfo=article_draft.KST))
+    monkeypatch.setattr(pc, "fetch_hf_day", lambda day: pytest.fail("should not fetch"))
+    pc.main()
+    assert sorted(p.name for p in (tmp_path / "papers").iterdir()) == ["2026-12-10.md"]
