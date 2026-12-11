@@ -9,7 +9,6 @@ mathjax: true
 author: Geunyeong Cho
 published: false
 ---
-
 논문 : [arXiv 2612.11222](https://arxiv.org/abs/2612.11222) · Hyunwook Choi, Jungho Lee, Hyunsung Kim et al.
 
 ### 배경
@@ -113,7 +112,7 @@ Seoul-Request-Bench 평가 (30개 서울 실제 씬, 240개 what-if 시나리오
 Gemini 3.8 Flash로 생성하고 Gemini 4 Argon으로 검증한 VQA 기반 합격률 평가(이벤트 발생 D1, 인과 일관성 D2, 물리적 타당성 D3) 결과는 다음과 같다.
 
 | Model | D1 Event↑ | D2 Causal↑ | D3 Physical↑ |
-|---|---|---|---||
+|---|---|---|---|
 | Cosmos3-Nano | 0.529 | 0.594 | 0.383 |
 | Wan2.2-I2V-A14B | 0.506 | 0.489 | 0.352 |
 | LTX-2.5 | 0.457 | 0.505 | 0.293 |
@@ -137,6 +136,3 @@ Gemini 3.8 Flash로 생성하고 Gemini 4 Argon으로 검증한 VQA 기반 합�
 
 ### 마치면서
 
-<!-- ✏️ 내 생각 -->
-
-<!-- ✏️ 마치면서에 내 생각을 쓰고, 다 고쳤으면 위의 published를 true로 -->
