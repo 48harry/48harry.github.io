@@ -1,22 +1,24 @@
 ---
 layout: page
 title: Generic Space
-share-description: Geunyeong Cho의 기술 아티클과 데일리 테크 뉴스레터
+share-description: Geunyeong Cho의 기술 아티클, 논문리뷰, 데일리 테크 뉴스레터
 hero: true
 full-width: true
 ---
 
 {%- comment -%}
   Own writing first, in the wide column: the latest articles (BDAI is a sub-category of
-  articles and only shows on the articles page). The automated daily newsletter is the narrow
-  dated feed beside it (below it on phones).
+  articles and only shows on the articles page), then the latest paper reviews. The automated
+  daily newsletter is the narrow dated feed beside them (below them on phones).
 {%- endcomment -%}
 {%- assign sections = site.data.sections -%}
 {%- assign news_posts = site.categories.News -%}
 {%- assign article_posts = "" | split: "" -%}
+{%- assign paper_posts = "" | split: "" -%}
 {%- for post in site.posts -%}
   {%- include post-section.html post=post -%}
-  {%- if section_key == "articles" -%}{%- assign article_posts = article_posts | push: post -%}{%- endif -%}
+  {%- if section_key == "articles" -%}{%- assign article_posts = article_posts | push: post -%}
+  {%- elsif section_key == "paper-review" -%}{%- assign paper_posts = paper_posts | push: post -%}{%- endif -%}
 {%- endfor -%}
 
 <div class="home">
@@ -32,6 +34,20 @@ full-width: true
         {% endfor %}
       </ol>
     </section>
+
+    {%- if paper_posts.size > 0 %}
+    <section class="home-section" aria-labelledby="home-papers">
+      <div class="section-head">
+        <h2 class="section-title" id="home-papers">{{ sections["paper-review"].name }}</h2>
+        <a class="section-more" href="{{ sections["paper-review"].url | relative_url }}">전체 {{ paper_posts.size }}편</a>
+      </div>
+      <ol class="post-rows">
+        {% for post in paper_posts limit: 4 %}
+          {% include post-row.html post=post %}
+        {% endfor %}
+      </ol>
+    </section>
+    {%- endif %}
   </div>
 
   <section class="home-section home-side" aria-labelledby="home-news">
