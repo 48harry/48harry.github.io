@@ -2,8 +2,11 @@
 layout: post
 title: "ManyUp: Multi-View Any Feature Upsampling"
 subtitle:
-description: "3D 포인트맵 기반으로 2D VFM 피처의 다중 뷰 업샘플링과 결합을 동시에 수행하는 ManyUp을 제안한 논문 리뷰"
-tags: ["paper-review", "AI", "머신러닝"]
+description: 3D 포인트맵 기반으로 2D VFM 피처의 다중 뷰 업샘플링과 결합을 동시에 수행하는 ManyUp
+tags:
+  - paper-review
+  - AI
+  - 머신러닝
 date: 2026-12-11 02:55:41 +0900
 mathjax: true
 author: Geunyeong Cho
