@@ -3,6 +3,7 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-11 17:22 📤 게시: _posts/2026-12-11-seoul-drive-model-turning-real-world-streets-into-programmab.md
 - 2026-12-11 02:55 📄 논문 초안: [[manyup-multi-view-any-feature-upsampling]] ← https://arxiv.org/abs/2612.10935
 - 2026-12-11 02:55 📄 논문 초안: [[verticalexploit-will-agents-exploit-to-finish-the-job]] ← https://arxiv.org/abs/2612.08340
 - 2026-12-10 14:30 📤 게시: _posts/2026-12-10-orgworld-benchmarking-ai-agents-as-collaborative-coworkers-i.md
