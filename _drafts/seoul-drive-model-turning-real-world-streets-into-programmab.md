@@ -2,9 +2,13 @@
 layout: post
 title: "Seoul Drive Model: Turning Real-World Streets into Programmable Driving Worlds"
 subtitle:
-description: "실제 도시 데이터와 LLM 에이전트, 비디오 생성 모델을 결합한 프로그래머블 드라이빙 월드 모델 리뷰"
-tags: ["paper-review", "AI", "에이전트", "LLM"]
-date: 2026-12-10 13:19:43 +0900
+description: 실제도시 데이터와 LLM 에이전트, 비디오 생성 모델을 결합한 프로그래머블 드라이빙 월드 모델
+tags:
+  - paper-review
+  - AI
+  - 에이전트
+  - LLM
+date: 2026-12-11 16:19:43 +0900
 mathjax: true
 author: Geunyeong Cho
 published: false
@@ -133,6 +137,3 @@ Gemini 3.8 Flash로 생성하고 Gemini 4 Argon으로 검증한 VQA 기반 합�
 리뷰어 관점의 의문:
 - 실시간성 및 계산 비용: 서버 에이전트의 파이썬 코드 생성 및 최대 5회 시뮬레이션 자기 피드백, 12개 클라이언트 LLM 에이전트의 매 틱 추론, 그리고 DiT 기반 3D 비디오 렌더링까지 이어지는 전체 파이프라인의 종단 간 지연 시간(latency)이 interactive driving 환경에 부합하는 수준인지에 대한 구체적 분석이 부족하다.
 - 다중 에이전트 확장성 한계: 활성 클라이언트 에이전트 수를 최대 12대로 제한하고 나머지는 고정 규칙(IDM, MOBIL)에 맡기는데, 대규모 교차로 병목이나 혼잡 구역에서 규칙 기반 차량들이 비현실적인 정체를 유발할 때 LLM 에이전트와의 상호작용 왜곡이 발생하지 않는지 검증이 필요하다.
-
-### 마치면서
-
