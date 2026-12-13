@@ -25,3 +25,8 @@ _drafts/_clips/
 __pycache__/
 .pytest_cache/
 .coverage
+
+# Obsidian 플러그인 본체(남이 빌드한 JS): 저장소에 두지 않고 기기마다 Obsidian 에서 설치. 설정(data.json)만 공유
+.obsidian/plugins/*/main.js
+.obsidian/plugins/*/manifest.json
+.obsidian/plugins/*/styles.css
