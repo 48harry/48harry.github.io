@@ -3,7 +3,7 @@ layout: post
 title: "웹 브라우저로 즐기는 TNG, 터미널 격파기 cfsolve, 그리고 닌텐도 Wii로 변신한 파워맥"
 date: 2026-10-31 14:36:03 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, Retro, DevTools]
+tags: [Hacker News, Tech Trend, 레트로 컴퓨팅, 개발 도구]
 keywords: ["cfsolve", "PowerMac", "Nintendo Wii"]
 ---
 

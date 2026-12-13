@@ -3,7 +3,7 @@ layout: post
 title: "Tech의 새 지평: 코드의 진정성, 효율적인 버전 관리, 그리고 포용적인 개발 문화"
 date: 2026-11-20 17:31:05 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, AI, Version Control, Open Source, Engineering Culture, MLOps, Data Engineering]
+tags: [Hacker News, Tech Trend, AI, 개발 도구, 오픈소스, 개발 문화, MLOps, 데이터]
 keywords: ["jj", "Jujutsu", "OpenSSL", "기본 브랜치"]
 ---
 

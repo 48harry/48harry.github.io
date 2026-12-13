@@ -3,7 +3,7 @@ layout: post
 title: "AI 버블 구제금융 반대부터 인프라 보안과 레트로 웹까지: 최근 주목할 만한 테크 트렌드"
 date: 2026-10-30 23:30:22 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, AI Bubble, Cybersecurity]
+tags: [Hacker News, Tech Trend, AI, 보안]
 keywords: ["Root Cause"]
 ---
 

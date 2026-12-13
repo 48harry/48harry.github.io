@@ -23,6 +23,7 @@ from pathlib import Path
 import yaml
 
 from math_md import to_kramdown
+from tags import normalize_tags
 from paper_ids import is_paper_url
 
 log = logging.getLogger(__name__)
@@ -319,9 +320,8 @@ def render_draft(url, draft, partial=False):
     title = " ".join(str(draft["title"]).split())
     description = " ".join(str(draft["description"]).split())
     tags = ["article"]
-    for t in draft.get("tags") or []:
-        t = " ".join(str(t).split())
-        if t and t.lower() != "article" and t not in tags:
+    for t in normalize_tags(draft.get("tags") or []):  # 영어 별칭은 기존 한국어 태그로
+        if t.lower() != "article" and t not in tags:
             tags.append(t)
     tags = tags[:4]
     q = lambda s: json.dumps(s, ensure_ascii=False)  # JSON 문자열은 그대로 올바른 YAML 문자열

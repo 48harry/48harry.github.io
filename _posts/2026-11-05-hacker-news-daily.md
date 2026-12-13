@@ -3,7 +3,7 @@ layout: post
 title: "화이트하우스 네트워크 프록시부터 OpenAI의 최신 이미지 모델과 보안 업데이트까지"
 date: 2026-11-05 12:00:48 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, AI, Cybersecurity]
+tags: [Hacker News, Tech Trend, AI, 보안]
 keywords: ["주거용 프록시", "Images 2.6", "권한 상승"]
 ---
 

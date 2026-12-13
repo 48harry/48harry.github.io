@@ -3,7 +3,7 @@ layout: post
 title: "Qwenputer부터 생체무기 지문인식, 그리고 GitLab 보안 사고까지: 이번 주 주목해야 할 테크 트렌드"
 date: 2026-10-29 14:23:55 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, AI, Security]
+tags: [Hacker News, Tech Trend, AI, 보안]
 keywords: ["Qwenputer", "GitLab", "CVE-2026-97229"]
 ---
 

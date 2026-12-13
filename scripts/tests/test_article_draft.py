@@ -154,6 +154,11 @@ def test_render_draft(site):
     assert "원문 사이트가 막아서" in out and "<br" not in out and "```" not in out and "\n\n\n" not in out.split("---", 2)[2]
 
 
+def test_render_draft_maps_english_tags(site):
+    out = ad.render_draft("https://a.com", {**_draft(), "tags": ["Open Source", "오픈소스", "Security"]})
+    assert 'tags: ["article", "오픈소스", "보안"]' in out
+
+
 def test_draft_path(site):
     _write(site / "_drafts" / "some-title.md", "")
     _write(site / "_posts" / "2026-01-01-some-title-2.md", "")

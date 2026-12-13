@@ -3,7 +3,7 @@ layout: post
 title: "오픈소스 하드웨어부터 탈중앙화 소셜, 그리고 인생의 실전 디버깅까지"
 date: 2026-10-15 22:34:01 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, Open Source]
+tags: [Hacker News, Tech Trend, 오픈소스]
 keywords: ["Libreboot", "펌웨어", "Unfenced", "탈중앙화"]
 ---
 

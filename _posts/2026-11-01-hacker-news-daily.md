@@ -3,7 +3,7 @@ layout: post
 title: "안드레이 카파시의 AI 비디오 파이프라인부터 프롬프트 인젝션 법적 제재까지: 오늘의 테크 트렌드"
 date: 2026-11-01 14:16:34 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, AI, Security]
+tags: [Hacker News, Tech Trend, AI, 보안]
 keywords: ["Hacker Tube", "Prompt Injection"]
 ---
 
