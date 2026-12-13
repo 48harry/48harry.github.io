@@ -674,6 +674,8 @@ body::after {
 }
 @media (min-width: 992px) {
   .home { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; }
+  /* 뉴스레터 열은 왼쪽 두 섹션보다 짧다: 스크롤해도 옆에 붙어 있어 아래가 비어 보이지 않게 */
+  .home-side { position: sticky; top: 5.5rem; }
 }
 .home-section { margin: 0 0 2.75rem; }
 
@@ -1012,6 +1014,17 @@ body::after {
   border: 1px solid var(--border);
 }
 .blog-post p > img:only-child { margin: .5rem auto; }
+/* JS가 꺼져 있을 때도 그림 아래 *캡션* 줄이 본문처럼 보이지 않게 (JS는 figure로 바꾼다) */
+.blog-post p > img + br + em:last-child {
+  display: block;
+  margin-top: -1.35rem;
+  text-align: center;
+  font-family: var(--body-font);
+  font-size: .85rem;
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--mid-col);
+}
 .blog-post img.zoomable { cursor: zoom-in; }
 /* arXiv SVG figures are transparent with black ink: give them paper in dark mode */
 :root[data-theme="dark"] .blog-post img[src$=".svg"] { background: #fff; padding: .5rem; border-radius: 8px; }
@@ -1139,12 +1152,15 @@ table tr:nth-child(2n) { border: 0; background-color: transparent; }
 }
 .blog-post table td, .blog-post table th { border: 0; border-bottom: 1px solid var(--border); padding: .6rem .9rem; }
 .blog-post table tr:last-child td { border-bottom: 0; }
+/* 첫 열은 보통 행 이름(모델명 등): 좁은 화면에서 네 줄로 쪼개지지 않게 최소 폭을 준다 */
+.blog-post table td:first-child, .blog-post table th:first-child { min-width: 10em; }
 
 /* Figures and captions */
 .post-figure { margin: 2rem 0; }
 .post-figure img { margin: 0 auto; }
 .post-figure figcaption {
   margin-top: .65rem;
+  font-style: normal;
   text-align: center;
   font-family: var(--body-font);
   font-size: .85rem;
