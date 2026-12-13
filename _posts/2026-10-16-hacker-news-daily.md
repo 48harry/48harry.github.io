@@ -3,7 +3,7 @@ layout: post
 title: "Meta의 멀티모달 오픈 소스부터 RPKI 인터넷 보안, 그리고 개발자의 낭만 셀프 호스팅까지"
 date: 2026-10-16 10:39:23 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, AI, MLOps, Networking]
+tags: [Hacker News, Tech Trend, AI, MLOps, 인프라]
 keywords: ["Muse-Spark", "멀티모달", "RPKI", "라우팅 보안", "Self-Host"]
 ---
 

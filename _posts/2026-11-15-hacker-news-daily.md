@@ -3,7 +3,7 @@ layout: post
 title: "우주 로켓부터 노코드 AI, 레트로 컴퓨팅까지: 이번 주 시니어 엔지니어의 엉뚱하고도 진지한 기술 산책"
 date: 2026-11-15 12:26:52 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, SpaceX, AI, Retrocomputing]
+tags: [Hacker News, Tech Trend, 과학, AI, 레트로 컴퓨팅]
 keywords: ["SpaceX", "Starship", "Lovable", "Retrocomputing"]
 ---
 

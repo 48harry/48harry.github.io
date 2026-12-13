@@ -3,7 +3,7 @@ layout: post
 title: "OpenAI의 학계 협력부터 추론 모델 구축의 비밀까지: AI 엔지니어가 주목해야 할 최신 트렌드"
 date: 2026-10-27 12:27:47 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, OpenAI, MLOps, AI]
+tags: [Hacker News, Tech Trend, AI, MLOps]
 keywords: ["OpenAI", "지수 시간 가정", "추론 모델"]
 ---
 

@@ -170,3 +170,15 @@ def test_main_full_run(tmp_path, monkeypatch):
     monkeypatch.setattr(dn, "extract_keywords", lambda client, md: md + "끝")
     dn.main()
     assert (tmp_path / "_posts" / f"{dn.date_str}-hacker-news-daily.md").read_text(encoding="utf-8").endswith("끝\n")
+
+
+def test_normalize_post_maps_english_tags():
+    out = dn.normalize_post('---\ntitle: "x"\ntags: [Hacker News, Tech Trend, Cybersecurity, "C++: 신규", Security]\n---\nb')
+    assert 'tags: [Hacker News, Tech Trend, 보안, "C++: 신규"]' in out
+
+
+def test_normalize_tag_line_leaves_block_or_broken_lists():
+    block = "title: x\ntags:\n  - Security"
+    assert dn.normalize_tag_line(block) == block
+    broken = "tags: [a, [b]"
+    assert dn.normalize_tag_line(broken) == broken

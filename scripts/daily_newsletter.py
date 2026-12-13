@@ -4,8 +4,10 @@ import os
 import re
 from datetime import datetime, timezone, timedelta
 import requests
+import yaml
 from google.genai import types
 from gemini_util import call_gemini, make_client
+from tags import normalize_tags
 
 log = logging.getLogger(__name__)
 
@@ -119,7 +121,23 @@ def normalize_post(blog_md):
         front = re.sub(r"^date:.*$", f"date: {datetime_jekyll}", front, flags=re.MULTILINE)
     else:
         front += f"\ndate: {datetime_jekyll}"
+    front = normalize_tag_line(front)
     return f"---\n{front}\n---\n" + blog_md[match.end():]
+
+
+def normalize_tag_line(front: str) -> str:
+    """Gemini가 고정 태그 뒤에 붙인 영어 태그(Security 등)를 기존 한국어 태그로 맞춘다.
+    한 줄 목록(tags: [...])만 고치고, 읽을 수 없으면 그대로 둔다."""
+    match = re.search(r"^tags:\s*(\[.*\])\s*$", front, re.MULTILINE)
+    if not match:
+        return front
+    try:
+        value = yaml.safe_load(match.group(1))
+    except yaml.YAMLError:
+        return front
+    plain = lambda t: t if re.fullmatch(r"[\w .+-]+", t) else json.dumps(t, ensure_ascii=False)
+    line = "tags: [" + ", ".join(plain(t) for t in normalize_tags(value)) + "]"
+    return front[: match.start()] + line + front[match.end():]
 
 
 MAX_KEYWORDS = 5

@@ -21,8 +21,10 @@ import yaml
 
 import article_draft
 from article_draft import clean_body, find_urls, split_front
+from compress_images import compress_bytes
 from math_md import to_obsidian
 from paper_ids import abs_url, arxiv_id
+from tags import normalize_tags
 from paper_sources import TooLarge, download, fetch_arxiv_meta, fetch_figures, venue_from_comment
 
 log = logging.getLogger(__name__)
@@ -137,9 +139,8 @@ def render_review(meta, draft, body):
     title = " ".join(str(draft["title"]).split())
     description = " ".join(str(draft["description"]).split())
     tags = ["paper-review"]
-    for t in draft.get("tags") or []:
-        t = " ".join(str(t).split())
-        if t and t.lower() not in ("article", "paper-review") and t not in tags:
+    for t in normalize_tags(draft.get("tags") or []):  # 영어 별칭은 기존 한국어 태그로
+        if t.lower() not in ("article", "paper-review") and t not in tags:
             tags.append(t)
     tags = tags[:4]
     authors = list(meta.get("authors") or [])
@@ -346,7 +347,7 @@ def figure_target(id, fig):
 
 
 def save_figure(data, dest):
-    """SVG는 그대로, 비트맵은 가로 MAX_WIDTH를 넘으면 비율 유지 축소"""
+    """SVG는 그대로, 비트맵은 가로 MAX_WIDTH를 넘으면 비율 유지 축소한 뒤 압축(compress_images)"""
     from PIL import Image
 
     dest = Path(dest)
@@ -366,6 +367,7 @@ def save_figure(data, dest):
                 out = buf.getvalue()
             else:
                 out = data
+        out = compress_bytes(out, dest.suffix, MAX_WIDTH)  # 화질 차이가 안 보이는 범위에서만 줄임
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(out)
 

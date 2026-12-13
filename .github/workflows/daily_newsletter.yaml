@@ -45,7 +45,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests google-genai
+          pip install requests google-genai pyyaml  # pyyaml: 태그 줄 정리(normalize_tag_line)
 
       - name: Generate Blog Post
         env:

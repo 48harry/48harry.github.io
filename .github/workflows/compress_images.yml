@@ -1,0 +1,55 @@
+name: Compress Images
+
+# assets/img 에 그림이 올라오면(Obsidian에 붙여넣은 스크린샷 등) 화질 차이가 안 보이는 범위에서 줄여 다시 커밋한다.
+# 파일 이름은 그대로라 글의 이미지 경로는 바뀌지 않는다. 이미 줄인 그림은 다시 건드리지 않는다.
+# 이 워크플로가 GITHUB_TOKEN으로 push한 커밋은 워크플로를 다시 트리거하지 않으므로 반복 실행되지 않음.
+# (논문리뷰 봇이 받는 그림은 저장할 때 paper_review.save_figure 가 바로 압축한다)
+on:
+  push:
+    branches: [main]
+    paths: ['assets/img/**']
+  workflow_dispatch:
+
+concurrency:
+  group: compress-images
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main  # 대기하던 실행이 오래된 커밋에서 시작하지 않게
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow
+
+      - name: Compress images
+        run: python scripts/compress_images.py assets/img
+
+      - name: Commit and push
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add assets/img/
+          if git diff --staged --quiet; then
+            echo "바뀐 파일이 없습니다."
+          else
+            git commit -m "🤖 chore: compress images (${{ github.run_number }})"
+            git pull --rebase origin main
+            git push
+          fi

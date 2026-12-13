@@ -3,7 +3,7 @@ layout: post
 title: "AI 추론 최적화부터 랜섬웨어 협상가 검거, 그리고 개인정보 프라이버시까지"
 date: 2026-10-21 09:17:32 +0900
 categories: [Tech, News]
-tags: [Hacker News, Tech Trend, DeepSeek, Cybersecurity]
+tags: [Hacker News, Tech Trend, AI, 보안]
 keywords: ["ShinyHunters", "DeepSeek", "DeepInfer"]
 ---
 

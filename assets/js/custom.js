@@ -281,6 +281,24 @@
       figure.appendChild(fc);
       img.removeAttribute("title");
     });
+
+    // 논문리뷰 봇의 형식: 그림 바로 아래 줄의 *기울임* 한 줄이 캡션이다.
+    // hard_wrap 때문에 <p><img><br><em>캡션</em></p> 로 나온다.
+    document.querySelectorAll(".blog-post p > img").forEach(function (img) {
+      const p = img.parentElement;
+      const rest = Array.prototype.filter.call(p.childNodes, function (n) {
+        return n !== img && !(n.nodeType === 3 && !n.textContent.trim());
+      });
+      if (rest.length !== 2 || rest[0].tagName !== "BR" || rest[1].tagName !== "EM") return;
+      const figure = document.createElement("figure");
+      figure.className = "post-figure";
+      p.parentNode.insertBefore(figure, p);
+      figure.appendChild(img);
+      const fc = document.createElement("figcaption");
+      fc.textContent = rest[1].textContent.trim();
+      figure.appendChild(fc);
+      p.remove();
+    });
   }
 
   /* --- Images: click to enlarge ------------------------------------------- */
