@@ -68,6 +68,12 @@ def test_render_review_front_matter():
     assert "논문 : [arXiv 2407.04620](https://arxiv.org/abs/2407.04620) · A, B, C et al. · ICML 2025" in text
 
 
+def test_render_review_maps_english_tags():
+    text = render_review({"id": "2407.04620", "authors": ["A"], "comment": None},
+                         {"title": "T", "description": "d", "tags": ["Agents", "에이전트", "Evaluation"]}, "본문")
+    assert yaml.safe_load(split_front(text)[0])["tags"] == ["paper-review", "에이전트", "평가"]
+
+
 def test_render_review_layout():
     text = render_review({"id": "2407.04620", "authors": ["A"], "comment": None},
                          {"title": "T", "description": "d", "tags": ["paper-review", "LLM", "a", "b", "c"]},
@@ -97,7 +103,17 @@ def test_save_figure_shrinks_wide_images(tmp_path):
 def test_save_figure_keeps_small_images(tmp_path):
     data = _png(800, 600)
     save_figure(data, tmp_path / "fig1.png")
-    assert (tmp_path / "fig1.png").read_bytes() == data
+    out = (tmp_path / "fig1.png").read_bytes()
+    assert len(out) <= len(data)
+    with Image.open(io.BytesIO(out)) as img:
+        assert img.size == (800, 600)
+
+
+def test_save_figure_keeps_gif_as_is(tmp_path):
+    buf = io.BytesIO()
+    Image.new("P", (40, 30)).save(buf, format="GIF")
+    save_figure(buf.getvalue(), tmp_path / "fig2.gif")
+    assert (tmp_path / "fig2.gif").read_bytes() == buf.getvalue()
 
 
 def test_save_figure_svg_as_is(tmp_path):
