@@ -67,7 +67,7 @@ def test_prepare_makes_work_folders_and_records_failures(site, fake_net):
     assert [f.name for f in folders] == ["2612.00001", "2612.00004"]
     assert not (site / ".review_work" / "old").exists()
     folder = folders[0]
-    assert sorted(p.name for p in folder.iterdir()) == ["paper.pdf", "paper.txt", "prompt.md",
+    assert sorted(p.name for p in folder.iterdir()) == ["appendix.txt", "paper.pdf", "paper.txt", "prompt.md",
                                                        "review.schema.json", "task.json"]
     task = json.loads((folder / "task.json").read_text(encoding="utf-8"))
     assert task["id"] == "2612.00001" and task["meta"]["id"] == "2612.00001"
@@ -205,7 +205,12 @@ def test_main_cli(site, fake_net, monkeypatch, caplog):
     _inbox(site, ["2612.00001"])
     with caplog.at_level(logging.INFO):
         assert pr.main(["prepare"]) == 0
-    assert "작성할 폴더:" in caplog.text and "2612.00001" in caplog.text
+    assert "작성할 폴더:" in caplog.text and "2612.00001" in caplog.text and "작성할 논문 1편" in caplog.text
+    _inbox(site, [])
+    caplog.clear()
+    with caplog.at_level(logging.INFO):
+        assert pr.main(["prepare"]) == 0
+    assert "작성할 논문 0편" in caplog.text  # 루틴은 이 줄을 보고 바로 끝낸다
     called: list[str] = []
     monkeypatch.setattr(pr, "finalize", lambda: called.append("f") or [])
     assert pr.main(["finalize"]) == 0 and called == ["f"]
@@ -235,3 +240,22 @@ def test_check_reports_problems(site, fake_net, caplog):
     (folders[1] / "review.json").unlink()
     (folders[1] / "skip.txt").write_text("못 읽음", encoding="utf-8")
     assert pr.main(["check"]) == 0
+
+
+PAGES = "=== 1쪽 ===\nIntro\nMethod\n\n=== 2쪽 ===\nResults\nReferences\n[1] Foo. 2024.\n\n" \
+    "=== 3쪽 ===\n[2] Bar. 2025.\n\n=== 4쪽 ===\nTitle again\nSupplementary Material\nA. Details\n"
+
+
+def test_split_body_drops_references_and_keeps_appendix():
+    body, appendix = pr.split_body(PAGES)
+    assert body == "=== 1쪽 ===\nIntro\nMethod\n\n=== 2쪽 ===\nResults\n"
+    assert appendix.startswith("=== 4쪽 ===\nTitle again") and "Bar" not in appendix
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("=== 1쪽 ===\nIntro\n", ("=== 1쪽 ===\nIntro\n", "")),  # 참고문헌 줄이 없으면 전부 본문
+    ("=== 1쪽 ===\nIntro\nBIBLIOGRAPHY\n[1] Foo\n", ("=== 1쪽 ===\nIntro\n", "")),  # 부록 없음
+    ("=== 1쪽 ===\nIntro\nReferences\nAppendix\n", ("=== 1쪽 ===\nIntro\n", "")),  # 같은 쪽의 표시는 부록 아님
+])
+def test_split_body_edge_cases(text, expected):
+    assert pr.split_body(text) == expected

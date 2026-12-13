@@ -212,9 +212,13 @@ def review_prompt(meta: dict[str, Any], figures: list[dict[str, Any]], known_tag
     """루틴이 읽을 작성 지시문. 같은 폴더의 paper.pdf/paper.txt를 읽고 review.json을 쓰게 한다"""
     fig_list = "\n".join(f"- Figure {f['n']}: {f['caption']}" for f in figures) or \
         "(HTML 판이 없어 목록이 없음. PDF에 적힌 Figure 번호를 그대로 쓸 것)"
-    return f"""같은 폴더의 논문(paper.pdf 원문, paper.txt 쪽별 추출 텍스트)을 내 기술 블로그의 '논문리뷰' 글 초안으로 정리해 줘. 나중에 내가 직접 다듬어서 올릴 거야.
+    return f"""같은 폴더의 논문을 내 기술 블로그의 '논문리뷰' 글 초안으로 정리해 줘. 나중에 내가 직접 다듬어서 올릴 거야.
 초록을 다시 쓰는 수준이면 안 된다. 본문, 표, 수식, 그림을 직접 읽고 이 분야 엔지니어가 읽을 깊이로 쓸 것.
-paper.txt는 표와 수식이 깨져 있을 수 있으니, 표·수식·그림은 paper.pdf의 해당 쪽을 직접 보고 확인할 것.
+
+[읽는 순서] 토큰을 아끼기 위해 이 순서를 지킬 것.
+1. paper.txt: 참고문헌 앞까지의 본문(쪽마다 "=== n쪽 ===" 표시). 처음부터 끝까지 한 번 읽는다.
+2. appendix.txt: 참고문헌 뒤의 부록(없으면 빈 파일). 통째로 읽지 말고, 한계(Limitation), 구현 세부, 복잡도처럼 본문에 없는 것만 찾아 그 부분만 읽는다.
+3. paper.pdf: 추출 텍스트에서 표와 수식이 깨져 있을 수 있으니, 리뷰에 옮길 표·수식이 있는 쪽만 골라 연다. 전체를 열지 말 것.
 
 [결과 파일]
 - 이 폴더에 review.json 하나만 쓴다. 형식은 review.schema.json(JSON Schema)을 정확히 따른다.
@@ -315,6 +319,31 @@ def validate_review(data: object) -> list[str]:
 
 class PermanentFailure(RuntimeError):
     """다시 시도해도 같은 결과인 실패. 바로 3/3으로 기록해 더 시도하지 않는다"""
+
+
+REFERENCES_RE = re.compile(r"^\s*(references|bibliography|참고\s*문헌)\s*$", re.IGNORECASE)
+APPENDIX_RE = re.compile(r"^\s*(appendix|appendices|supplementary(\s+material)?|a\.?\s+\S.*)\s*$", re.IGNORECASE)
+PAGE_RE = re.compile(r"^=== \d+쪽 ===$")
+
+
+def split_body(text: str) -> tuple[str, str]:
+    """추출 텍스트를 (본문, 부록)으로 나눈다. 참고문헌 목록은 버린다
+
+    첫 'References' 줄 앞까지가 본문. 그 뒤로 부록 표시(Appendix, Supplementary, 'A. ...' 절)가
+    처음 나오는 쪽부터가 부록. 참고문헌 줄이 없으면 전부 본문, 부록 표시가 없으면 부록은 빈 문자열
+    """
+    lines = text.splitlines()
+    ref = next((i for i, line in enumerate(lines) if REFERENCES_RE.match(line)), None)
+    if ref is None:
+        return text, ""
+    body = "\n".join(lines[:ref]).rstrip() + "\n"
+    page_start = ref
+    for i in range(ref + 1, len(lines)):
+        if PAGE_RE.match(lines[i]):
+            page_start = i
+        elif APPENDIX_RE.match(lines[i]) and page_start > ref:
+            return body, "\n".join(lines[page_start:]).rstrip() + "\n"
+    return body, ""
 
 
 def extract_text(pdf: bytes) -> str:
@@ -429,7 +458,9 @@ def prepare_one(id: str, known_tags: list[str]) -> Path:
     folder = work_root() / id
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "paper.pdf").write_bytes(pdf)
-    (folder / "paper.txt").write_text(extract_text(pdf), encoding="utf-8")
+    body, appendix = split_body(extract_text(pdf))
+    (folder / "paper.txt").write_text(body, encoding="utf-8")
+    (folder / "appendix.txt").write_text(appendix, encoding="utf-8")
     task = {"id": id, "meta": meta, "figures": figures, "known_tags": known_tags}
     (folder / "task.json").write_text(json.dumps(task, ensure_ascii=False, indent=2), encoding="utf-8")
     (folder / "prompt.md").write_text(review_prompt(meta, figures, known_tags), encoding="utf-8")
@@ -569,8 +600,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("step", choices=["prepare", "check", "finalize"])
     args = parser.parse_args(argv)
     if args.step == "prepare":
-        for folder in prepare():
+        folders = prepare()
+        for folder in folders:
             log.info(f"작성할 폴더: {folder.as_posix()}")
+        log.info(f"작성할 논문 {len(folders)}편")  # 루틴은 이 줄이 0편이면 바로 끝낸다
     elif args.step == "check":
         return 1 if check() else 0
     else:
