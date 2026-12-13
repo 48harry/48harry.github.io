@@ -1,0 +1,14 @@
+# scripts/ 테스트 커버리지 설정 (pytest --cov 가 읽는다). CI 는 100% 미만이면 실패한다.
+#   python -m pytest scripts/tests --cov
+[run]
+branch = True
+source = scripts
+omit =
+    scripts/tests/*
+
+[report]
+show_missing = True
+skip_covered = True
+fail_under = 100
+exclude_also =
+    if __name__ == .__main__.:

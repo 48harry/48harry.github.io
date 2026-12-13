@@ -20,3 +20,13 @@ beautiful-jekyll-theme-*.gem
 
 # Obsidian Web Clipper로 저장한 원문 전체: 남의 글이라 공개 저장소에 올리지 않음 (scripts/article_draft.py --clips가 이 PC에서 처리)
 _drafts/_clips/
+
+# 파이썬 실행·테스트 부산물
+__pycache__/
+.pytest_cache/
+.coverage
+
+# Obsidian 플러그인 본체(남이 빌드한 JS): 저장소에 두지 않고 기기마다 Obsidian 에서 설치. 설정(data.json)만 공유
+.obsidian/plugins/*/main.js
+.obsidian/plugins/*/manifest.json
+.obsidian/plugins/*/styles.css

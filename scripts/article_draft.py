@@ -13,6 +13,7 @@ MAX_FAILURES번 실패하면 포기한다. 그 뒤 다시 시도하려면 그 �
    이미 초안이 있는 링크면 기존 초안은 두고 <slug>-v2.md 같은 새 버전으로 만든다.
 """
 import json
+import logging
 import os
 import re
 from collections import Counter
@@ -23,6 +24,8 @@ import yaml
 
 from math_md import to_kramdown
 from paper_ids import is_paper_url
+
+log = logging.getLogger(__name__)
 
 ROOT = Path(os.environ.get("ARTICLE_ROOT") or Path(__file__).resolve().parent.parent)
 DRAFTS = ROOT / "_drafts"
@@ -75,7 +78,7 @@ def read_status():
 
 def write_status(lines):
     if DRY_RUN:
-        print("DRY_RUN: _status.md에 추가될 줄:\n" + "\n".join(lines))
+        log.info("DRY_RUN: _status.md에 추가될 줄:\n" + "\n".join(lines))
         return
     old = read_status()
     new = [l for l in lines if l not in old]  # 같은 오류를 매번 쌓지 않음
@@ -126,9 +129,9 @@ def publish_drafts():
         if data.get("mathjax") is True:  # 초안의 Obsidian 수식($x$)을 kramdown 수식($$x$$)으로
             body = to_kramdown(body)
         content = f"---\n{front}\n---\n{body}"
-        print(f"게시: {path.name} → {target.relative_to(ROOT).as_posix()}", flush=True)
+        log.info(f"게시: {path.name} → {target.relative_to(ROOT).as_posix()}")
         if DRY_RUN:
-            print(content[:600])
+            log.info(content[:600])
         else:
             target.write_text(content, encoding="utf-8", newline="\n")
             path.unlink()
@@ -211,7 +214,7 @@ def fetch_article(url):
     try:
         return _via_trafilatura(clean_url(url))
     except Exception as e:
-        print(f"      trafilatura: {type(e).__name__}: {' '.join(str(e).split())[:120]}", flush=True)
+        log.info(f"      trafilatura: {type(e).__name__}: {' '.join(str(e).split())[:120]}")
         return "", ""
 
 
@@ -369,9 +372,9 @@ def make_drafts():
         if norm_url(u) not in seen and norm_url(u) not in {norm_url(x) for x in new}:
             new.append(u)
     if not new:
-        print("수집함에 새 링크 없음", flush=True)
+        log.info("수집함에 새 링크 없음")
         return []
-    print(f"새 링크 {len(new)}개: {new}", flush=True)
+    log.info(f"새 링크 {len(new)}개: {new}")
 
     from gemini_util import make_client
     client = make_client()
@@ -379,37 +382,37 @@ def make_drafts():
     status = []
     for url in new[:MAX_NEW_PER_RUN]:
         try:
-            print(f"[{url}] 본문 가져오는 중...", flush=True)
+            log.info(f"[{url}] 본문 가져오는 중...")
             title, text = fetch_article(url)
             partial = len(text) < MIN_TEXT
             if partial:
-                print("      직접 추출 실패 → Gemini url_context로 시도", flush=True)
+                log.warning("      직접 추출 실패 → Gemini url_context로 시도")
                 title2, text2 = fetch_with_gemini(client, clean_url(url))
                 title = title or title2
                 if len(text2) > len(text):
                     text = text2
             if len(text) < 300:
                 raise RuntimeError("본문을 가져오지 못함")
-            print(f"      제목: {title!r}, {len(text)}자 → 초안 작성 중...", flush=True)
+            log.info(f"      제목: {title!r}, {len(text)}자 → 초안 작성 중...")
             draft = write_draft_json(client, url, title, text, known_tags)
             if title:
                 draft["title"] = title
             path = draft_path(draft["title"], versioned=bool(regen))
             content = render_draft(clean_url(url), draft, partial)
             if DRY_RUN:
-                print(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{content}")
+                log.info(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{content}")
             else:
                 path.write_text(content, encoding="utf-8", newline="\n")
-            print(f"      저장: {path.name}", flush=True)
+            log.info(f"      저장: {path.name}")
             warn = " ⚠️ 원문 전체를 못 읽고 Gemini가 읽은 내용으로 작성(빠진 내용이 있을 수 있음)" if partial else ""
             status.append(f"- {stamp()} ✅ 초안: [[{path.stem}]] ← {url}{warn}")
         except Exception as e:
             reason = " ".join(str(e).split())[:200]
-            print(f"      실패: {type(e).__name__}: {reason}", flush=True)
+            log.warning(f"      실패: {type(e).__name__}: {reason}")
             n = sum(1 for l in read_status() if "❌" in l and norm_url(url) in {norm_url(x) for x in find_urls(l)}) + 1
             status.append(f"- {stamp()} ❌ 실패 ({n}/{MAX_FAILURES}): {url} — {reason}")
     if len(new) > MAX_NEW_PER_RUN:
-        print(f"나머지 {len(new) - MAX_NEW_PER_RUN}개는 다음 실행에서 처리", flush=True)
+        log.info(f"나머지 {len(new) - MAX_NEW_PER_RUN}개는 다음 실행에서 처리")
     return status
 
 
@@ -417,7 +420,7 @@ def make_drafts_from_clips():
     """_drafts/_clips/의 Web Clipper 노트(원문 전체)로 초안을 만든다. 이 PC에서만 실행"""
     clips = sorted(CLIPS.glob("*.md")) if CLIPS.exists() else []
     if not clips:
-        print(f"{CLIPS.relative_to(ROOT).as_posix()}/에 클립이 없습니다", flush=True)
+        log.info(f"{CLIPS.relative_to(ROOT).as_posix()}/에 클립이 없습니다")
         return
     from gemini_util import make_client
     client = make_client()
@@ -435,34 +438,42 @@ def make_drafts_from_clips():
             body = parts[1]
         urls = [str(data.get(k)) for k in ("source", "url") if data.get(k)] or find_urls(body)[:1]
         if not urls:
-            print(f"[{clip.name}] 원문 링크(source 속성)가 없어 건너뜀", flush=True)
+            log.info(f"[{clip.name}] 원문 링크(source 속성)가 없어 건너뜀")
             continue
         url = clean_url(urls[0])
         title = " ".join(str(data.get("title") or "").split())
         if len(body.strip()) < 300:
-            print(f"[{clip.name}] 본문이 너무 짧아 건너뜀 ({len(body.strip())}자)", flush=True)
+            log.info(f"[{clip.name}] 본문이 너무 짧아 건너뜀 ({len(body.strip())}자)")
             continue
-        print(f"[{clip.name}] {url}, {len(body)}자 → 초안 작성 중...", flush=True)
+        log.info(f"[{clip.name}] {url}, {len(body)}자 → 초안 작성 중...")
         draft = write_draft_json(client, url, title, body.strip(), known_tags)
         if title:
             draft["title"] = title
         path = draft_path(draft["title"], versioned=norm_url(url) in seen)
         if DRY_RUN:
-            print(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{render_draft(url, draft)}")
+            log.info(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{render_draft(url, draft)}")
             continue
         path.write_text(render_draft(url, draft), encoding="utf-8", newline="\n")
         clip.unlink()
         seen.add(norm_url(url))
-        print(f"      저장: {path.relative_to(ROOT).as_posix()} (클립은 지움)", flush=True)
+        log.info(f"      저장: {path.relative_to(ROOT).as_posix()} (클립은 지움)")
 
 
-if __name__ == "__main__":
-    import sys
-
-    if "--clips" in sys.argv:
+def main(argv):
+    """--clips 면 클립으로 초안, 아니면 게시 + 수집함 링크로 초안 + 상태 기록"""
+    if "--clips" in argv:
         # _status.md는 Actions가 쓰는 파일이라 여기선 건드리지 않음(obsidian-git 충돌 방지). 초안 안의 원문 링크로 중복이 걸러짐
         make_drafts_from_clips()
     else:
         status = publish_drafts() + make_drafts()
         if status:
             write_status(status)
+
+
+if __name__ == "__main__":
+    import sys
+
+    from logsetup import setup_logging
+
+    setup_logging()
+    main(sys.argv)

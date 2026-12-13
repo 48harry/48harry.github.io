@@ -10,6 +10,7 @@
 import io
 import json
 import html
+import logging
 import re
 import time
 from collections import Counter
@@ -23,6 +24,8 @@ from article_draft import clean_body, find_urls, split_front
 from math_md import to_obsidian
 from paper_ids import abs_url, arxiv_id
 from paper_sources import TooLarge, download, fetch_arxiv_meta, fetch_figures, venue_from_comment
+
+log = logging.getLogger(__name__)
 
 MAX_REVIEWS_PER_RUN = 3  # 한 번 실행에서 시도하는 최대 편수(실패 포함)
 MAX_REVIEWS_PER_DAY = 2  # 하루(KST)에 만드는 초안 수. 나머지는 다음 날 아침 실행에서
@@ -268,14 +271,14 @@ def write_review(client, pdf, meta, figures, known_tags):
         try:
             client.files.delete(name=uploaded.name)
         except Exception as e:
-            print(f"      업로드 파일 삭제 실패(48시간 뒤 자동 삭제): {e}", flush=True)
+            log.warning(f"      업로드 파일 삭제 실패(48시간 뒤 자동 삭제): {e}")
 
 
 def upload_pdf(client, pdf, wait_seconds=120):
     """큰 PDF를 Gemini Files API로 올리고 처리가 끝날 때까지 기다린다"""
     from google.genai import types
 
-    print(f"      PDF {len(pdf) // 1024 // 1024}MB → Files API로 업로드", flush=True)
+    log.info(f"      PDF {len(pdf) // 1024 // 1024}MB → Files API로 업로드")
     f = client.files.upload(file=io.BytesIO(pdf), config=types.UploadFileConfig(mime_type="application/pdf"))
     deadline = time.monotonic() + wait_seconds
     while f.state == types.FileState.PROCESSING and time.monotonic() < deadline:
@@ -306,7 +309,7 @@ def trim_appendix(pdf):
             writer.compress_identical_objects()
             buf = io.BytesIO()
             writer.write(buf)
-            print(f"      부록 제거: {len(reader.pages)}쪽 → {i + 1}쪽", flush=True)
+            log.info(f"      부록 제거: {len(reader.pages)}쪽 → {i + 1}쪽")
             return buf.getvalue()
     return None
 
@@ -319,7 +322,7 @@ def fit_pdf(pdf):
     try:
         trimmed = trim_appendix(pdf)
     except Exception as e:
-        print(f"      부록 자르기 실패: {type(e).__name__}: {e}", flush=True)
+        log.warning(f"      부록 자르기 실패: {type(e).__name__}: {e}")
         trimmed = None
     if trimmed and len(trimmed) <= PDF_FILE_MAX:
         return trimmed
@@ -376,11 +379,11 @@ def fetch_figure(id, fig):
     try:
         data = download(url, FIGURE_MAX_BYTES)
         if article_draft.DRY_RUN:
-            print(f"      DRY_RUN: 그림 저장 생략 {rel}", flush=True)
+            log.info(f"      DRY_RUN: 그림 저장 생략 {rel}")
         else:
             save_figure(data, article_draft.ROOT / rel)
     except Exception as e:
-        print(f"      그림 {fig['n']} 실패: {type(e).__name__}: {e}", flush=True)
+        log.warning(f"      그림 {fig['n']} 실패: {type(e).__name__}: {e}")
         return None
     return "/" + rel
 
@@ -397,9 +400,9 @@ def review_one(client, id, known_tags):
     """논문 한 편의 초안을 쓰고 초안 파일 경로를 돌려준다"""
     meta = fetch_arxiv_meta(id)
     meta["id"] = id  # 중복 판정은 요청한 정규화 id 기준(API가 돌려준 id는 버전 등이 붙을 수 있음)
-    print(f"      제목: {meta['title']!r}", flush=True)
+    log.info(f"      제목: {meta['title']!r}")
     figures = fetch_figures(id)
-    print(f"      그림 {len(figures)}개, PDF 받는 중...", flush=True)
+    log.info(f"      그림 {len(figures)}개, PDF 받는 중...")
     try:
         pdf = download(f"https://arxiv.org/pdf/{id}", PDF_DOWNLOAD_MAX)
     except TooLarge as e:
@@ -407,7 +410,7 @@ def review_one(client, id, known_tags):
     if not pdf.startswith(b"%PDF-"):
         raise RuntimeError("PDF가 아님")
     pdf = fit_pdf(pdf)
-    print(f"      PDF {len(pdf) // 1024}KB → 리뷰 작성 중...", flush=True)
+    log.info(f"      PDF {len(pdf) // 1024}KB → 리뷰 작성 중...")
     draft = write_review(client, pdf, meta, figures, known_tags)
     draft["title"] = meta["title"] or draft["title"]
     if known_tags:
@@ -423,10 +426,10 @@ def review_one(client, id, known_tags):
     content = render_review(meta, draft, place_figures(body, figs))
     path = article_draft.draft_path(draft["title"])
     if article_draft.DRY_RUN:
-        print(f"DRY_RUN: {path.relative_to(article_draft.ROOT).as_posix()}\n{content}")
+        log.info(f"DRY_RUN: {path.relative_to(article_draft.ROOT).as_posix()}\n{content}")
     else:
         path.write_text(content, encoding="utf-8", newline="\n")
-    print(f"      저장: {path.name}", flush=True)
+    log.info(f"      저장: {path.name}")
     return path
 
 
@@ -439,13 +442,13 @@ def main():
     status_lines = article_draft.read_status()
     todo = pending_ids(notes, inbox, reviewed_ids(reviews, status_lines))
     if not todo:
-        print("리뷰할 새 논문 없음", flush=True)
+        log.info("리뷰할 새 논문 없음")
         return []
     room = MAX_REVIEWS_PER_DAY - drafts_today(status_lines)
     if room <= 0:
-        print(f"오늘 몫({MAX_REVIEWS_PER_DAY}편)을 이미 만듦: {len(todo)}편은 내일 아침 실행에서 {todo}", flush=True)
+        log.info(f"오늘 몫({MAX_REVIEWS_PER_DAY}편)을 이미 만듦: {len(todo)}편은 내일 아침 실행에서 {todo}")
         return []
-    print(f"리뷰할 논문 {len(todo)}편(오늘 {room}편까지): {todo}", flush=True)
+    log.info(f"리뷰할 논문 {len(todo)}편(오늘 {room}편까지): {todo}")
 
     from gemini_util import make_client
     client = make_client(timeout_ms=300_000)
@@ -457,28 +460,31 @@ def main():
         if made >= room:
             break
         if time.monotonic() - started >= RUN_DEADLINE_SECONDS:
-            print(f"실행 시간 한도 도달: 나머지 {len(todo) - started_count}편은 다음 실행에서 처리", flush=True)
+            log.info(f"실행 시간 한도 도달: 나머지 {len(todo) - started_count}편은 다음 실행에서 처리")
             break
         started_count += 1
         url = abs_url(id)
-        print(f"[{id}]", flush=True)
+        log.info(f"[{id}]")
         try:
             path = review_one(client, id, known_tags)
             status.append(f"- {article_draft.stamp()} 📄 논문 초안: [[{path.stem}]] ← {url}")
             made += 1
         except Exception as e:
             reason = " ".join(str(e).split())[:200]
-            print(f"      실패: {type(e).__name__}: {reason}", flush=True)
+            log.warning(f"      실패: {type(e).__name__}: {reason}")
             n = sum(1 for l in status_lines if "❌ 논문" in l and id in {arxiv_id(u) for u in find_urls(l)}) + 1
             if isinstance(e, PermanentFailure):
                 n = article_draft.MAX_FAILURES
             status.append(f"- {article_draft.stamp()} ❌ 논문 실패 ({n}/{article_draft.MAX_FAILURES}): {url} — {reason}")
     if len(todo) > started_count:
-        print(f"나머지 {len(todo) - started_count}편은 다음 실행에서 처리", flush=True)
+        log.info(f"나머지 {len(todo) - started_count}편은 다음 실행에서 처리")
     if status:
         article_draft.write_status(status)
     return status
 
 
 if __name__ == "__main__":
+    from logsetup import setup_logging
+
+    setup_logging()
     main()

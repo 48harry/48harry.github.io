@@ -1,4 +1,5 @@
 """외부 소스 파서: Hugging Face Daily Papers, arXiv API, arXiv HTML 그림."""
+import logging
 import re
 import time
 import xml.etree.ElementTree as ET
@@ -6,6 +7,8 @@ from urllib.parse import urljoin
 
 import requests
 from lxml import html as lxml_html
+
+log = logging.getLogger(__name__)
 
 HEADERS = {"User-Agent": "48harry-blog-bot"}
 TIMEOUT = 30
@@ -22,14 +25,14 @@ class TooLarge(ValueError):
 
 def _get(url, params=None, stream=False):
     """GET. 429와 5xx는 기다렸다가 두 번 더 시도한다"""
-    for wait in (*RETRY_WAITS, None):
+    for wait in (*RETRY_WAITS, None):  # pragma: no branch - 마지막(None) 회차는 반드시 return·raise
         r = requests.get(url, params=params, headers=HEADERS, timeout=TIMEOUT, stream=stream)
         if r.status_code not in RETRY_STATUS or wait is None:
             r.raise_for_status()
             return r
         retry_after = r.headers.get("Retry-After", "")
         wait = int(retry_after) if retry_after.isdigit() else wait
-        print(f"      {r.status_code} ← {url} ({min(wait, MAX_WAIT)}초 후 재시도)", flush=True)
+        log.info(f"      {r.status_code} ← {url} ({min(wait, MAX_WAIT)}초 후 재시도)")
         r.close()
         time.sleep(min(wait, MAX_WAIT))
 _ATOM = {"a": "http://www.w3.org/2005/Atom"}
@@ -99,7 +102,7 @@ def fetch_arxiv_meta(id: str) -> dict:
     try:
         return parse_arxiv_meta(_get("https://export.arxiv.org/api/query", params={"id_list": id}).text)
     except Exception as e:
-        print(f"      arXiv API 실패({type(e).__name__}: {e}) → Hugging Face로 대신", flush=True)
+        log.warning(f"      arXiv API 실패({type(e).__name__}: {e}) → Hugging Face로 대신")
         try:
             meta = parse_hf_meta(_get(f"https://huggingface.co/api/papers/{id}").json())
         except Exception:

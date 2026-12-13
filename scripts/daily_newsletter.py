@@ -1,10 +1,13 @@
 import json
+import logging
 import os
 import re
 from datetime import datetime, timezone, timedelta
 import requests
 from google.genai import types
 from gemini_util import call_gemini, make_client
+
+log = logging.getLogger(__name__)
 
 KST = timezone(timedelta(hours=9))
 now_kst = datetime.now(KST)
@@ -210,14 +213,14 @@ def extract_keywords(client, blog_md):
         if not isinstance(candidates, list):
             raise ValueError(f"배열이 아님: {raw[:200]}")
         picked = pick_keywords(items, candidates)
-        print(f"      추출: {candidates} → 채택: {picked}", flush=True)
+        log.info(f"      추출: {candidates} → 채택: {picked}")
     except Exception as e:
-        print(f"      키워드 추출 실패, 기존 키워드로 대체: {e}", flush=True)
+        log.warning(f"      키워드 추출 실패, 기존 키워드로 대체: {e}")
     if not picked:
         picked = pick_keywords(items, original)
-        print(f"      기존 키워드 {original} → 채택: {picked}", flush=True)
+        log.info(f"      기존 키워드 {original} → 채택: {picked}")
     if not picked:
-        print("      쓸 수 있는 키워드 없음 → 그대로 둠", flush=True)
+        log.info("      쓸 수 있는 키워드 없음 → 그대로 둠")
         return blog_md
     return set_keywords(blog_md, picked)
 
@@ -225,32 +228,40 @@ def extract_keywords(client, blog_md):
 def save_blog_post(markdown_content):
     """Jekyll _posts 폴더에 마크다운 파일 저장 (DRY_RUN이면 출력만)"""
     if os.environ.get("DRY_RUN") == "true":
-        print(markdown_content)
-        print("DRY_RUN: 파일을 저장하지 않았습니다.")
+        log.info(markdown_content)
+        log.info("DRY_RUN: 파일을 저장하지 않았습니다.")
         return
     os.makedirs("_posts", exist_ok=True)
     filename = f"_posts/{date_str}-hacker-news-daily.md"
     with open(filename, "w", encoding="utf-8") as f:
         f.write(markdown_content + "\n")
-    print(f"블로그 포스트 저장 완료: {filename}")
+    log.info(f"블로그 포스트 저장 완료: {filename}")
 
 
-if __name__ == "__main__":
+def main():
+    """오늘 글이 없으면 HN 수집 → 명언 → Gemini 글 → 키워드 → 저장"""
     post_path = f"_posts/{date_str}-hacker-news-daily.md"
     dry_run = os.environ.get("DRY_RUN") == "true"
     if os.path.exists(post_path) and os.environ.get("FORCE") != "true" and not dry_run:
-        print(f"{post_path} 이미 있음 → 건너뜀 (덮어쓰려면 force로 수동 실행)", flush=True)
-        raise SystemExit(0)
-    print("[1/5] Hacker News 수집 중...", flush=True)
+        log.info(f"{post_path} 이미 있음 → 건너뜀 (덮어쓰려면 force로 수동 실행)")
+        return
+    log.info("[1/5] Hacker News 수집 중...")
     articles = fetch_hacker_news(top_n=3)
-    print(f"      {len(articles)}개 기사: {[a['title'] for a in articles]}", flush=True)
-    print("[2/5] 명언 수집 중...", flush=True)
+    log.info(f"      {len(articles)}개 기사: {[a['title'] for a in articles]}")
+    log.info("[2/5] 명언 수집 중...")
     quote = fetch_quote()
-    print("[3/5] Gemini로 포스트 생성 중...", flush=True)
+    log.info("[3/5] Gemini로 포스트 생성 중...")
     client = make_client()
     blog_md = generate_blog_post(client, articles, quote)
-    print(f"      {len(blog_md)}자 생성 완료", flush=True)
-    print("[4/5] 기술 키워드 추출 중...", flush=True)
+    log.info(f"      {len(blog_md)}자 생성 완료")
+    log.info("[4/5] 기술 키워드 추출 중...")
     blog_md = extract_keywords(make_client(timeout_ms=45_000), blog_md)
-    print("[5/5] 저장", flush=True)
+    log.info("[5/5] 저장")
     save_blog_post(blog_md)
+
+
+if __name__ == "__main__":
+    from logsetup import setup_logging
+
+    setup_logging()
+    main()

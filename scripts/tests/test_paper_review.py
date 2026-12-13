@@ -150,23 +150,6 @@ def test_figure_target_only_arxiv_hosts():
     assert pr.figure_target("2407.04620", None) is None
 
 
-@pytest.fixture
-def site(tmp_path, monkeypatch):
-    drafts, posts = tmp_path / "_drafts", tmp_path / "_posts"
-    (drafts / "papers").mkdir(parents=True)
-    posts.mkdir()
-    monkeypatch.setattr(article_draft, "ROOT", tmp_path)
-    monkeypatch.setattr(article_draft, "DRAFTS", drafts)
-    monkeypatch.setattr(article_draft, "POSTS", posts)
-    monkeypatch.setattr(article_draft, "INBOX", drafts / "_inbox.md")
-    monkeypatch.setattr(article_draft, "STATUS", drafts / "_status.md")
-    monkeypatch.setattr(article_draft, "DRY_RUN", False)
-    monkeypatch.setattr(article_draft, "now_kst", datetime(2026, 12, 7, 9, 0, tzinfo=article_draft.KST))
-    import gemini_util
-    monkeypatch.setattr(gemini_util, "make_client", lambda **kw: "client")
-    return tmp_path
-
-
 def test_main_writes_reviews_and_continues_after_failure(site, monkeypatch):
     (site / "_drafts" / "papers" / "2026-12-07.md").write_text(
         "- [x] ▲9 `LLM` [A](https://arxiv.org/abs/2612.00001) · [code](https://github.com/x/y)\n"
