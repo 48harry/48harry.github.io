@@ -30,3 +30,6 @@ __pycache__/
 .obsidian/plugins/*/main.js
 .obsidian/plugins/*/manifest.json
 .obsidian/plugins/*/styles.css
+
+# 논문 리뷰 작업 폴더(scripts/paper_review.py prepare가 만들고 finalize가 지움): PDF 사본이라 올리지 않음
+.review_work/

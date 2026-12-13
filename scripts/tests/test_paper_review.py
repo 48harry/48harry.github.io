@@ -1,6 +1,4 @@
 import io
-from datetime import datetime, timedelta
-from pathlib import Path
 
 import pytest
 import yaml
@@ -139,23 +137,6 @@ def test_save_figure_rejects_more_svg_tricks(tmp_path, svg):
         save_figure(svg, tmp_path / "fig3.svg")
 
 
-def test_review_one_rejects_non_pdf(monkeypatch):
-    monkeypatch.setattr(pr, "fetch_arxiv_meta", lambda id: {"id": id, "title": "T", "authors": []})
-    monkeypatch.setattr(pr, "fetch_figures", lambda id: [])
-    monkeypatch.setattr(pr, "download", lambda url, n: b"<html>not a pdf")
-    with pytest.raises(RuntimeError, match="PDF가 아님"):
-        pr.review_one("client", "2612.00001", [])
-
-
-def test_review_one_line_uses_requested_id(site, monkeypatch):
-    monkeypatch.setattr(pr, "fetch_arxiv_meta", lambda id: {"id": id + "v2", "title": "T", "authors": []})
-    monkeypatch.setattr(pr, "fetch_figures", lambda id: [])
-    monkeypatch.setattr(pr, "download", lambda url, n: b"%PDF-1.4")
-    monkeypatch.setattr(pr, "write_review", lambda *a: {"title": "T", "description": "d", "tags": [], "body": "### 배경\n\nx", "figures": []})
-    path = pr.review_one("client", "2612.00001", [])
-    assert "논문 : [arXiv 2612.00001](https://arxiv.org/abs/2612.00001)" in path.read_text(encoding="utf-8")
-
-
 def test_figure_target_only_arxiv_hosts():
     assert pr.figure_target("2407.04620", {"n": 2, "src": "https://arxiv.org/html/2407.04620v1/x2.png"}) == (
         "https://arxiv.org/html/2407.04620v1/x2.png", "assets/img/papers/2407.04620/fig2.png")
@@ -164,71 +145,6 @@ def test_figure_target_only_arxiv_hosts():
     assert pr.figure_target("2407.04620", {"n": 1, "src": "data:image/png;base64,xx"}) is None
     assert pr.figure_target("2407.04620", {"n": 1, "src": "https://arxiv.org/html/x/fig.bmp"}) is None
     assert pr.figure_target("2407.04620", None) is None
-
-
-def test_main_writes_reviews_and_continues_after_failure(site, monkeypatch):
-    (site / "_drafts" / "papers" / "2026-12-07.md").write_text(
-        "- [x] ▲9 `LLM` [A](https://arxiv.org/abs/2612.00001) · [code](https://github.com/x/y)\n"
-        "- [ ] ▲8 [B](https://arxiv.org/abs/2612.00002)\n", encoding="utf-8")
-    (site / "_drafts" / "_inbox.md").write_text(
-        "https://arxiv.org/pdf/2612.00003v1\nhttps://huggingface.co/papers/2612.00004\nhttps://arxiv.org/abs/2612.00005\n",
-        encoding="utf-8")
-
-    def meta(id):
-        if id == "2612.00003":
-            raise RuntimeError("arXiv 503")
-        return {"id": id, "title": f"Paper {id}", "authors": ["A", "B"], "published": "2026-12-01", "comment": None}
-
-    figs = [{"n": 1, "src": "https://arxiv.org/html/2612.00001v1/arch.png", "caption": "Arch"},
-            {"n": 2, "src": "https://example.com/x.png", "caption": "Results"},
-            {"n": 3, "src": "https://arxiv.org/html/2612.00001v1/unused.png", "caption": "Unused"}]
-    downloads = []
-
-    def fake_download(url, max_bytes):
-        downloads.append(url)
-        return b"%PDF-1.4" if "/pdf/" in url else _png(2000, 1000)
-
-    def fake_write(client, pdf, m, figures, known_tags):
-        assert client == "client" and pdf == b"%PDF-1.4" and figures == figs
-        return {"title": "ignored", "description": "설명", "tags": ["LLM"],
-                "body": "### 배경\n\n구조\n\n{{FIG:1}}\n\n결과\n\n{{FIG:2}}\n\n### 마치면서\n\n<!-- ✏️ 내 생각 -->",
-                "figures": [{"n": 1, "caption": "전체 구조"}, {"n": 2, "caption": "주요 결과"}, {"n": 3, "caption": "안 씀"}]}
-
-    monkeypatch.setattr(pr, "fetch_arxiv_meta", meta)
-    monkeypatch.setattr(pr, "fetch_figures", lambda id: figs)
-    monkeypatch.setattr(pr, "download", fake_download)
-    monkeypatch.setattr(pr, "write_review", fake_write)
-
-    status = pr.main()
-
-    assert len(status) == 3  # 4편 중 3편만
-    assert status[0] == "- 2026-12-07 09:00 📄 논문 초안: [[paper-2612-00001]] ← https://arxiv.org/abs/2612.00001"
-    assert status[1] == "- 2026-12-07 09:00 ❌ 논문 실패 (1/3): https://arxiv.org/abs/2612.00003 — arXiv 503"
-    assert status[2].endswith("← https://arxiv.org/abs/2612.00004")
-    text = (site / "_drafts" / "paper-2612-00001.md").read_text(encoding="utf-8")
-    assert 'title: "Paper 2612.00001"' in text
-    assert "![Figure 1](/assets/img/papers/2612.00001/fig1.png)\n*Figure 1. 전체 구조 (출처: 논문)*" in text
-    assert "<!-- 🖼 Figure 2: 주요 결과 — 직접 붙여넣기 -->" in text
-    with Image.open(site / "assets/img/papers/2612.00001/fig1.png") as img:
-        assert img.width == 1600
-    assert not any("unused" in u or "example.com" in u for u in downloads)
-    assert "📄 논문 초안" in (site / "_drafts" / "_status.md").read_text(encoding="utf-8")
-
-
-def test_main_skips_reviewed_and_failed_out(site, monkeypatch):
-    (site / "_posts" / "2026-11-01-ttt.md").write_text(
-        "---\ntags: [\"paper-review\"]\n---\n논문 : [arXiv 2407.04620](https://arxiv.org/abs/2407.04620) · A\n", encoding="utf-8")
-    (site / "_drafts" / "_inbox.md").write_text("https://arxiv.org/abs/2407.04620\n", encoding="utf-8")
-    monkeypatch.setattr(pr, "fetch_arxiv_meta", lambda id: pytest.fail("should not fetch"))
-    assert pr.main() == []
-
-
-def test_main_stops_starting_papers_after_deadline(site, monkeypatch):
-    (site / "_drafts" / "_inbox.md").write_text("https://arxiv.org/abs/2612.00001\n", encoding="utf-8")
-    monkeypatch.setattr(pr, "RUN_DEADLINE_SECONDS", 0)
-    monkeypatch.setattr(pr, "review_one", lambda *a: pytest.fail("should not start"))
-    assert pr.main() == []
-
 
 
 def test_publish_converts_obsidian_math_only_for_mathjax_posts(site):
@@ -262,82 +178,3 @@ def make_pdf(texts):
     buf = io.BytesIO()
     w.write(buf)
     return buf.getvalue()
-
-
-def test_trim_appendix_keeps_pages_up_to_references():
-    from pypdf import PdfReader
-
-    trimmed = pr.trim_appendix(make_pdf(["Intro", "Method", "Results", "References", "A Appendix", "B More"]))
-    pages = PdfReader(io.BytesIO(trimmed)).pages
-    assert [p.extract_text().strip() for p in pages] == ["Intro", "Method", "Results", "References"]
-    assert pr.trim_appendix(make_pdf(["Intro", "Method", "Results"])) is None
-
-
-def test_fit_pdf(monkeypatch):
-    monkeypatch.setattr(pr, "PDF_FILE_MAX", 10)
-    assert pr.fit_pdf(b"x" * 10) == b"x" * 10
-    monkeypatch.setattr(pr, "trim_appendix", lambda pdf: b"y" * 5)
-    assert pr.fit_pdf(b"x" * 11) == b"y" * 5
-    monkeypatch.setattr(pr, "trim_appendix", lambda pdf: b"y" * 11)
-    with pytest.raises(pr.PermanentFailure, match="직접 작성 필요"):
-        pr.fit_pdf(b"x" * 11)
-    monkeypatch.setattr(pr, "trim_appendix", lambda pdf: None)
-    with pytest.raises(pr.PermanentFailure):
-        pr.fit_pdf(b"x" * 11)
-
-
-def _inbox(site, n):
-    (site / "_drafts" / "_inbox.md").write_text(
-        "".join(f"https://arxiv.org/abs/2612.0000{i}\n" for i in range(1, n + 1)), encoding="utf-8")
-
-
-def _fake_review(made):
-    def review_one(client, id, known_tags):
-        made.append(id)
-        return Path(f"draft-{id}.md")
-    return review_one
-
-
-def test_main_caps_drafts_per_day(site, monkeypatch):
-    _inbox(site, 5)
-    made = []
-    monkeypatch.setattr(pr, "review_one", _fake_review(made))
-    monkeypatch.setattr(article_draft, "article_tags", lambda: [])
-    pr.main()
-    assert made == ["2612.00001", "2612.00002"]
-    pr.main()  # 같은 날 다시 돌아도 더 만들지 않음
-    assert made == ["2612.00001", "2612.00002"]
-    monkeypatch.setattr(article_draft, "now_kst", article_draft.now_kst + timedelta(days=1))
-    pr.main()
-    assert made == ["2612.00001", "2612.00002", "2612.00003", "2612.00004"]
-
-
-def test_main_failures_do_not_use_up_the_daily_cap(site, monkeypatch):
-    _inbox(site, 4)
-    made = []
-
-    def review_one(client, id, known_tags):
-        if id == "2612.00001":
-            raise pr.PermanentFailure("PDF가 너무 큼(80MB) — 직접 작성 필요")
-        return _fake_review(made)(client, id, known_tags)
-
-    monkeypatch.setattr(pr, "review_one", review_one)
-    monkeypatch.setattr(article_draft, "article_tags", lambda: [])
-    status = pr.main()
-    assert made == ["2612.00002", "2612.00003"]
-    assert "❌ 논문 실패 (3/3): https://arxiv.org/abs/2612.00001 — PDF가 너무 큼(80MB) — 직접 작성 필요" in status[0]
-    monkeypatch.setattr(article_draft, "now_kst", article_draft.now_kst + timedelta(days=1))
-    pr.main()  # 3/3이라 다시 시도하지 않음
-    assert made == ["2612.00002", "2612.00003", "2612.00004"]
-
-
-def test_review_one_marks_huge_download_permanent(site, monkeypatch):
-    monkeypatch.setattr(pr, "fetch_arxiv_meta", lambda id: {"id": id, "title": "T", "authors": [], "comment": None})
-    monkeypatch.setattr(pr, "fetch_figures", lambda id: [])
-
-    def download(url, max_bytes):
-        raise pr.TooLarge(300 * 1024 * 1024)
-
-    monkeypatch.setattr(pr, "download", download)
-    with pytest.raises(pr.PermanentFailure, match="300MB"):
-        pr.review_one("client", "2612.00001", [])
