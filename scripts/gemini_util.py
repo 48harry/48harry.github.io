@@ -1,8 +1,11 @@
 """뉴스레터와 아티클 초안 스크립트가 같이 쓰는 Gemini 호출 (재시도 + 모델 폴백)"""
+import logging
 import os
 import time
 from google import genai
 from google.genai import errors, types
+
+log = logging.getLogger(__name__)
 
 # 기본 모델이 과부하(503)/한도초과(429)/없음(404)이면 API가 알려주는 다른 flash 모델로 넘어감
 PRIMARY_MODEL = "gemini-3.8-flash"
@@ -27,13 +30,13 @@ def fallback_models(client, limit=3):
             if "generateContent" in (m.supported_actions or [])
         ]
     except Exception as e:
-        print(f"      모델 목록 조회 실패: {e}", flush=True)
+        log.warning(f"      모델 목록 조회 실패: {e}")
         return []
     flash = sorted(
         (n for n in names if "flash" in n and n != PRIMARY_MODEL and not any(w in n for w in SKIP_WORDS)),
         reverse=True,
     )
-    print(f"      대체 후보: {flash[:limit]}", flush=True)
+    log.info(f"      대체 후보: {flash[:limit]}")
     return flash[:limit]
 
 
@@ -45,19 +48,19 @@ def call_gemini(client, prompt, config=None, attempts_per_model=3):
         model = models.pop(0)
         for attempt in range(1, attempts_per_model + 1):
             try:
-                print(f"      {model} 시도 {attempt}/{attempts_per_model}", flush=True)
+                log.info(f"      {model} 시도 {attempt}/{attempts_per_model}")
                 text = client.models.generate_content(model=model, contents=prompt, config=config).text
                 if text and text.strip():
                     return text.strip()
                 last_error = RuntimeError(f"{model}: 빈 응답")
             except errors.APIError as e:
                 last_error = e
-                print(f"      → {e.code} {e.status}", flush=True)
+                log.warning(f"      → {e.code} {e.status}")
                 if e.code not in RETRYABLE:
                     break  # 404 등은 재시도해도 소용없음 → 다음 모델
             except Exception as e:  # 타임아웃 등 네트워크 오류
                 last_error = e
-                print(f"      → {type(e).__name__}: {e}", flush=True)
+                log.warning(f"      → {type(e).__name__}: {e}")
             if attempt < attempts_per_model:
                 time.sleep(15 * attempt)
         if not models and not tried_listing:

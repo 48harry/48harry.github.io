@@ -4,6 +4,7 @@ Hugging Face Daily Papers에서 지난 며칠의 화제 논문을 모아 _drafts
 봇은 노트를 만들 때만 쓰고, 이미 있는 노트는 건드리지 않는다(체크 상태는 사용자 몫).
 """
 import json
+import logging
 import re
 from datetime import date, timedelta
 from pathlib import Path
@@ -13,6 +14,8 @@ import yaml
 import article_draft
 from paper_ids import abs_url
 from paper_sources import fetch_hf_day
+
+log = logging.getLogger(__name__)
 
 CANDIDATES_PER_NOTE = 12
 FIELDS = ["LLM", "에이전트", "비전", "멀티모달", "생성 모델", "로보틱스", "시스템", "강화학습", "기타"]
@@ -138,14 +141,14 @@ def main():
     run_date = slot_date(article_draft.now_kst.date())
     note = notes_dir / f"{run_date.isoformat()}.md"
     if note.exists():
-        print(f"이번 회차({run_date}) 노트가 이미 있음: {note.name}")
+        log.info(f"이번 회차({run_date}) 노트가 이미 있음: {note.name}")
         return
     win = note_window(run_date, latest_covers_end(notes_dir))
     if win is None:
-        print("새로 다룰 날짜가 없음")
+        log.info("새로 다룰 날짜가 없음")
         return
     start, end = win
-    print(f"창: {start} ~ {end}")
+    log.info(f"창: {start} ~ {end}")
 
     papers = []
     failed = []
@@ -154,36 +157,39 @@ def main():
         try:
             got = fetch_hf_day(day)
         except Exception as e:
-            print(f"  {day} 가져오기 실패: {e}")
+            log.warning(f"  {day} 가져오기 실패: {e}")
             failed.append(day)
             got = []
-        print(f"  {day}: {len(got)}편")
+        log.info(f"  {day}: {len(got)}편")
         papers += got
         day += timedelta(days=1)
     if failed:
         # 노트를 쓰면 covers에 실패한 날이 들어가 영영 다시 안 가져오므로, 쓰지 않고 실패로 끝낸다
-        print(f"가져오기 실패한 날 {[d.isoformat() for d in failed]}: 노트를 쓰지 않음, 다음 실행에서 재시도")
+        log.warning(f"가져오기 실패한 날 {[d.isoformat() for d in failed]}: 노트를 쓰지 않음, 다음 실행에서 재시도")
         raise SystemExit(1)
     top = pick_top(papers, CANDIDATES_PER_NOTE)
     if not top:
-        print("후보 없음")
+        log.info("후보 없음")
         return
 
     try:
         from gemini_util import make_client
         blurbs = summarize(make_client(), top)
     except Exception as e:
-        print(f"요약 실패, 요약 없이 진행: {type(e).__name__}: {e}")
+        log.warning(f"요약 실패, 요약 없이 진행: {type(e).__name__}: {e}")
         blurbs = {}
 
     text = render_note(start, end, top, blurbs)
     if article_draft.DRY_RUN:
-        print(f"[DRY_RUN] {note}\n{text}")
+        log.info(f"[DRY_RUN] {note}\n{text}")
         return
     notes_dir.mkdir(parents=True, exist_ok=True)
     note.write_text(text, encoding="utf-8", newline="\n")
-    print(f"노트 작성: {note}")
+    log.info(f"노트 작성: {note}")
 
 
 if __name__ == "__main__":
+    from logsetup import setup_logging
+
+    setup_logging()
     main()
