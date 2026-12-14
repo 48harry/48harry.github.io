@@ -11,7 +11,7 @@ author: Geunyeong Cho
 published: true
 date: 2026-12-06 12:54:40 +0900
 ---
-### 흑수저를 위한 코딩 CLI툴 Antigravity
+### 흙수저를 위한 코딩 CLI툴 Antigravity
 
 사실 이거 외에 다른 코딩 에이전트 툴이 있을지 모르겠지만 Gemini에서 제공하던 CLI툴이 있었는데 올해 6월부터 범 android 플랫폼 아래 Antigravity로 떨어져 나왔다
 
