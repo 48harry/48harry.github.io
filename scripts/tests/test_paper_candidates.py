@@ -1,20 +1,23 @@
 import pytest
 from datetime import date, datetime
 
-from paper_candidates import (latest_covers_end, note_window, pick_top,
-                              render_note)
+from paper_candidates import note_window, pick_top, render_note, slot_date
 
 
-def test_note_window_monday_after_thursday():
-    assert note_window(date(2026, 12, 7), date(2026, 12, 1)) == (date(2026, 12, 2), date(2026, 12, 5))
+def test_note_window_monday_covers_last_thu_to_sat():
+    assert note_window(date(2026, 12, 14)) == (date(2026, 12, 10), date(2026, 12, 12))
 
 
-def test_note_window_first_run():
-    assert note_window(date(2026, 12, 7), None) == (date(2026, 12, 3), date(2026, 12, 5))
+def test_note_window_thursday_covers_mon_to_wed():
+    assert note_window(date(2026, 12, 17)) == (date(2026, 12, 14), date(2026, 12, 16))
 
 
-def test_note_window_nothing_new():
-    assert note_window(date(2026, 12, 7), date(2026, 12, 5)) is None
+@pytest.mark.parametrize("today, expected", [
+    (date(2026, 12, 15), (date(2026, 12, 10), date(2026, 12, 12))),  # 화요일에 늦게 돌아도 월 회차 기간
+    (date(2026, 12, 20), (date(2026, 12, 14), date(2026, 12, 16))),  # 일요일에 늦게 돌아도 목 회차 기간
+])
+def test_note_window_same_for_late_runs(today, expected):
+    assert note_window(slot_date(today)) == expected
 
 
 def test_pick_top_dedupes():
@@ -41,14 +44,6 @@ def test_render_note_escapes_brackets():
     text = render_note(date(2026, 12, 3), date(2026, 12, 5),
                        [{"id": "2612.00001", "title": "A [B] C", "upvotes": 1, "github": None}], {})
     assert "[A \\[B\\] C](https://arxiv.org/abs/2612.00001)" in text
-
-
-def test_latest_covers_end(tmp_path):
-    assert latest_covers_end(tmp_path / "nope") is None
-    (tmp_path / "a.md").write_text("---\ncovers: [2026-11-28, 2026-12-01]\n---\n# x\n", encoding="utf-8")
-    (tmp_path / "b.md").write_text("---\ncovers: [2026-12-02, 2026-12-05]\n---\n# y\n", encoding="utf-8")
-    (tmp_path / "c.md").write_text("no front matter\n", encoding="utf-8")
-    assert latest_covers_end(tmp_path) == date(2026, 12, 5)
 
 
 def test_main_aborts_without_note_when_a_day_fails(tmp_path, monkeypatch):

@@ -14,13 +14,6 @@ def _paper(id, up=1):
     return {"id": id, "title": f"T{id}", "summary": "s", "upvotes": up, "github": None, "day": "2026-12-04"}
 
 
-def test_latest_covers_end_skips_broken_notes(tmp_path):
-    (tmp_path / "a.md").write_text("---\ncovers: [\n---\n", encoding="utf-8")
-    (tmp_path / "b.md").write_text("---\ntitle: x\n---\n", encoding="utf-8")
-    (tmp_path / "c.md").write_text("---\ncovers: [2026-12-01, not-a-date]\n---\n", encoding="utf-8")
-    assert pc.latest_covers_end(tmp_path) is None
-
-
 def test_pick_top_keeps_higher_upvote_copy():
     got = pc.pick_top([_paper("1", 5), _paper("1", 3), _paper("2", 4)], 5)
     assert [(p["id"], p["upvotes"]) for p in got] == [("1", 5), ("2", 4)]
@@ -33,15 +26,22 @@ def test_summarize_normalizes_fields(monkeypatch):
     assert out == {"1": {"field": "기타", "what": "무엇 을", "why": "왜"}, "2": {"field": "LLM", "what": "", "why": ""}}
 
 
-def test_main_skips_when_slot_note_exists_or_nothing_new(site, monkeypatch, caplog):
+def test_main_skips_when_slot_note_exists(site, monkeypatch, caplog):
     notes = article_draft.DRAFTS / "papers"
     monkeypatch.setattr(pc, "fetch_hf_day", lambda day: pytest.fail("should not fetch"))
-    (notes / "2026-12-04.md").write_text("---\ncovers: [2026-12-01, 2026-12-05]\n---\n", encoding="utf-8")
+    (notes / "2026-12-07.md").write_text("x", encoding="utf-8")
     with caplog.at_level(logging.INFO):
         pc.main()
-    assert "새로 다룰 날짜가 없음" in caplog.text
-    (notes / "2026-12-07.md").write_text("x", encoding="utf-8")
+    assert "노트가 이미 있음" in caplog.text
+
+
+def test_main_ignores_older_notes_and_uses_fixed_window(site, monkeypatch):
+    notes = article_draft.DRAFTS / "papers"
+    (notes / "2026-12-04.md").write_text("---\ncovers: [2026-12-01, 2026-12-05]\n---\n", encoding="utf-8")
+    days: list[date] = []
+    monkeypatch.setattr(pc, "fetch_hf_day", lambda day: days.append(day) or [])
     pc.main()
+    assert days == [date(2026, 12, 3), date(2026, 12, 4), date(2026, 12, 5)]  # 월 회차: 지난주 목~토
 
 
 def test_main_no_candidates(site, monkeypatch, caplog):

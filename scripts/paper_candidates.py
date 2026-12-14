@@ -7,9 +7,6 @@ import json
 import logging
 import re
 from datetime import date, timedelta
-from pathlib import Path
-
-import yaml
 
 import article_draft
 from paper_ids import abs_url
@@ -43,26 +40,12 @@ def slot_date(today: date) -> date:
     return today - timedelta(days=min((today.weekday() - w) % 7 for w in NOTE_WEEKDAYS))
 
 
-def note_window(run_date: date, prev_end: date | None):
-    end = run_date - timedelta(days=2)
-    start = prev_end + timedelta(days=1) if prev_end else end - timedelta(days=2)
-    return (start, end) if start <= end else None
-
-
-def latest_covers_end(notes_dir: Path):
-    ends = []
-    if not Path(notes_dir).is_dir():
-        return None
-    for f in Path(notes_dir).glob("*.md"):
-        parts = article_draft.split_front(f.read_text(encoding="utf-8"))
-        if not parts:
-            continue
-        try:
-            covers = (yaml.safe_load(parts[0]) or {}).get("covers")
-            ends.append(date.fromisoformat(str(covers[1])))
-        except (yaml.YAMLError, AttributeError, TypeError, IndexError, ValueError):
-            continue
-    return max(ends) if ends else None
+def note_window(run_date: date) -> tuple[date, date]:
+    """회차 날짜(월·목)로 노트가 다룰 기간을 정한다. 월요일 회차는 지난주 목~토, 목요일 회차는 이번 주 월~수.
+    회차 날짜만 보고 정하므로 수동 실행이나 늦게 돈 실행도 같은 기간을 다룬다"""
+    if run_date.weekday() == 0:
+        return run_date - timedelta(days=4), run_date - timedelta(days=2)
+    return run_date - timedelta(days=3), run_date - timedelta(days=1)
 
 
 def pick_top(papers: list, n: int) -> list:
@@ -143,11 +126,7 @@ def main():
     if note.exists():
         log.info(f"이번 회차({run_date}) 노트가 이미 있음: {note.name}")
         return
-    win = note_window(run_date, latest_covers_end(notes_dir))
-    if win is None:
-        log.info("새로 다룰 날짜가 없음")
-        return
-    start, end = win
+    start, end = note_window(run_date)
     log.info(f"창: {start} ~ {end}")
 
     papers = []
