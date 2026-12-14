@@ -3,6 +3,8 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-14 14:31 📄 논문 초안: [[coding2anything-code-as-an-interface-for-generation]] ← https://arxiv.org/abs/2612.11844
+- 2026-12-14 14:31 📄 논문 초안: [[3d-coding-foundations-representations-methods-benchmarks-and]] ← https://arxiv.org/abs/2612.17181
 - 2026-12-13 16:12 📤 게시: _posts/2026-12-13-verticalexploit-will-agents-exploit-to-finish-the-job.md
 - 2026-12-12 13:23 📤 게시: _posts/2026-12-12-pok-world-training-video-world-models-for-an-hours-long-role.md
 - 2026-12-12 04:16 📄 논문 초안: [[pok-world-training-video-world-models-for-an-hours-long-role]] ← https://arxiv.org/abs/2612.07628
