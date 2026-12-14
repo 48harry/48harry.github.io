@@ -259,3 +259,11 @@ def test_split_body_drops_references_and_keeps_appendix():
 ])
 def test_split_body_edge_cases(text, expected):
     assert pr.split_body(text) == expected
+
+
+def test_split_body_skips_stray_references_word_and_reference_titles():
+    text = ("=== 1쪽 ===\nIntro\nReferences\nstale camera\n\n=== 2쪽 ===\nMore body\nReferences\n[1] Foo. 2024.\n\n"
+            "=== 3쪽 ===\nA Survey on Procedural Modelling for\nCities. 2025.\n\n=== 4쪽 ===\nAppendix\nA. Extra\n")
+    body, appendix = pr.split_body(text)
+    assert body.endswith("=== 2쪽 ===\nMore body\n") and "stale camera" in body  # 표 안의 낱말 줄에서 자르지 않음
+    assert appendix.startswith("=== 4쪽 ===\nAppendix")  # 참고문헌 제목 줄('A Survey ...')은 부록 표시가 아님

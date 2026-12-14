@@ -322,27 +322,42 @@ class PermanentFailure(RuntimeError):
 
 
 REFERENCES_RE = re.compile(r"^\s*(references|bibliography|참고\s*문헌)\s*$", re.IGNORECASE)
-APPENDIX_RE = re.compile(r"^\s*(appendix|appendices|supplementary(\s+material)?|a\.?\s+\S.*)\s*$", re.IGNORECASE)
+REF_ENTRY_RE = re.compile(r"^\s*\[1\]\s")
+APPENDIX_RE = re.compile(r"^\s*(appendix|appendices|supplementary(\s+material)?)\b|^\s*A\.\s+[A-Z]", re.IGNORECASE)
+APPENDIX_HEAD_LINES = 3
 PAGE_RE = re.compile(r"^=== \d+쪽 ===$")
+
+
+def _references_line(lines: list[str]) -> int | None:
+    """참고문헌 제목 줄 위치. 바로 뒤에 '[1] ...'이 오는 줄을 먼저 고르고, 없으면 첫 'References' 줄
+
+    표 머리나 그림 안의 'References' 같은 낱말 줄에 본문이 잘리지 않게 한다
+    """
+    found = [i for i, line in enumerate(lines) if REFERENCES_RE.match(line)]
+    for i in found:
+        following = [line for line in lines[i + 1:i + 4] if line.strip()]
+        if following and REF_ENTRY_RE.match(following[0]):
+            return i
+    return found[0] if found else None
 
 
 def split_body(text: str) -> tuple[str, str]:
     """추출 텍스트를 (본문, 부록)으로 나눈다. 참고문헌 목록은 버린다
 
-    첫 'References' 줄 앞까지가 본문. 그 뒤로 부록 표시(Appendix, Supplementary, 'A. ...' 절)가
-    처음 나오는 쪽부터가 부록. 참고문헌 줄이 없으면 전부 본문, 부록 표시가 없으면 부록은 빈 문자열
+    참고문헌 제목 줄 앞까지가 본문. 그 뒤로 쪽 머리(첫 3줄)에 부록 표시(Appendix, Supplementary,
+    'A. ...' 절)가 처음 나오는 쪽부터가 부록. 참고문헌 줄이 없으면 전부 본문, 부록 표시가 없으면 부록은 빈 문자열
     """
     lines = text.splitlines()
-    ref = next((i for i, line in enumerate(lines) if REFERENCES_RE.match(line)), None)
+    ref = _references_line(lines)
     if ref is None:
         return text, ""
     body = "\n".join(lines[:ref]).rstrip() + "\n"
-    page_start = ref
     for i in range(ref + 1, len(lines)):
-        if PAGE_RE.match(lines[i]):
-            page_start = i
-        elif APPENDIX_RE.match(lines[i]) and page_start > ref:
-            return body, "\n".join(lines[page_start:]).rstrip() + "\n"
+        if not PAGE_RE.match(lines[i]):
+            continue
+        head = [line for line in lines[i + 1:i + 1 + APPENDIX_HEAD_LINES * 2] if line.strip()][:APPENDIX_HEAD_LINES]
+        if any(APPENDIX_RE.match(line) for line in head):
+            return body, "\n".join(lines[i:]).rstrip() + "\n"
     return body, ""
 
 
