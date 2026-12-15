@@ -3,6 +3,8 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-15 10:47 📤 게시: _posts/2026-12-15-3d-coding-foundations-representations-methods-benchmarks-and.md
+- 2026-12-15 10:47 📤 게시: _posts/2026-12-15-coding2anything-code-as-an-interface-for-generation.md
 - 2026-12-15 10:25 📄 논문 초안: [[rsi-exam-1-0-benchmarking-recursive-self-improvement-through]] ← https://arxiv.org/abs/2612.12838
 - 2026-12-15 10:25 📄 논문 초안: [[understanding-and-harnessing-latent-knowledge-in-large-found]] ← https://arxiv.org/abs/2612.17246
 - 2026-12-14 14:31 📄 논문 초안: [[coding2anything-code-as-an-interface-for-generation]] ← https://arxiv.org/abs/2612.11844
