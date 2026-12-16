@@ -11,7 +11,7 @@ tags:
 date: 2026-12-16 10:25:26 +0900
 mathjax: true
 author: Geunyeong Cho
-published: false
+published: true
 ---
 논문 : [arXiv 2612.12838](https://arxiv.org/abs/2612.12838) · Xinyu Ye, Kaiwen Xiong, Haoqin Tu et al.
 
