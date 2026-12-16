@@ -11,6 +11,9 @@ MAX_FAILURES번 실패하면 포기한다. 그 뒤 다시 시도하려면 그 �
    Obsidian Web Clipper로 _drafts/_clips/에 저장한 원문 전체로 초안을 만든다. 저장소가 공개라서
    남의 글 전문이 올라가지 않게 _clips/는 .gitignore에 있고, 초안을 만든 클립은 지운다.
    이미 초안이 있는 링크면 기존 초안은 두고 <slug>-v2.md 같은 새 버전으로 만든다.
+
+4. 직접 쓸 글: _drafts/에 _templates/draft-post.md 그대로인 빈 노트(새 글.md)를 늘 하나 둔다.
+   이름을 안 바꾸고 게시하면 주소는 제목(영문) 또는 시각으로 만든다.
 """
 import json
 import logging
@@ -39,6 +42,9 @@ MAX_NEW_PER_RUN = 5
 MAX_FAILURES = 3
 MAX_SOURCE_CHARS = 150_000  # 긴 글의 뒷부분이 잘리지 않게. flash 모델 컨텍스트에 충분히 들어감
 STATUS_KEEP = 200
+BLANK_TEMPLATE = ROOT / "_templates" / "draft-post.md"
+BLANK_NAME = "새 글"
+BLANK_NAME_RE = re.compile(rf"^{BLANK_NAME}( \d+)?$")
 
 KST = timezone(timedelta(hours=9))
 now_kst = datetime.now(KST)
@@ -119,13 +125,21 @@ def publish_drafts():
             continue
         if not isinstance(data, dict) or data.get("published") is not True:
             continue
+        if not str(data.get("title") or "").strip():
+            status.append(f"- ⚠️ 게시 보류: [[{path.stem}]] — 제목(title)이 비어 있음")
+            continue
+        slug = path.stem
+        if BLANK_NAME_RE.match(slug):  # 빈 템플릿 이름 그대로면 제목으로 주소를 만든다(한글 제목이면 시각으로)
+            slug = slugify(str(data["title"]))
+            if slug == "article":
+                slug = f"post-{now_kst:%H%M}"
         # date는 front matter 맨 끝에 둔다(블록 리스트 tags 사이에 끼우면 YAML이 깨짐)
         front = re.sub(r"^date\s*:.*(\r?\n|$)", "", front, flags=re.MULTILINE).rstrip()
         front += f"\ndate: {date_line}"
-        target = POSTS / f"{now_kst:%Y-%m-%d}-{path.stem}.md"
+        target = POSTS / f"{now_kst:%Y-%m-%d}-{slug}.md"
         n = 2
         while target.exists():
-            target = POSTS / f"{now_kst:%Y-%m-%d}-{path.stem}-{n}.md"
+            target = POSTS / f"{now_kst:%Y-%m-%d}-{slug}-{n}.md"
             n += 1
         if data.get("mathjax") is True:  # 초안의 Obsidian 수식($x$)을 kramdown 수식($$x$$)으로
             body = to_kramdown(body)
@@ -138,6 +152,31 @@ def publish_drafts():
             path.unlink()
         status.append(f"- {stamp()} 📤 게시: {target.relative_to(ROOT).as_posix()}")
     return status
+
+
+# ---------- 3. 빈 새 글 템플릿 ----------
+
+def _norm(text):
+    return "\n".join(l.rstrip() for l in text.replace("\r\n", "\n").strip().split("\n"))
+
+
+def ensure_blank_draft():
+    """_drafts/에 손대지 않은 빈 템플릿(새 글.md)이 하나도 없으면 하나 만든다. 쓰기 시작하면 다음 실행에서 또 생긴다."""
+    if not BLANK_TEMPLATE.exists():
+        log.warning(f"템플릿 없음: {BLANK_TEMPLATE.relative_to(ROOT).as_posix()}")
+        return
+    template = BLANK_TEMPLATE.read_text(encoding="utf-8")
+    want = _norm(template)
+    for path in DRAFTS.glob("*.md"):
+        if _norm(path.read_text(encoding="utf-8")) == want:
+            return
+    target, n = DRAFTS / f"{BLANK_NAME}.md", 2
+    while target.exists():
+        target = DRAFTS / f"{BLANK_NAME} {n}.md"
+        n += 1
+    log.info(f"빈 새 글 템플릿: {target.relative_to(ROOT).as_posix()}")
+    if not DRY_RUN:
+        target.write_text(template, encoding="utf-8", newline="\n")
 
 
 # ---------- 1. 초안 ----------
@@ -465,7 +504,9 @@ def main(argv):
         # _status.md는 Actions가 쓰는 파일이라 여기선 건드리지 않음(obsidian-git 충돌 방지). 초안 안의 원문 링크로 중복이 걸러짐
         make_drafts_from_clips()
     else:
-        status = publish_drafts() + make_drafts()
+        status = publish_drafts()
+        ensure_blank_draft()  # 초안 생성(Gemini)이 실패해도 템플릿은 준비되게 먼저
+        status += make_drafts()
         if status:
             write_status(status)
 
