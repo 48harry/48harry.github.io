@@ -5,3 +5,5 @@
 초안을 다 고쳤으면 그 노트 맨 위 published를 true로 바꾸면 오늘 날짜로 게시돼요.
 처리된 링크는 지우지 않아도 다시 처리되지 않아요.
 직접 쓸 글은 이 폴더의 `새 글` 노트를 열어 쓰면 돼요. 쓰기 시작하면 빈 `새 글`이 하나 더 생겨요.
+
+https://claude.dev/blog/rethinking-claude-code-best-practices/
