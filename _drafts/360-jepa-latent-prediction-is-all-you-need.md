@@ -2,25 +2,30 @@
 layout: post
 title: "360°-JEPA: Latent Prediction Is All You Need"
 subtitle:
-description: "회전된 파노라마에서 같은 ray의 teacher 표현을 예측해 인코더를 적응시키는 방법을 제안한 논문 리뷰"
-tags: ["paper-review", "머신러닝", "AI"]
-date: 2026-12-18 13:47:13 +0900
+description: 나왔다 또 나와버렸다 '올유니드' 시리즈
+tags:
+  - paper-review
+  - 머신러닝
+  - AI
+date: 2026-12-18 13:42:19 +0900
 mathjax: true
 author: Geunyeong Cho
-published: false
+published: true
 ---
-
 논문 : [arXiv 2612.22573](https://arxiv.org/abs/2612.22573) · Yao Zhang, Shijie Lian, Bin Yu et al.
 
 ### 배경
 
-360° 파노라마는 한 지점에서 모든 방향을 기록한 구면 신호다. 이를 학습에 쓰려면 보통 2D equirectangular projection(ERP) 이미지로 펼치는데, 이 과정에서 문제가 생긴다. 구면에서는 카메라를 돌려도 보이는 표면이 새로 생기거나 사라지지 않고 각 방향의 물리적 정체성이 그대로 유지된다. 그러나 ERP 격자 위에서는 같은 회전이 yaw일 때 내용을 경도 이음매 너머로 밀어내고, tilt일 때는 적도 부근 구조를 왜곡이 심한 극 영역으로 늘려 놓는다. 그래서 일반 사진으로 사전학습한 인코더는 카메라가 수평에서 벗어나면 성능이 크게 떨어진다.
+360° 파노라마, 한 지점에서 모든 방향을 기록한 구면 신호를 학습에 쓰려면 보통 2D equirectangular projection(ERP) 이미지로 펼치는데 이 과정에서 문제가 생긴다. 구면에서는 카메라를 돌려도 보이는 표면이 새로 생기거나 사라지지 않고 각 방향의 물리적 정체성이 그대로 유지된다. 그러나 ERP 격자 위에서는 같은 회전이 yaw일 때 내용을 경도 이음매 너머로 밀어내고 tilt일 때는 적도 부근 구조를 왜곡이 심한 극 영역으로 늘려 놓는다. 그래서 일반 사진으로 사전학습한 인코더는 카메라가 수평에서 벗어나면 성능이 크게 떨어진다.
 
-기존 해법은 두 갈래다. 하나는 icosahedral mesh 위의 spherical convolution이나 gauge-equivariant attention처럼 구면 대칭을 구조에 넣는 방식인데, 표준 ViT 격자를 버리므로 웹 규모 사전학습 모델로 초기화할 수 없다. 다른 하나는 ERP 위의 일반 ViT에 perspective 전문가 모델이 만든 semantic, depth, normal pseudo-label을 증류하는 방식(MTPano 등)인데, 전처리와 학습 비용이 크고 수평 자세로 찍힌 perspective teacher의 방향 편향을 그대로 물려받는다.
+기존 해법은 두 갈래다. 
+1. icosahedral mesh 위의 spherical convolution이나 gauge-equivariant attention처럼 구면 대칭을 구조에 넣는 방식 : 
+   표준 ViT 격자를 버리므로 웹 규모 사전학습 모델로 초기화할 수 없다.
+	
+2. ERP 위의 일반 ViT에 perspective 전문가 모델이 만든 semantic, depth, normal pseudo-label을 증류하는 방식(MTPano 등) : 
+   전처리와 학습 비용이 크고 수평 자세로 찍힌 perspective teacher의 방향 편향을 그대로 물려받는다.
 
 ### 문제 정의
-
-논문은 네 가지를 묻는다.
 
 - 일반 시각 인코더가 latent prediction만으로 파노라마 기하를 익힐 수 있는가
 - 어떤 ray와 어떤 target 형태가 구면 표현 품질을 좌우하는가
@@ -34,7 +39,7 @@ published: false
 ![Figure 3](/assets/img/papers/2612.22573/fig3.svg)
 *Figure 3. 학생은 가려지고 회전된 파노라마를 보고, 정확한 ray 대응으로 수평 teacher의 표현을 예측한다 (출처: 논문)*
 
-가장 흥미로운 발견은 이득의 대부분이 가려진 영역을 채우는 데서가 아니라 이미 보이는 ray를 다른 좌표계로 예측하는 데서 나온다는 점이다. 학생이 이미 본 위치라도 teacher는 전체 구면을 보고, 회전된 학생 격자와 수평 teacher 격자 사이에는 비선형 왜곡이 있다. 이 위치를 맞추도록 학습하면 투영 때문에 생긴 특징 표류를 직접 억제하게 된다.
+가장 흥미로운 발견은 이득의 대부분이 가려진 영역을 채우는 데서가 아니라 이미 보이는 ray를 다른 좌표계로 예측하는 데서 나온다는 점이다. 학생이 이미 본 위치라도 teacher는 전체 구면을 보고 회전된 학생 격자와 수평 teacher 격자 사이에는 비선형 왜곡이 있다. 이 위치를 맞추도록 학습하면 투영 때문에 생긴 특징 표류를 직접 억제하게 된다.
 
 ### 방법
 
@@ -46,7 +51,7 @@ $$ u_i^T = R_T^{-1} R_S u_i $$
 - $u_i$: 학생 격자 위치 $i$의 방향
 - $u_i^T$: 같은 물리적 방향을 teacher 좌표계로 옮긴 것
 
-teacher의 토큰 격자에서 이 위치를 이음매를 감싸는 bilinear 보간으로 읽고 layer normalization을 적용해 target $t_i$를 만든다. 기본 설정은 teacher를 수평($R_T = I$)으로 두고 학생만 회전시키는 cross-rotation이다. 실내와 거리 장면에서는 회전축을 무작위로 뽑고 각도를 0°에서 90° 사이에서 뽑으며, 완전히 뒤집힌 자세까지 다뤄야 하면 SO(3) 전체에서 Haar 분포로 뽑는다.
+teacher의 토큰 격자에서 이 위치를 이음매를 감싸는 bilinear 보간으로 읽고 layer normalization을 적용해 target $t_i$를 만든다. 기본 설정은 teacher를 수평($R_T = I$)으로 두고 학생만 회전시키는 cross-rotation이다. 실내와 거리 장면에서는 회전축을 무작위로 뽑고 각도를 0°에서 90° 사이에서 뽑으며 완전히 뒤집힌 자세까지 다뤄야 하면 SO(3) 전체에서 Haar 분포로 뽑는다.
 
 손실은 가려진 위치와 보이는 위치를 모두 감독하고, ERP 격자의 위도별 면적 차이를 보정하려고 $\cos\phi$로 가중한다.
 
@@ -67,7 +72,7 @@ target 형태는 두 가지다. 360°-JEPA-C는 정규화한 teacher 벡터를 $
 
 ### 실험 결과
 
-모든 결과는 백본을 고정하고 가벼운 readout만 학습한 frozen 평가다.
+모든 결과는 백본을 고정하고 가벼운 readout만 학습한 frozen 평가이이다.
 
 - 같은 85k 노출에서 비교하면 MAE, 같은 좌표계 iBOT, Vanilla JEPA, 학생과 teacher를 함께 돌리는 회전 증강 모두 극 영역 왜곡을 풀지 못했다. V-JEPA 2.1-L에 360°-JEPA-C를 적용하면 회전 mIoU가 28.88에서 46.69로 오르고, 극 영역 mIoU가 3.66에서 38.65로 10배 넘게 올랐다. ray 매칭 오차는 64.07°에서 19.47°로, 90° 기울인 방 검색은 4.40%에서 41.46%로 개선됐다.
 - DINOv3-L에서 360°-JEPA-P는 극 영역 mIoU를 19.72에서 46.78로 두 배 넘게 올렸고, 360°-JEPA-C는 선형 depth $\delta_1$을 67.25%에서 78.19%로 10.94%p 올렸다.
@@ -86,22 +91,8 @@ target 형태는 두 가지다. 360°-JEPA-C는 정규화한 teacher 벡터를 $
 ![Figure 16](/assets/img/papers/2612.22573/fig16.svg)
 *Figure 16. DINOv3 21M부터 6.7B까지 크기별 적응 전후 성능 (출처: 논문)*
 
-### 한계와 열린 질문
+### 한계
 
-저자들이 밝힌 한계는 다음과 같다.
-
-- 고정된 광학 중심에서의 회전만 다룬다. 카메라 이동, 깊이에 따른 시차, 움직이는 장면이 있는 360° 영상으로 확장하는 것은 다음 과제다.
+- 고정된 광학 중심에서의 회전만 다룬다. 카메라 이동, 깊이에 따른 시차, 움직이는 장면이 있는 360° 영상으로 확장하는 것은 다음 과제이다.
 - stride-16 토큰을 맞추는 방식이라 패치 아래의 고주파 세부를 복원하려면 여전히 pixel skip connection이나 다중 스케일 decoder가 필요하다. 특징만 쓴 노이즈 제거는 21.63dB로 노이즈 입력(29.62dB)보다 낮다.
 - 실내 위주 데이터로 여러 번 학습하면 야외 도메인으로 표류하므로 보수적인 학습률이 필요하다. SO(3) 전체 불변성은 중력 방향에 기댄 깊이 단서를 일부 희생한다.
-
-리뷰어 관점에서 남는 질문도 있다.
-
-- 제목은 latent prediction이면 충분하다고 말하지만, 실제 효과의 상당 부분은 수평 teacher와 정확한 ray 대응이라는 강한 기하 사전지식에서 나온다. 회전 대응이 정확하지 않은 영상 설정에서 같은 결론이 유지될지는 확인되지 않았다.
-- 주 평가가 Stanford2D3D 한 데이터셋의 frozen readout이다. P와 C의 depth 순위가 데이터셋마다 바뀐다는 결과도 본문에 있어, 어떤 target을 고를지는 과제와 데이터에 따라 달라 보인다.
-- DA3-Large처럼 오히려 크게 나빠진 백본이 있는데, 그 원인 분석은 본문에서 다루지 않는다.
-
-### 마치면서
-
-<!-- ✏️ 내 생각 -->
-
-<!-- ✏️ 마치면서에 내 생각을 쓰고, 다 고쳤으면 위의 published를 true로 -->
