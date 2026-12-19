@@ -3,6 +3,9 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-19 13:36 📄 논문 초안: [[thanks-for-failing-better-test-time-search-from-wrong-attemp]] ← https://arxiv.org/abs/2612.21487
+- 2026-12-19 13:36 📄 논문 초안: [[hidream-video-advancing-physical-and-causal-intelligence-fro]] ← https://arxiv.org/abs/2612.22396
+- 2026-12-19 13:36 📄 논문 초안: [[just-in-time-worlds-an-agentic-world-model-that-grows-where]] ← https://arxiv.org/abs/2612.22951
 - 2026-12-19 10:35 📤 게시: _posts/2026-12-19-360-jepa-latent-prediction-is-all-you-need.md
 - 2026-12-19 10:35 📤 게시: _posts/2026-12-19-pyrua-coder-1-0-towards-a-real-time-open-world-robot-use-age.md
 - 2026-12-18 13:47 📄 논문 초안: [[pyrua-coder-1-0-towards-a-real-time-open-world-robot-use-age]] ← https://arxiv.org/abs/2612.17172
