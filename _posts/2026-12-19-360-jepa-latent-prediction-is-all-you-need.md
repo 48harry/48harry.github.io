@@ -10,7 +10,7 @@ tags:
 mathjax: true
 author: Geunyeong Cho
 published: true
-date: 2026-12-19 10:35:59 +0900
+date: 2026-12-18 10:35:59 +0900
 ---
 논문 : [arXiv 2612.22573](https://arxiv.org/abs/2612.22573) · Yao Zhang, Shijie Lian, Bin Yu et al.
 
