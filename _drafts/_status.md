@@ -3,6 +3,8 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-19 10:35 📤 게시: _posts/2026-12-19-360-jepa-latent-prediction-is-all-you-need.md
+- 2026-12-19 10:35 📤 게시: _posts/2026-12-19-pyrua-coder-1-0-towards-a-real-time-open-world-robot-use-age.md
 - 2026-12-18 13:47 📄 논문 초안: [[pyrua-coder-1-0-towards-a-real-time-open-world-robot-use-age]] ← https://arxiv.org/abs/2612.17172
 - 2026-12-18 13:47 📄 논문 초안: [[360-jepa-latent-prediction-is-all-you-need]] ← https://arxiv.org/abs/2612.22573
 - 2026-12-17 10:20 📤 게시: _posts/2026-12-17-claude-duet-one-week-review.md

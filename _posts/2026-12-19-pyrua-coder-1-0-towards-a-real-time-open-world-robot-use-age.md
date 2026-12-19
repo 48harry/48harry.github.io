@@ -8,10 +8,10 @@ tags:
   - 에이전트
   - LLM
   - AI
-date: 2026-12-19 09:47:13 +0900
 mathjax: true
 author: Geunyeong Cho
 published: true
+date: 2026-12-19 10:35:59 +0900
 ---
 논문 : [arXiv 2612.17172](https://arxiv.org/abs/2612.17172) · Ruiyang Si, Guodong Lv, Jiayu Huang et al.
 

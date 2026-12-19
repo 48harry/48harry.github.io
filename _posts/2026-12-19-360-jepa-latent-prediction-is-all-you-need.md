@@ -7,10 +7,10 @@ tags:
   - paper-review
   - 머신러닝
   - AI
-date: 2026-12-18 13:42:19 +0900
 mathjax: true
 author: Geunyeong Cho
 published: true
+date: 2026-12-19 10:35:59 +0900
 ---
 논문 : [arXiv 2612.22573](https://arxiv.org/abs/2612.22573) · Yao Zhang, Shijie Lian, Bin Yu et al.
 
@@ -43,28 +43,28 @@ published: true
 
 ### 방법
 
-학생 ray $u_i$는 teacher 좌표계에서 다음 ray에 대응한다.
+학생 ray $$u_i$$는 teacher 좌표계에서 다음 ray에 대응한다.
 
 $$ u_i^T = R_T^{-1} R_S u_i $$
 
-- $R_S$, $R_T$: 학생과 teacher의 카메라 회전(SO(3) 원소)
-- $u_i$: 학생 격자 위치 $i$의 방향
-- $u_i^T$: 같은 물리적 방향을 teacher 좌표계로 옮긴 것
+- $$R_S$$, $$R_T$$: 학생과 teacher의 카메라 회전(SO(3) 원소)
+- $$u_i$$: 학생 격자 위치 $$i$$의 방향
+- $$u_i^T$$: 같은 물리적 방향을 teacher 좌표계로 옮긴 것
 
-teacher의 토큰 격자에서 이 위치를 이음매를 감싸는 bilinear 보간으로 읽고 layer normalization을 적용해 target $t_i$를 만든다. 기본 설정은 teacher를 수평($R_T = I$)으로 두고 학생만 회전시키는 cross-rotation이다. 실내와 거리 장면에서는 회전축을 무작위로 뽑고 각도를 0°에서 90° 사이에서 뽑으며 완전히 뒤집힌 자세까지 다뤄야 하면 SO(3) 전체에서 Haar 분포로 뽑는다.
+teacher의 토큰 격자에서 이 위치를 이음매를 감싸는 bilinear 보간으로 읽고 layer normalization을 적용해 target $$t_i$$를 만든다. 기본 설정은 teacher를 수평($$R_T = I$$)으로 두고 학생만 회전시키는 cross-rotation이다. 실내와 거리 장면에서는 회전축을 무작위로 뽑고 각도를 0°에서 90° 사이에서 뽑으며 완전히 뒤집힌 자세까지 다뤄야 하면 SO(3) 전체에서 Haar 분포로 뽑는다.
 
-손실은 가려진 위치와 보이는 위치를 모두 감독하고, ERP 격자의 위도별 면적 차이를 보정하려고 $\cos\phi$로 가중한다.
+손실은 가려진 위치와 보이는 위치를 모두 감독하고, ERP 격자의 위도별 면적 차이를 보정하려고 $$\cos\phi$$로 가중한다.
 
 $$ D(S) = \sum_{i \in S} w_i \ell_i / \sum_{i \in S} w_i, \quad L = D(M) + \lambda D(C) $$
 
-- $M$, $C$: 가려진 위치와 학생에게 보이는 위치의 집합
-- $w_i = \cos\phi_i$: 위도 $\phi_i$에 따른 구면 면적 가중치
-- $\ell_i$: 위치별 예측 손실
-- $\lambda$: 보이는 위치 손실의 비중(기본 0.5)
+- $$M$$, $$C$$: 가려진 위치와 학생에게 보이는 위치의 집합
+- $$w_i = \cos\phi_i$$: 위도 $$\phi_i$$에 따른 구면 면적 가중치
+- $$\ell_i$$: 위치별 예측 손실
+- $$\lambda$$: 보이는 위치 손실의 비중(기본 0.5)
 
-target 형태는 두 가지다. 360°-JEPA-C는 정규화한 teacher 벡터를 $\ell_1$ 손실로 회귀하고, 360°-JEPA-P는 DINO/iBOT처럼 라벨 없는 8,192개 프로토타입에 대한 분포를 cross-entropy로 맞춘다. 두 변형은 초기화, 마스킹, optimizer, predictor를 모두 공유한다.
+target 형태는 두 가지다. 360°-JEPA-C는 정규화한 teacher 벡터를 $$\ell_1$$ 손실로 회귀하고, 360°-JEPA-P는 DINO/iBOT처럼 라벨 없는 8,192개 프로토타입에 대한 분포를 cross-entropy로 맞춘다. 두 변형은 초기화, 마스킹, optimizer, predictor를 모두 공유한다.
 
-학생은 256×512, teacher는 384×768 해상도로 받는다. target을 이산 패치 번호가 아니라 연속 방향으로 읽으므로 두 격자 해상도가 같을 필요가 없고, 대칭 256×512 teacher보다 depth $\delta_1$이 4.10±1.33 높았다. 적응이 끝나면 predictor와 teacher를 버리고 원래 학생 ViT만 남기므로 추론 비용은 변하지 않는다.
+학생은 256×512, teacher는 384×768 해상도로 받는다. target을 이산 패치 번호가 아니라 연속 방향으로 읽으므로 두 격자 해상도가 같을 필요가 없고, 대칭 256×512 teacher보다 depth $$\delta_1$$이 4.10±1.33 높았다. 적응이 끝나면 predictor와 teacher를 버리고 원래 학생 ViT만 남기므로 추론 비용은 변하지 않는다.
 
 학습 데이터는 Holo360D, SUN360, Structured3D, Matterport3D를 합친 라벨 없는 파노라마 85k장이다. 한 번 훑는 데 2,656 update가 들고, DINOv3-L 기준 4×A100에서 1.22~1.31 GPU-hour, 최대 메모리 8.34~9.06GiB였다.
 
@@ -75,7 +75,7 @@ target 형태는 두 가지다. 360°-JEPA-C는 정규화한 teacher 벡터를 $
 모든 결과는 백본을 고정하고 가벼운 readout만 학습한 frozen 평가이이다.
 
 - 같은 85k 노출에서 비교하면 MAE, 같은 좌표계 iBOT, Vanilla JEPA, 학생과 teacher를 함께 돌리는 회전 증강 모두 극 영역 왜곡을 풀지 못했다. V-JEPA 2.1-L에 360°-JEPA-C를 적용하면 회전 mIoU가 28.88에서 46.69로 오르고, 극 영역 mIoU가 3.66에서 38.65로 10배 넘게 올랐다. ray 매칭 오차는 64.07°에서 19.47°로, 90° 기울인 방 검색은 4.40%에서 41.46%로 개선됐다.
-- DINOv3-L에서 360°-JEPA-P는 극 영역 mIoU를 19.72에서 46.78로 두 배 넘게 올렸고, 360°-JEPA-C는 선형 depth $\delta_1$을 67.25%에서 78.19%로 10.94%p 올렸다.
+- DINOv3-L에서 360°-JEPA-P는 극 영역 mIoU를 19.72에서 46.78로 두 배 넘게 올렸고, 360°-JEPA-C는 선형 depth $$\delta_1$$을 67.25%에서 78.19%로 10.94%p 올렸다.
 - target 형태와 좌표계 효과는 서로 더해진다. 같은 좌표계를 cross-frame으로 바꾸면 P와 C 모두 회전 mIoU가 약 1.2 오르고 상호작용은 -0.02±0.93이었다. P는 분할에, C는 깊이와 법선에 유리했다.
 - 보이는 ray의 역할: V-JEPA 2.1-L 3-seed 실험에서 회전 증강 대비 보이는 위치만 teacher 좌표계로 옮겨도 회전 mIoU가 13.06±0.80 오르고(46.10), 가려진 위치만 옮기면 8.99±0.96 올랐다. 보이는 위치를 옮긴 뒤 가려진 위치까지 옮기면 0.59±0.38만 더해졌다. 마스킹 0%에서도 cross-frame target은 DINOv3-L 회전 mIoU를 39.24에서 48.82로 올렸다.
 
@@ -84,9 +84,9 @@ target 형태는 두 가지다. 360°-JEPA-C는 정규화한 teacher 벡터를 $
 
 - 왜곡이 가장 심한 5분위 ray에서 원래 DINOv3-L은 특징 cosine이 0.904에서 0.621로, mIoU가 46.82에서 32.94로 무너졌다. 360°-JEPA-C는 cosine 0.894를 유지했고, 360°-JEPA-P는 이 구간 mIoU를 초기 대비 16.04 끌어올렸다. predictor를 버린 인코더 자체가 회전에 맞춰진 특징을 학습했다는 증거다.
 - 회전 범위를 SO(3) 전체로 넓히면 DINOv3-L이 180° 뒤집힌 자세에서도 50.76 mIoU를 유지했다. 0°~90°로만 학습하면 180°에서 36.19로 떨어진다.
-- 16개 사전학습 백본 중 15개에서 회전 분할이 좋아졌다(V-JEPA 2.1-L +17.25, VGGT-Ω +17.00, SAM 3.1 +9.32, ResNeXt-101 +6.54). 깊이는 13개에서 좋아졌다. 반면 DA3-Large는 회전 mIoU가 1.58, 깊이 $\delta_1$이 17.53 떨어졌다.
-- 이미 pseudo-label로 증류된 MTPano-408k에 학습률을 낮춰 한 번 더 적용하면 극 영역 mIoU가 26.09 오르고, 수평 자세 depth $\delta_1$ 84.09%와 법선 오차 24.61°로 범용 ViT 중 최고치를 냈다.
-- DINOv3 21M부터 6.7B까지 6개 크기에서 수평 mIoU가 41.35에서 54.98로, 회전 mIoU가 38.26에서 54.49로 올라 두 값의 차이가 0.49로 줄었다. 21M~840M 5개 모델로 맞춘 saturating power law는 6.7B 결과를 수평 mIoU 0.67, 회전 mIoU 1.38, depth $\delta_1$ 2.45포인트 차이로 예측했다.
+- 16개 사전학습 백본 중 15개에서 회전 분할이 좋아졌다(V-JEPA 2.1-L +17.25, VGGT-Ω +17.00, SAM 3.1 +9.32, ResNeXt-101 +6.54). 깊이는 13개에서 좋아졌다. 반면 DA3-Large는 회전 mIoU가 1.58, 깊이 $$\delta_1$$이 17.53 떨어졌다.
+- 이미 pseudo-label로 증류된 MTPano-408k에 학습률을 낮춰 한 번 더 적용하면 극 영역 mIoU가 26.09 오르고, 수평 자세 depth $$\delta_1$$ 84.09%와 법선 오차 24.61°로 범용 ViT 중 최고치를 냈다.
+- DINOv3 21M부터 6.7B까지 6개 크기에서 수평 mIoU가 41.35에서 54.98로, 회전 mIoU가 38.26에서 54.49로 올라 두 값의 차이가 0.49로 줄었다. 21M~840M 5개 모델로 맞춘 saturating power law는 6.7B 결과를 수평 mIoU 0.67, 회전 mIoU 1.38, depth $$\delta_1$$ 2.45포인트 차이로 예측했다.
 
 ![Figure 16](/assets/img/papers/2612.22573/fig16.svg)
 *Figure 16. DINOv3 21M부터 6.7B까지 크기별 적응 전후 성능 (출처: 논문)*
