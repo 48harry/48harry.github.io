@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/48harry/48harry.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/48harry/48harry.github.io/actions/workflows/ci.yml)
 
-**https://48harry.github.io** 의 소스입니다. 기술 아티클, 매일 나오는 Hacker News 뉴스레터, AI 논문 리뷰를 올리는 Jekyll 블로그이고, 글 작성(아티클 초안, 논문 후보 요약, 요청 때 논문 리뷰 초안)은 Claude Duet, 게시는 GitHub Actions 로 자동화했습니다. 뉴스레터는 Gemini 를 걷어내고 Duet 으로 옮기는 중이라 그동안 쉽니다(설계: [docs/superpowers/specs/2026-12-20-gemini-to-duet-design.md](docs/superpowers/specs/2026-12-20-gemini-to-duet-design.md)).
+**https://48harry.github.io** 의 소스입니다. 기술 아티클, 매일 나오는 Hacker News 뉴스레터, AI 논문 리뷰를 올리는 Jekyll 블로그이고, 글 작성(뉴스레터, 아티클 초안, 논문 후보 요약, 요청 때 논문 리뷰 초안)은 Claude Duet, 초안 게시는 GitHub Actions 로 자동화했습니다(설계: [docs/superpowers/specs/2026-12-20-gemini-to-duet-design.md](docs/superpowers/specs/2026-12-20-gemini-to-duet-design.md)).
 
 ## 메뉴
 
@@ -20,7 +20,7 @@
 |---|---|---|
 | `article_draft.yaml` | `published: true` 인 초안을 `_posts/` 로 게시, 빈 `새 글.md` 템플릿 유지 | `_drafts/` 푸시 때 |
 | `ci.yml` | 스크립트 테스트(커버리지 100%) + Jekyll 빌드 확인 | 푸시·PR |
-| (Duet 예약 실행) | `_drafts/_inbox.md` 의 새 링크로 아티클 초안 작성, Hugging Face Daily Papers 화제 논문으로 후보 노트(`_drafts/papers/`) 작성. 논문 리뷰 초안은 요청 때만. `scripts/duet.py prepare` → Claude 가 작업 폴더마다 작성 → `finalize`. 절차는 [docs/duet-runs.md](docs/duet-runs.md) | KST 08:21·19:21 (후보 월·목) |
+| (Duet 예약 실행) | HN 상위 기사 3개 → 원문 읽고 뉴스레터를 `_posts/` 에 게시, `_drafts/_inbox.md` 의 새 링크로 아티클 초안 작성, Hugging Face Daily Papers 화제 논문으로 후보 노트(`_drafts/papers/`) 작성. 논문 리뷰 초안은 요청 때만. `scripts/duet.py prepare` → Claude 가 작업 폴더마다 작성 → `finalize`. 절차는 [docs/duet-runs.md](docs/duet-runs.md) | KST 08:21·19:21 (후보 월·목) |
 
 사용 흐름:
 

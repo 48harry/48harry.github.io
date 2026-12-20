@@ -1,6 +1,6 @@
 """Duet 예약 실행의 단일 진입점
 
-    python scripts/duet.py prepare  [--only article|candidates|paper]
+    python scripts/duet.py prepare  [--only newsletter|article|candidates|paper]
     python scripts/duet.py check
     python scripts/duet.py finalize
 
@@ -19,14 +19,16 @@ from pathlib import Path
 from typing import Any
 
 import article_draft
+import daily_newsletter
 import duet_work
 import paper_candidates
 import paper_review
 
 log = logging.getLogger(__name__)
 
-# 작업 이름 → (prepare, finalize). 순서대로 돈다. 뉴스레터는 다음 단계에서 들어온다
+# 작업 이름 → (prepare, finalize). 순서대로 돈다
 JOBS: dict[str, tuple[Callable[[], list[Path]], Callable[[], Any]]] = {
+    "newsletter": (daily_newsletter.prepare, daily_newsletter.finalize),
     "article": (article_draft.prepare, article_draft.finalize),
     "candidates": (paper_candidates.prepare, paper_candidates.finalize),
     "paper": (paper_review.prepare, paper_review.finalize),
