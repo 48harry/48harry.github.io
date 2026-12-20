@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/48harry/48harry.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/48harry/48harry.github.io/actions/workflows/ci.yml)
 
-**https://48harry.github.io** 의 소스입니다. 기술 아티클, 매일 나오는 Hacker News 뉴스레터, AI 논문 리뷰를 올리는 Jekyll 블로그이고, 글감 수집과 초안 작성은 GitHub Actions 와 Gemini, 논문 리뷰 초안은 Claude Duet 예약 루틴으로 자동화했습니다.
+**https://48harry.github.io** 의 소스입니다. 기술 아티클, 매일 나오는 Hacker News 뉴스레터, AI 논문 리뷰를 올리는 Jekyll 블로그이고, 글감 수집과 초안 작성은 GitHub Actions 와 Gemini, 논문 후보 요약과 논문 리뷰 초안은 Claude Duet 예약 실행으로 자동화했습니다.
 
 ## 메뉴
 
@@ -20,9 +20,9 @@
 |---|---|---|
 | `daily_newsletter.yaml` | HN 상위 기사 → Gemini 요약 → 기술 키워드 추출 → `_posts/` 에 게시 | 매일 (KST 09시 전후, 실패 대비 여러 번) |
 | `article_draft.yaml` | `_drafts/_inbox.md` 의 새 링크로 아티클 초안 작성, `published: true` 인 초안을 `_posts/` 로 게시 | `_drafts/` 푸시 때 + 하루 5번 |
-| `paper_candidates.yaml` | Hugging Face Daily Papers 화제 논문으로 후보 노트(`_drafts/papers/`) 작성 | 월·목 |
+| `paper_candidates.yaml` | (Gemini 판, 예약 꺼짐) 후보 노트를 수동으로 만들 때만 | 수동 |
 | `ci.yml` | 스크립트 테스트(커버리지 100%) + Jekyll 빌드 확인 | 푸시·PR |
-| (Duet 루틴) | 체크한 논문·수집함의 arXiv 링크로 그림이 들어간 리뷰 초안 작성. `scripts/paper_review.py prepare` → Claude 가 PDF 읽고 작성 → `finalize`. 절차는 [docs/paper-review-routine.md](docs/paper-review-routine.md) | 루틴 일정대로 (하루 2편까지) |
+| (Duet 예약 실행) | Hugging Face Daily Papers 화제 논문으로 후보 노트(`_drafts/papers/`) 작성, 체크한 논문·수집함의 arXiv 링크로 그림이 들어간 리뷰 초안 작성. `scripts/duet.py prepare` → Claude 가 작업 폴더마다 작성 → `finalize`. 절차는 [docs/duet-runs.md](docs/duet-runs.md) | 실행 일정대로 (후보 월·목, 리뷰 하루 2편까지) |
 
 사용 흐름:
 

@@ -4,7 +4,7 @@ name: Article Drafts
 # obsidian-git이 _drafts를 push할 때마다 돈다. 할 일이 없으면 바로 끝남.
 # 정기 실행은 push가 빠졌거나 실패한 링크를 다시 시도하려는 것(할 일이 없으면 Gemini를 부르지 않고 바로 끝남. 공개 저장소라 Actions 비용 없음).
 # 논문 리뷰 초안(체크한 후보·수집함의 arXiv 링크)은 여기서 만들지 않는다. Duet 예약 루틴이
-# scripts/paper_review.py prepare/finalize로 만든다(docs/paper-review-routine.md). article_draft.py는 논문 링크를 건너뜀.
+# scripts/paper_review.py prepare/finalize로 만든다(docs/duet-runs.md). article_draft.py는 논문 링크를 건너뜀.
 # 이 워크플로가 GITHUB_TOKEN으로 push한 커밋은 워크플로를 다시 트리거하지 않으므로 반복 실행되지 않음.
 on:
   push:

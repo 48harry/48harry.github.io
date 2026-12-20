@@ -7,7 +7,7 @@
   1. prepare : 대상 논문을 골라 .review_work/<id>/에 PDF·텍스트·메타·지시문·스키마를 둔다
   2. (루틴) 각 폴더의 prompt.md대로 논문을 읽고 review.json(또는 skip.txt)을 쓴다. check로 미리 검사할 수 있다
   3. finalize: review.json을 검증해 그림을 받고 초안을 만든다. 검증에 실패하면 초안 없이 이유만 기록
-실행 절차는 docs/paper-review-routine.md 참고.
+실행 절차는 docs/duet-runs.md 참고.
 
 노트와 수집함은 사용자 파일이라 읽기만 한다. 결과는 article_draft와 같은 _drafts/_status.md에 남긴다.
 이미 처리한 논문은 paper-review 글/초안의 '논문 :' 줄과 상태 기록으로만 판단한다.

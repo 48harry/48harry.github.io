@@ -33,3 +33,6 @@ __pycache__/
 
 # 논문 리뷰 작업 폴더(scripts/paper_review.py prepare가 만들고 finalize가 지움): PDF 사본이라 올리지 않음
 .review_work/
+
+# Duet 예약 실행 작업 폴더(scripts/duet.py prepare가 만들고 finalize가 지움): 남의 글 본문·PDF 사본이라 올리지 않음
+.duet_work/
