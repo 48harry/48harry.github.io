@@ -323,6 +323,13 @@ AGI가 세상을 바꿀 것이라는 극단적 가치 평가가 실질적인 엔
 """
 
 
+def sanitize_liquid(text):
+    """Jekyll Liquid가 {{ }}, {% %}를 태그로 읽지 않게 띄운다(수식의 \\frac{{a}}, 글 속 템플릿 코드 등).
+    {% 가 남으면 사이트 빌드 전체가 'Unknown tag'로 멈춘다"""
+    text = re.sub(r"\{(?=[{%])", "{ ", text)
+    return re.sub(r"(?<=\})\}", " }", text)
+
+
 def clean_body(body):
     body = body.strip()
     if body.startswith("```"):
@@ -507,8 +514,10 @@ def finalize():
             warn = (f" ⚠️ {host(url)} 원문을 직접 못 받아 Duet이 웹에서 읽은 내용으로 작성(빠진 내용이 있을 수 있음)"
                     if task["partial"] else "")
             status.append(f"- {stamp()} ✅ 초안: [[{path.stem}]] ← {url}{warn}")
-        except RuntimeError as e:
+        except Exception as e:  # 예상 못 한 예외도 그 링크의 실패로 남기고 다음 링크로(앞 링크의 ✅ 기록이 사라지지 않게)
             reason = " ".join(str(e).split())[:200]
+            if not isinstance(e, RuntimeError):
+                reason = f"{type(e).__name__}: {reason}"
             if task["partial"]:
                 reason = f"{host(url)} 원문을 직접 못 받음, {reason}"
             log.warning(f"      실패: {reason}")

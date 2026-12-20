@@ -207,12 +207,26 @@ def test_finalize_force_overwrites(news, monkeypatch):
     (news / "_posts" / "2026-12-07-hacker-news-daily.md").write_text("old", encoding="utf-8")
     monkeypatch.setenv("FORCE", "true")
     _run(news, {"title": "T", "body": _body(), "keywords": []})
+    monkeypatch.delenv("FORCE")  # FORCE 는 prepare 때만 줘도 된다(task 에 남음)
     dn.finalize()
     assert _post(news).startswith("---\nlayout: post")
 
 
+def test_prepare_short_text_counts_as_not_read(news, monkeypatch):
+    monkeypatch.setattr(article_draft, "fetch_article", lambda url: ("", "쿠키 동의"))
+    [folder] = dn.prepare()
+    assert not any(a["text_ok"] for a in duet_work.read_task(folder)["articles"])
+
+
+def test_finalize_escapes_liquid(news):
+    _run(news, {"title": "T", "body": _body(extra="\n\n```\n{% raw %}{{ x }}\n```"), "keywords": []})
+    dn.finalize()
+    post = _post(news)
+    assert "{%" not in post and "{{" not in post and "}}" not in post and "{ % raw %}{ { x } }" in post
+
+
 def test_prepare_all_sources_ok(news, monkeypatch, caplog):
-    monkeypatch.setattr(article_draft, "fetch_article", lambda url: ("", "본문"))
+    monkeypatch.setattr(article_draft, "fetch_article", lambda url: ("", "본문 " * 300))
     with caplog.at_level(logging.INFO):
         [folder] = dn.prepare()
     assert all(a["text_ok"] for a in duet_work.read_task(folder)["articles"]) and "못 받은 도메인" not in caplog.text

@@ -184,7 +184,7 @@ def prepare():
     sources, blocked = [], []
     for i, a in enumerate(articles, 1):
         _, text = article_draft.fetch_article(a["url"])
-        a["text_ok"] = bool(text.strip())
+        a["text_ok"] = len(text.strip()) >= article_draft.MIN_TEXT  # 쿠키 배너 몇 줄은 읽은 것으로 치지 않음
         if not a["text_ok"]:
             blocked.append(article_draft.host(a["url"]))
         sources.append(f"=== 기사 {i} === {a['title']} ({a['url']})\n{text[:SOURCE_CHARS]}")
@@ -192,7 +192,7 @@ def prepare():
     if blocked:
         log.info(f"원문을 직접 못 받은 도메인: {', '.join(sorted(set(blocked)))}")
     folder = duet_work.new_folder(JOB, date_str)
-    task = {"date": date_str, "datetime_jekyll": datetime_jekyll, "articles": articles, "quote": quote}
+    task = {"date": date_str, "datetime_jekyll": datetime_jekyll, "articles": articles, "quote": quote, "force": force}
     duet_work.write_task(folder, task, newsletter_prompt(articles, quote), RESULT_SCHEMA,
                          source="\n\n".join(sources))
     return [folder]
@@ -220,8 +220,10 @@ def validate_result(data, articles):
 
 
 def render_post(task, data):
-    """front matter 는 Duet 결과와 상관없이 코드가 만든다"""
-    body = data["body"].strip()
+    """front matter 는 Duet 결과와 상관없이 코드가 만든다. 본문의 {{ }}·{% %} 는 띄워서 사이트 빌드를 지킨다"""
+    from article_draft import sanitize_liquid
+
+    body = sanitize_liquid(data["body"].strip())
     keywords = pick_keywords(news_items(body), data["keywords"])
     title = " ".join(data["title"].split()).strip('"')
     front = [
@@ -253,7 +255,7 @@ def finalize():
             if errors:
                 raise RuntimeError("result.json 형식 오류: " + "; ".join(errors[:5]))
             path = post_path(task["date"])
-            if path.exists() and os.environ.get("FORCE") != "true":
+            if path.exists() and not task.get("force"):  # FORCE 는 prepare 때 정해 task 에 남는다
                 log.info(f"이미 있음, 덮어쓰지 않음: {path.name}")
             else:
                 content = render_post(task, data)

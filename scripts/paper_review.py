@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 import yaml
 
 import article_draft
-from article_draft import clean_body, find_urls, split_front
+from article_draft import clean_body, find_urls, sanitize_liquid, split_front
 from compress_images import compress_bytes
 from math_md import to_obsidian
 from paper_ids import abs_url, arxiv_id
@@ -116,12 +116,6 @@ def pending_ids(note_texts: list[str], inbox_text: str, done: set[str]) -> list[
 
 
 # ---------- 본문 만들기 ----------
-
-def sanitize_liquid(text: str) -> str:
-    """Jekyll Liquid가 {{ }}, {% %}를 태그로 읽지 않게 띄운다(수식의 \\frac{{a}} 등)"""
-    text = re.sub(r"\{(?=[{%])", "{ ", text)
-    return re.sub(r"(?<=\})\}", " }", text)
-
 
 def place_figures(body: str, figs: dict[int, dict[str, Any]]) -> str:
     """{{FIG:n}}을 그림(또는 직접 붙여넣기 주석)으로 바꾼다. 모르는 번호나 두 번째 등장은 지운다"""

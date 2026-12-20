@@ -309,6 +309,24 @@ def test_finalize_variants(site, monkeypatch):
     assert duet_work.folders("article") == [] and by["a.com"] in ad.read_status()
 
 
+def test_finalize_unexpected_error_is_recorded_and_others_continue(site, monkeypatch):
+    f = _prepared(site, monkeypatch, {"https://a.com/p": ("A", LONG), "https://b.com/p": ("B", LONG)})
+    _result(f["https://a.com/p"], _ok("A"))
+    _result(f["https://b.com/p"], _ok("B"))
+    real = ad.render_draft
+
+    def flaky(url, draft, partial=False):
+        if "b.com" in url:
+            raise OSError("디스크 오류")
+        return real(url, draft, partial)
+
+    monkeypatch.setattr(ad, "render_draft", flaky)
+    got = sorted(ad.finalize(), key=lambda l: "b.com" in l)  # 폴더 순서는 해시 순이라 정렬
+    assert got == ["- 2026-12-07 09:00 ✅ 초안: [[a]] ← https://a.com/p",
+                   "- 2026-12-07 09:00 ❌ 실패 (1/3): https://b.com/p — OSError: 디스크 오류"]
+    assert got[0] in ad.read_status() and duet_work.folders("article") == []
+
+
 def test_finalize_body_needs_numbered_heading(site, monkeypatch):
     f = _prepared(site, monkeypatch, {"https://a.com/p": ("A", LONG)})
     _result(f["https://a.com/p"], {**_ok(), "body": "그냥 문단"})
@@ -393,3 +411,8 @@ def test_main_without_args_makes_no_drafts(site, monkeypatch):
     monkeypatch.setattr(ad, "publish_drafts", lambda: [])
     monkeypatch.setattr(ad, "ensure_blank_draft", lambda: None)
     assert ad.main() == 0
+
+
+def test_sanitize_liquid():
+    assert ad.sanitize_liquid("{% if %}{{ a }}") == "{ % if %}{ { a } }"
+    assert ad.sanitize_liquid("{a} $x$") == "{a} $x$"
