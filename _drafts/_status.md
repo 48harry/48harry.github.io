@@ -3,6 +3,7 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-20 12:42 ✅ 초안(원문으로 다시 씀): [[rethinking-claude-code-best-practices]] ← https://claude.dev/blog/rethinking-claude-code-best-practices/
 - 2026-12-20 12:38 ✅ 초안: [[rethinking-claude-code-best-practices]] ← https://claude.dev/blog/rethinking-claude-code-best-practices/ ⚠️ claude.dev 원문을 직접 못 받아 Duet이 웹에서 읽은 내용으로 작성(빠진 내용이 있을 수 있음)
 - 2026-12-19 13:36 📄 논문 초안: [[thanks-for-failing-better-test-time-search-from-wrong-attemp]] ← https://arxiv.org/abs/2612.21487
 - 2026-12-19 13:36 📄 논문 초안: [[hidream-video-advancing-physical-and-causal-intelligence-fro]] ← https://arxiv.org/abs/2612.22396
