@@ -78,7 +78,7 @@ def test_check_clean(site, monkeypatch):
 
 
 def test_real_jobs_registered():
-    assert list(duet.JOBS) == ["article", "candidates", "paper"]
+    assert list(duet.JOBS) == ["newsletter", "article", "candidates", "paper"]
 
 
 def test_paper_only_on_request(site, monkeypatch):
