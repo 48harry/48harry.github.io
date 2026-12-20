@@ -109,18 +109,36 @@ def test_extract_html(monkeypatch):
 
 
 def test_fetch_article(monkeypatch):
-    import trafilatura
+    import requests
 
-    monkeypatch.setattr(trafilatura, "fetch_url", lambda url: None)
-    assert ad.fetch_article("https://a.com?utm_source=x") == ("", "")
-    monkeypatch.setattr(trafilatura, "fetch_url", lambda url: "<html/>")
+    class Resp:
+        def __init__(self, text, status=200):
+            self.text, self.status = text, status
+
+        def raise_for_status(self):
+            if self.status >= 400:
+                raise requests.HTTPError(f"{self.status}")
+
+    calls = []
+
+    def get(url, headers, timeout):
+        calls.append(url)
+        return pages[url]
+
+    monkeypatch.setattr(requests, "get", get)
+    pages = {"https://a.com": Resp("")}
+    assert ad.fetch_article("https://a.com?utm_source=x") == ("", "")  # 추적 쿼리는 빼고 요청
+    assert calls == ["https://a.com"]
+    pages["https://a.com"] = Resp("<html/>")
     monkeypatch.setattr(ad, "extract_html", lambda html: ("T", "B"))
     assert ad.fetch_article("https://a.com") == ("T", "B")
+    pages["https://a.com"] = Resp("막힘", 403)
+    assert ad.fetch_article("https://a.com") == ("", "")
 
-    def boom(url):
+    def boom(url, headers, timeout):
         raise OSError("네트워크\n끊김")
 
-    monkeypatch.setattr(trafilatura, "fetch_url", boom)
+    monkeypatch.setattr(requests, "get", boom)
     assert ad.fetch_article("https://a.com") == ("", "")
 
 
