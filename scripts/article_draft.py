@@ -1,24 +1,25 @@
 """아티클 초안 자동화
 
-1. _drafts/_inbox.md에 붙여넣은 링크 중 처음 보는 것 → 글을 읽고 Gemini로 아티클 초안을 _drafts/에 생성
-2. _drafts/의 초안 중 front matter가 published: true인 것 → 오늘 날짜로 _posts/에 옮겨 게시
-
-수집함(_inbox.md)은 사용자 파일이라 이 스크립트는 읽기만 한다(obsidian-git과 충돌 방지).
-결과는 이 스크립트만 쓰는 _drafts/_status.md에 남긴다. 실패한 링크는 다음 실행 때 자동으로 다시 시도하고,
-MAX_FAILURES번 실패하면 포기한다. 그 뒤 다시 시도하려면 그 링크의 ❌ 줄들을 지우면 된다.
-
-3. (이 PC에서만) python scripts/article_draft.py --clips
-   Obsidian Web Clipper로 _drafts/_clips/에 저장한 원문 전체로 초안을 만든다. 저장소가 공개라서
-   남의 글 전문이 올라가지 않게 _clips/는 .gitignore에 있고, 초안을 만든 클립은 지운다.
-   이미 초안이 있는 링크면 기존 초안은 두고 <slug>-v2.md 같은 새 버전으로 만든다.
-
-4. 직접 쓸 글: _drafts/에 _templates/draft-post.md 그대로인 빈 노트(새 글.md)를 늘 하나 둔다.
+1. _drafts/의 초안 중 front matter가 published: true인 것 → 오늘 날짜로 _posts/에 옮겨 게시 (Actions, push 때)
+2. 직접 쓸 글: _drafts/에 _templates/draft-post.md 그대로인 빈 노트(새 글.md)를 늘 하나 둔다.
    이름을 안 바꾸고 게시하면 주소는 제목(영문) 또는 시각으로 만든다.
+
+3. 수집함(_inbox.md)의 새 링크 → 아티클 초안. Claude Duet 예약 실행이 맡는다(scripts/duet.py, docs/duet-runs.md).
+   prepare()가 원문을 받아 .duet_work/article/<키>/ 작업 폴더를 만들고, Duet이 result.json을 쓰면
+   finalize()가 초안과 상태 줄을 만든다. 원문을 직접 못 받은 링크(partial)는 Duet이 웹에서 읽는다.
+4. (이 PC에서만) Obsidian Web Clipper로 _drafts/_clips/에 저장한 원문 전체로 초안:
+   python scripts/article_draft.py --clips prepare → (이 PC의 Claude Code가 result.json 작성) → --clips finalize.
+   저장소가 공개라서 남의 글 전문이 올라가지 않게 _clips/는 .gitignore에 있고, 초안을 만든 클립은 지운다.
+
+수집함은 사용자 파일이라 이 스크립트는 읽기만 한다(obsidian-git과 충돌 방지).
+결과는 _drafts/_status.md에 남긴다. 실패한 링크는 MAX_FAILURES번까지 다시 시도한다.
 """
+import hashlib
 import json
 import logging
 import os
 import re
+import shutil
 from collections import Counter
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -40,7 +41,7 @@ STATUS = DRAFTS / "_status.md"
 DRY_RUN = os.environ.get("DRY_RUN") == "true"
 MAX_NEW_PER_RUN = 5
 MAX_FAILURES = 3
-MAX_SOURCE_CHARS = 150_000  # 긴 글의 뒷부분이 잘리지 않게. flash 모델 컨텍스트에 충분히 들어감
+MAX_SOURCE_CHARS = 150_000  # 긴 글의 뒷부분이 잘리지 않게
 STATUS_KEEP = 200
 BLANK_TEMPLATE = ROOT / "_templates" / "draft-post.md"
 BLANK_NAME = "새 글"
@@ -220,11 +221,11 @@ def article_tags():
 
 TRACKING_PARAMS = re.compile(r"^(r|s|ref|ref_src|source|fbclid|gclid|utm_\w+)$", re.IGNORECASE)
 MIN_TEXT = 500
-PARTIAL_NOTE = "\n<!-- ⚠️ 원문 사이트가 막아서 전체 본문 대신 Gemini가 읽어온 내용으로 쓴 초안. 원문과 꼭 대조할 것 -->\n"
+PARTIAL_NOTE = "\n<!-- ⚠️ 원문 사이트가 막아서 전체 본문 대신 Duet이 웹에서 읽은 내용으로 쓴 초안. 원문과 꼭 대조할 것 -->\n"
 
 
 def clean_url(url):
-    """추천인·추적용 쿼리(?r=, utm_ 등)를 뺀 주소. 중복 판단과 원문 링크, Gemini 요청에 쓴다"""
+    """추천인·추적용 쿼리(?r=, utm_ 등)를 뺀 주소. 중복 판단과 원문 링크에 쓴다"""
     from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
     p = urlsplit(url)
@@ -258,24 +259,6 @@ def fetch_article(url):
         return "", ""
 
 
-def fetch_with_gemini(client, url):
-    """직접 못 읽는 페이지는 Gemini의 url_context 도구로 원문을 받아온다"""
-    from google.genai import types
-    from gemini_util import call_gemini
-
-    prompt = f"""다음 페이지를 읽고, 첫 줄에 원문 제목을 "TITLE: 제목" 형식으로 쓰고
-빈 줄 다음에 본문 내용을 원문 언어 그대로 최대한 빠짐없이 옮겨 줘. 요약하거나 설명을 덧붙이지 마.
-{url}"""
-    config = types.GenerateContentConfig(tools=[types.Tool(url_context=types.UrlContext())])
-    text = call_gemini(client, prompt, config=config)
-    title = ""
-    m = re.match(r"\s*TITLE:\s*(.+)", text)
-    if m:
-        title = m.group(1).strip()
-        text = text[m.end():]
-    return title, text.strip()
-
-
 DRAFT_SCHEMA = {
     "type": "OBJECT",
     "properties": {
@@ -288,11 +271,9 @@ DRAFT_SCHEMA = {
 }
 
 
-def write_draft_json(client, url, title, text, known_tags):
-    from google.genai import types
-    from gemini_util import call_gemini
-
-    prompt = f"""아래 영어 글을 내 기술 블로그의 '아티클' 글 초안으로 정리해 줘. 나중에 내가 직접 다듬어서 올릴 거야.
+def draft_prompt(url, title, text, known_tags):
+    """초안 작성 지시문. 답은 DRAFT_SCHEMA 모양의 JSON({title, description, tags, body}). 스키마는 duet_work.to_json_schema 로 바꿔 쓴다"""
+    return f"""아래 영어 글을 내 기술 블로그의 '아티클' 글 초안으로 정리해 줘. 나중에 내가 직접 다듬어서 올릴 거야.
 
 [원문 URL]
 {url}
@@ -340,11 +321,6 @@ AGI가 세상을 바꿀 것이라는 극단적 가치 평가가 실질적인 엔
 
 ### 2. ...
 """
-    config = types.GenerateContentConfig(
-        response_mime_type="application/json",
-        response_schema=DRAFT_SCHEMA,
-    )
-    return json.loads(call_gemini(client, prompt, config=config))
 
 
 def clean_body(body):
@@ -396,75 +372,166 @@ def draft_path(title, versioned=False):
     return DRAFTS / f"{name}.md"
 
 
-def make_drafts():
-    if not INBOX.exists():
-        return []
-    seen = seen_urls()
-    new = []
-    # 수동 실행의 url 입력: 이미 처리한 링크라도 새 초안을 하나 더 만든다(기존 초안은 그대로, 파일 이름에 -2 등이 붙음)
+def new_links():
+    """(초안을 만들 새 링크 목록, 재생성 여부). 수동 재생성(REGENERATE_URL)이면 이미 처리한 링크라도 고른다"""
     regen = [u.strip() for u in os.environ.get("REGENERATE_URL", "").split() if u.strip()]
     if regen:
-        seen, new = set(), regen
-    for u in [] if regen else find_urls(INBOX.read_text(encoding="utf-8")):
+        return regen, True
+    if not INBOX.exists():
+        return [], False
+    seen = seen_urls()
+    new = []
+    for u in find_urls(INBOX.read_text(encoding="utf-8")):
         if is_paper_url(u):  # 논문 링크는 paper_review가 처리
             continue
         if norm_url(u) not in seen and norm_url(u) not in {norm_url(x) for x in new}:
             new.append(u)
+    return new, False
+
+
+# ---------- 4. Duet 작업 폴더 (수집함·클립 → 초안) ----------
+
+ARTICLE_JOB = "article"
+CLIPS_JOB = "clips"
+SOURCE_FILE_LINE = "(같은 폴더의 source.txt 파일 전체. 먼저 끝까지 읽을 것)"
+PARTIAL_PROMPT = """
+[원문을 못 읽었을 때]
+source.txt 가 비었거나 짧다. 원문 URL 을 웹에서 직접 읽고 써라. 읽은 본문은 source.txt 에 덮어써라.
+웹에서도 읽을 수 없으면 result.json 대신 skip.txt 에 이유를 한 줄로 쓴다.
+"""
+
+
+def host(url):
+    """링크의 도메인(www. 뺌). 원문을 못 받은 사이트를 상태 줄과 로그에 남겨 네트워크 허용 목록에 넣을 수 있게"""
+    from urllib.parse import urlsplit
+
+    return re.sub(r"^www\.", "", (urlsplit(url).hostname or "").lower())
+
+
+def draft_schema():
+    """Duet 이 쓰는 result.json 의 JSON Schema. DRAFT_SCHEMA 와 같고 description 길이만 더 묶는다"""
+    import duet_work
+
+    schema = duet_work.to_json_schema(DRAFT_SCHEMA)
+    schema["properties"]["description"]["maxLength"] = 120
+    return schema
+
+
+def validate_draft(data):
+    """finalize 전 검증. 문제 목록(없으면 빈 목록)"""
+    import duet_work
+
+    errors = duet_work.validate(data, draft_schema())
+    if not errors and "### 1." not in data["body"]:
+        errors.append("body에 '### 1.' 소제목이 없음")
+    return errors
+
+
+def read_draft(folder):
+    """작업 폴더의 result.json 을 검증해 돌려준다. 건너뜀·없음·형식 오류는 RuntimeError"""
+    import duet_work
+
+    data = duet_work.read_result(folder)
+    if isinstance(data, duet_work.Skipped):
+        raise RuntimeError(f"초안 작성 건너뜀: {data.reason}")
+    errors = validate_draft(data)
+    if errors:
+        raise RuntimeError("result.json 형식 오류: " + "; ".join(errors[:5]))
+    return data
+
+
+def prepare():
+    """Duet 실행용: 수집함의 새 링크마다 원문을 받아 .duet_work/article/<키>/ 작업 폴더를 만든다"""
+    import duet_work
+
+    duet_work.clear(ARTICLE_JOB)
+    new, regen = new_links()
     if not new:
         log.info("수집함에 새 링크 없음")
         return []
     log.info(f"새 링크 {len(new)}개: {new}")
-
-    from gemini_util import make_client
-    client = make_client()
     known_tags = article_tags()
-    status = []
+    folders, blocked = [], []
     for url in new[:MAX_NEW_PER_RUN]:
-        try:
-            log.info(f"[{url}] 본문 가져오는 중...")
-            title, text = fetch_article(url)
-            partial = len(text) < MIN_TEXT
-            if partial:
-                log.warning("      직접 추출 실패 → Gemini url_context로 시도")
-                title2, text2 = fetch_with_gemini(client, clean_url(url))
-                title = title or title2
-                if len(text2) > len(text):
-                    text = text2
-            if len(text) < 300:
-                raise RuntimeError("본문을 가져오지 못함")
-            log.info(f"      제목: {title!r}, {len(text)}자 → 초안 작성 중...")
-            draft = write_draft_json(client, url, title, text, known_tags)
-            if title:
-                draft["title"] = title
-            path = draft_path(draft["title"], versioned=bool(regen))
-            content = render_draft(clean_url(url), draft, partial)
-            if DRY_RUN:
-                log.info(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{content}")
-            else:
-                path.write_text(content, encoding="utf-8", newline="\n")
-            log.info(f"      저장: {path.name}")
-            warn = " ⚠️ 원문 전체를 못 읽고 Gemini가 읽은 내용으로 작성(빠진 내용이 있을 수 있음)" if partial else ""
-            status.append(f"- {stamp()} ✅ 초안: [[{path.stem}]] ← {url}{warn}")
-        except Exception as e:
-            reason = " ".join(str(e).split())[:200]
-            log.warning(f"      실패: {type(e).__name__}: {reason}")
-            n = sum(1 for l in read_status() if "❌" in l and norm_url(url) in {norm_url(x) for x in find_urls(l)}) + 1
-            status.append(f"- {stamp()} ❌ 실패 ({n}/{MAX_FAILURES}): {url} — {reason}")
+        log.info(f"[{url}] 본문 가져오는 중...")
+        title, text = fetch_article(url)
+        partial = len(text) < MIN_TEXT
+        if partial:
+            log.warning(f"      직접 추출 실패({host(url)}) → Duet이 웹에서 직접 읽도록 표시")
+            blocked.append(host(url))
+        key = hashlib.sha1(norm_url(url).encode("utf-8")).hexdigest()[:10]
+        folder = duet_work.new_folder(ARTICLE_JOB, key)
+        task = {"url": clean_url(url), "inbox_url": url, "title": title, "partial": partial,
+                "known_tags": known_tags, "regen": regen}
+        prompt = draft_prompt(clean_url(url), title, SOURCE_FILE_LINE, known_tags)
+        if partial:
+            prompt += PARTIAL_PROMPT
+        duet_work.write_task(folder, task, prompt, draft_schema(), source=text[:MAX_SOURCE_CHARS])
+        log.info(f"      준비: {folder.relative_to(ROOT).as_posix()} (제목 {title!r}, {len(text)}자)")
+        folders.append(folder)
     if len(new) > MAX_NEW_PER_RUN:
         log.info(f"나머지 {len(new) - MAX_NEW_PER_RUN}개는 다음 실행에서 처리")
+    if blocked:
+        log.info(f"원문을 직접 못 받은 도메인: {', '.join(sorted(set(blocked)))}")
+    return folders
+
+
+def save_draft(path, content):
+    if DRY_RUN:
+        log.info(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{content}")
+    else:
+        path.write_text(content, encoding="utf-8", newline="\n")
+    log.info(f"      저장: {path.name}")
+
+
+def failure_line(url, reason):
+    n = sum(1 for l in read_status() if "❌" in l and norm_url(url) in {norm_url(x) for x in find_urls(l)}) + 1
+    return f"- {stamp()} ❌ 실패 ({n}/{MAX_FAILURES}): {url} — {reason}"
+
+
+def finalize():
+    """Duet 실행용: 작업 폴더마다 result.json 으로 초안을 만들거나 실패를 기록하고, 끝난 폴더는 지운다"""
+    import duet_work
+
+    status = []
+    for folder in duet_work.folders(ARTICLE_JOB):
+        task = duet_work.read_task(folder)
+        url = task["inbox_url"]
+        log.info(f"[{url}]")
+        try:
+            draft = read_draft(folder)
+            if task["title"]:
+                draft["title"] = task["title"]
+            path = draft_path(draft["title"], versioned=task["regen"])
+            save_draft(path, render_draft(task["url"], draft, task["partial"]))
+            warn = (f" ⚠️ {host(url)} 원문을 직접 못 받아 Duet이 웹에서 읽은 내용으로 작성(빠진 내용이 있을 수 있음)"
+                    if task["partial"] else "")
+            status.append(f"- {stamp()} ✅ 초안: [[{path.stem}]] ← {url}{warn}")
+        except RuntimeError as e:
+            reason = " ".join(str(e).split())[:200]
+            if task["partial"]:
+                reason = f"{host(url)} 원문을 직접 못 받음, {reason}"
+            log.warning(f"      실패: {reason}")
+            status.append(failure_line(url, reason))
+        if not DRY_RUN:
+            shutil.rmtree(folder)
+    if status:
+        write_status(status)
     return status
 
 
-def make_drafts_from_clips():
-    """_drafts/_clips/의 Web Clipper 노트(원문 전체)로 초안을 만든다. 이 PC에서만 실행"""
+def prepare_clips():
+    """(이 PC에서만) _drafts/_clips/의 Web Clipper 노트마다 .duet_work/clips/<클립 이름>/ 작업 폴더를 만든다"""
+    import duet_work
+
+    duet_work.clear(CLIPS_JOB)
     clips = sorted(CLIPS.glob("*.md")) if CLIPS.exists() else []
     if not clips:
         log.info(f"{CLIPS.relative_to(ROOT).as_posix()}/에 클립이 없습니다")
-        return
-    from gemini_util import make_client
-    client = make_client()
+        return []
     known_tags = article_tags()
     seen = seen_urls()
+    folders = []
     for clip in clips:
         text = clip.read_text(encoding="utf-8")
         parts = split_front(text)
@@ -484,31 +551,60 @@ def make_drafts_from_clips():
         if len(body.strip()) < 300:
             log.info(f"[{clip.name}] 본문이 너무 짧아 건너뜀 ({len(body.strip())}자)")
             continue
-        log.info(f"[{clip.name}] {url}, {len(body)}자 → 초안 작성 중...")
-        draft = write_draft_json(client, url, title, body.strip(), known_tags)
-        if title:
-            draft["title"] = title
-        path = draft_path(draft["title"], versioned=norm_url(url) in seen)
-        if DRY_RUN:
-            log.info(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{render_draft(url, draft)}")
+        folder = duet_work.new_folder(CLIPS_JOB, clip.stem)
+        task = {"url": url, "title": title, "clip": clip.name, "versioned": norm_url(url) in seen}
+        duet_work.write_task(folder, task, draft_prompt(url, title, SOURCE_FILE_LINE, known_tags), draft_schema(),
+                             source=body.strip()[:MAX_SOURCE_CHARS])
+        log.info(f"[{clip.name}] {url}, {len(body)}자 → {folder.relative_to(ROOT).as_posix()}")
+        folders.append(folder)
+    return folders
+
+
+def finalize_clips():
+    """(이 PC에서만) result.json 으로 초안을 만들고 클립을 지운다. _status.md는 건드리지 않는다(obsidian-git 충돌 방지)"""
+    import duet_work
+
+    written = []
+    for folder in duet_work.folders(CLIPS_JOB):
+        task = duet_work.read_task(folder)
+        try:
+            draft = read_draft(folder)
+        except RuntimeError as e:
+            log.warning(f"[{task['clip']}] 실패: {e}")
             continue
-        path.write_text(render_draft(url, draft), encoding="utf-8", newline="\n")
-        clip.unlink()
-        seen.add(norm_url(url))
-        log.info(f"      저장: {path.relative_to(ROOT).as_posix()} (클립은 지움)")
+        if task["title"]:
+            draft["title"] = task["title"]
+        path = draft_path(draft["title"], versioned=task["versioned"])
+        save_draft(path, render_draft(task["url"], draft))
+        if not DRY_RUN:
+            (CLIPS / task["clip"]).unlink(missing_ok=True)
+            shutil.rmtree(folder)
+        written.append(path.name)
+    return written
 
 
-def main(argv):
-    """--clips 면 클립으로 초안, 아니면 게시 + 수집함 링크로 초안 + 상태 기록"""
+def main(argv=None):
+    """인자 없음: 게시 + 빈 새 글 템플릿 + 상태 기록(초안은 Duet 몫). --clips prepare|finalize: 클립으로 초안"""
+    argv = argv or []
     if "--clips" in argv:
-        # _status.md는 Actions가 쓰는 파일이라 여기선 건드리지 않음(obsidian-git 충돌 방지). 초안 안의 원문 링크로 중복이 걸러짐
-        make_drafts_from_clips()
-    else:
-        status = publish_drafts()
-        ensure_blank_draft()  # 초안 생성(Gemini)이 실패해도 템플릿은 준비되게 먼저
-        status += make_drafts()
-        if status:
-            write_status(status)
+        i = argv.index("--clips") + 1
+        step = argv[i] if i < len(argv) else ""
+        if step == "prepare":
+            folders = prepare_clips()
+            for folder in folders:
+                log.info(f"작성할 폴더: {folder.as_posix()}")
+            log.info(f"작성할 클립 {len(folders)}개")
+        elif step == "finalize":
+            finalize_clips()
+        else:
+            log.error("사용법: python scripts/article_draft.py --clips prepare|finalize")
+            return 2
+        return 0
+    status = publish_drafts()
+    ensure_blank_draft()
+    if status:
+        write_status(status)
+    return 0
 
 
 if __name__ == "__main__":
@@ -517,4 +613,4 @@ if __name__ == "__main__":
     from logsetup import setup_logging
 
     setup_logging()
-    main(sys.argv)
+    sys.exit(main(sys.argv[1:]))

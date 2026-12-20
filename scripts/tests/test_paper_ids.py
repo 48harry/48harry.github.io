@@ -28,10 +28,4 @@ def test_article_inbox_skips_papers(tmp_path, monkeypatch):
     monkeypatch.setenv("ARTICLE_ROOT", str(tmp_path))
     import article_draft
     importlib.reload(article_draft)
-    import gemini_util
-
-    def boom(*a, **k):
-        raise AssertionError("Gemini client must not be created")
-
-    monkeypatch.setattr(gemini_util, "make_client", boom)
-    assert article_draft.make_drafts() == []
+    assert article_draft.new_links() == ([], False)
