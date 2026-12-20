@@ -28,9 +28,4 @@ def test_article_inbox_skips_papers(tmp_path, monkeypatch):
     monkeypatch.setenv("ARTICLE_ROOT", str(tmp_path))
     import article_draft
     importlib.reload(article_draft)
-
-    def boom(url):
-        raise AssertionError("논문 링크는 가져오지 않음")
-
-    monkeypatch.setattr(article_draft, "fetch_article", boom)
-    assert article_draft.prepare() == []
+    assert article_draft.new_links() == ([], False)

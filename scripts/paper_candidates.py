@@ -3,9 +3,7 @@
 Hugging Face Daily Papers에서 지난 며칠의 화제 논문을 모아 _drafts/papers/<날짜>.md 노트를 만든다.
 봇은 노트를 만들 때만 쓰고, 이미 있는 노트는 건드리지 않는다(체크 상태는 사용자 몫).
 요약은 Duet 예약 실행이 쓴다(prepare → Duet 이 result.json 작성 → finalize, docs/duet-runs.md).
-main()은 옮기는 동안 남겨 둔 GitHub Actions + Gemini 경로다.
 """
-import json
 import logging
 import re
 import shutil
@@ -62,7 +60,7 @@ def pick_top(papers: list, n: int) -> list:
 
 
 def summary_prompt(papers: list) -> str:
-    """논문 요약 지시문. Gemini 호출(summarize)과 Duet 작업 폴더(prepare)가 같은 문구를 쓴다"""
+    """논문 요약 지시문. Duet 작업 폴더(prepare)의 prompt.md 가 된다"""
     listing = "\n\n".join(
         f"id: {p['id']}\n제목: {p['title']}\n초록: {p['summary']}" for p in papers
     )
@@ -95,17 +93,6 @@ def normalize_blurbs(items: list, ids: set[str] | None = None) -> dict:
             "why": " ".join(str(item.get("why", "")).split()),
         }
     return out
-
-
-def summarize(client, papers: list) -> dict:
-    from google.genai import types
-    from gemini_util import call_gemini
-
-    config = types.GenerateContentConfig(
-        response_mime_type="application/json",
-        response_schema=SUMMARY_SCHEMA,
-    )
-    return normalize_blurbs(json.loads(call_gemini(client, summary_prompt(papers), config=config)))
 
 
 def _esc(title: str) -> str:
@@ -230,34 +217,3 @@ def finalize() -> list[str]:
             shutil.rmtree(folder)
     return written
 
-
-def main():
-    """GitHub Actions(Gemini) 경로. Duet 으로 옮기는 동안 수동 실행용으로만 남겨 둔다"""
-    run_date = slot_date(article_draft.now_kst.date())
-    note = note_path(run_date)
-    if note.exists():
-        log.info(f"이번 회차({run_date}) 노트가 이미 있음: {note.name}")
-        return
-    got = collect(run_date)
-    if got is None:
-        raise SystemExit(1)
-    start, end, top = got
-    if not top:
-        log.info("후보 없음")
-        return
-
-    try:
-        from gemini_util import make_client
-        blurbs = summarize(make_client(), top)
-    except Exception as e:
-        log.warning(f"요약 실패, 요약 없이 진행: {type(e).__name__}: {e}")
-        blurbs = {}
-
-    write_note(note, render_note(start, end, top, blurbs))
-
-
-if __name__ == "__main__":
-    from logsetup import setup_logging
-
-    setup_logging()
-    main()
