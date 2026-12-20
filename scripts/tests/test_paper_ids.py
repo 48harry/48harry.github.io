@@ -28,10 +28,9 @@ def test_article_inbox_skips_papers(tmp_path, monkeypatch):
     monkeypatch.setenv("ARTICLE_ROOT", str(tmp_path))
     import article_draft
     importlib.reload(article_draft)
-    import gemini_util
 
-    def boom(*a, **k):
-        raise AssertionError("Gemini client must not be created")
+    def boom(url):
+        raise AssertionError("논문 링크는 가져오지 않음")
 
-    monkeypatch.setattr(gemini_util, "make_client", boom)
-    assert article_draft.make_drafts() == []
+    monkeypatch.setattr(article_draft, "fetch_article", boom)
+    assert article_draft.prepare() == []

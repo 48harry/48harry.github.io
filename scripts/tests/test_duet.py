@@ -78,4 +78,14 @@ def test_check_clean(site, monkeypatch):
 
 
 def test_real_jobs_registered():
-    assert list(duet.JOBS) == ["candidates", "paper"]
+    assert list(duet.JOBS) == ["article", "candidates", "paper"]
+
+
+def test_paper_only_on_request(site, monkeypatch):
+    calls = []
+    _jobs(monkeypatch, a=(lambda: calls.append("a") or [], lambda: calls.append("fa")),
+          paper=(lambda: calls.append("paper") or [], lambda: calls.append("fpaper")))
+    duet.prepare()
+    duet.prepare("paper")
+    duet.finalize()  # 마무리는 남은 작업 폴더를 모두(--only paper 로 준비했어도 빠지지 않게)
+    assert calls == ["a", "paper", "fa", "fpaper"]
