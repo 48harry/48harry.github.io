@@ -2,13 +2,17 @@
 
 Hugging Face Daily Papers에서 지난 며칠의 화제 논문을 모아 _drafts/papers/<날짜>.md 노트를 만든다.
 봇은 노트를 만들 때만 쓰고, 이미 있는 노트는 건드리지 않는다(체크 상태는 사용자 몫).
+요약은 Duet 예약 실행이 쓴다(prepare → Duet 이 result.json 작성 → finalize, docs/duet-runs.md).
+main()은 옮기는 동안 남겨 둔 GitHub Actions + Gemini 경로다.
 """
 import json
 import logging
 import re
+import shutil
 from datetime import date, timedelta
 
 import article_draft
+import duet_work
 from paper_ids import abs_url
 from paper_sources import fetch_hf_day
 
@@ -57,14 +61,12 @@ def pick_top(papers: list, n: int) -> list:
     return sorted(best.values(), key=lambda p: (-p["upvotes"], p["id"]))[:n]
 
 
-def summarize(client, papers: list) -> dict:
-    from google.genai import types
-    from gemini_util import call_gemini
-
+def summary_prompt(papers: list) -> str:
+    """논문 요약 지시문. Gemini 호출(summarize)과 Duet 작업 폴더(prepare)가 같은 문구를 쓴다"""
     listing = "\n\n".join(
         f"id: {p['id']}\n제목: {p['title']}\n초록: {p['summary']}" for p in papers
     )
-    prompt = f"""아래 논문들을 한국어로 소개하는 짧은 메모를 만들어줘. 논문마다 JSON 객체 하나씩, 배열로 답해.
+    return f"""아래 논문들을 한국어로 소개하는 짧은 메모를 만들어줘. 논문마다 JSON 객체 하나씩, 배열로 답해.
 
 [필드]
 - id: 입력의 id 그대로
@@ -77,19 +79,33 @@ def summarize(client, papers: list) -> dict:
 [논문]
 {listing}
 """
-    config = types.GenerateContentConfig(
-        response_mime_type="application/json",
-        response_schema=SUMMARY_SCHEMA,
-    )
+
+
+def normalize_blurbs(items: list, ids: set[str] | None = None) -> dict:
+    """요약 응답을 {id: {field, what, why}} 로 정리한다. 모르는 field 는 기타, ids 에 없는 id 는 버린다"""
     out = {}
-    for item in json.loads(call_gemini(client, prompt, config=config)):
+    for item in items:
+        id = str(item["id"])
+        if ids is not None and id not in ids:
+            continue
         field = item.get("field")
-        out[str(item["id"])] = {
+        out[id] = {
             "field": field if field in FIELDS else "기타",
             "what": " ".join(str(item.get("what", "")).split()),
             "why": " ".join(str(item.get("why", "")).split()),
         }
     return out
+
+
+def summarize(client, papers: list) -> dict:
+    from google.genai import types
+    from gemini_util import call_gemini
+
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=SUMMARY_SCHEMA,
+    )
+    return normalize_blurbs(json.loads(call_gemini(client, summary_prompt(papers), config=config)))
 
 
 def _esc(title: str) -> str:
@@ -120,16 +136,11 @@ def render_note(start: date, end: date, papers: list, blurbs: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main():
-    notes_dir = article_draft.DRAFTS / "papers"
-    run_date = slot_date(article_draft.now_kst.date())
-    note = notes_dir / f"{run_date.isoformat()}.md"
-    if note.exists():
-        log.info(f"이번 회차({run_date}) 노트가 이미 있음: {note.name}")
-        return
+def collect(run_date: date) -> tuple[date, date, list] | None:
+    """회차 날짜의 후보를 모은다. 하루라도 가져오기에 실패하면 None(노트를 쓰면 covers 에 실패한 날이 들어가
+    영영 다시 안 가져오므로 쓰지 않고 다음 실행에서 재시도)"""
     start, end = note_window(run_date)
     log.info(f"창: {start} ~ {end}")
-
     papers = []
     failed = []
     day = start
@@ -144,10 +155,93 @@ def main():
         papers += got
         day += timedelta(days=1)
     if failed:
-        # 노트를 쓰면 covers에 실패한 날이 들어가 영영 다시 안 가져오므로, 쓰지 않고 실패로 끝낸다
         log.warning(f"가져오기 실패한 날 {[d.isoformat() for d in failed]}: 노트를 쓰지 않음, 다음 실행에서 재시도")
+        return None
+    return start, end, pick_top(papers, CANDIDATES_PER_NOTE)
+
+
+def note_path(run_date: date):
+    return article_draft.DRAFTS / "papers" / f"{run_date.isoformat()}.md"
+
+
+def write_note(note, text: str) -> None:
+    if article_draft.DRY_RUN:
+        log.info(f"[DRY_RUN] {note}\n{text}")
+        return
+    note.parent.mkdir(parents=True, exist_ok=True)
+    note.write_text(text, encoding="utf-8", newline="\n")
+    log.info(f"노트 작성: {note}")
+
+
+JOB = "candidates"
+
+
+def prepare() -> list:
+    """Duet 실행용: 이번 회차 노트가 없으면 후보를 모아 .duet_work/candidates/<회차 날짜>/ 를 만든다"""
+    duet_work.clear(JOB)
+    run_date = slot_date(article_draft.now_kst.date())
+    if note_path(run_date).exists():
+        log.info(f"이번 회차({run_date}) 노트가 이미 있음")
+        return []
+    got = collect(run_date)
+    if got is None:
+        return []
+    start, end, top = got
+    if not top:
+        log.info("후보 없음")
+        return []
+    folder = duet_work.new_folder(JOB, run_date.isoformat())
+    task = {"run_date": run_date.isoformat(), "start": start.isoformat(), "end": end.isoformat(),
+            "papers": [{k: p.get(k) for k in ("id", "title", "summary", "upvotes", "github")} for p in top]}
+    duet_work.write_task(folder, task, summary_prompt(top), duet_work.to_json_schema(SUMMARY_SCHEMA))
+    return [folder]
+
+
+def finalize() -> list[str]:
+    """Duet 실행용: result.json 으로 요약을 붙여 노트를 쓴다. 요약이 없거나 틀리면 요약 없이 쓴다. 쓴 노트 이름 목록"""
+    written = []
+    for folder in duet_work.folders(JOB):
+        task = duet_work.read_task(folder)
+        run_date = date.fromisoformat(task["run_date"])
+        papers = task["papers"]
+        blurbs: dict = {}
+        try:
+            data = duet_work.read_result(folder)
+            if isinstance(data, duet_work.Skipped):
+                log.warning(f"요약 건너뜀({data.reason}), 요약 없이 진행")
+            else:
+                # 모르는 field 는 normalize_blurbs 가 기타로 바꾸므로 enum 은 검사하지 않는다(check 단계에서는 경고)
+                lenient = duet_work.to_json_schema(SUMMARY_SCHEMA)
+                del lenient["items"]["properties"]["field"]["enum"]
+                errors = duet_work.validate(data, lenient)
+                if errors:
+                    raise RuntimeError("형식 오류: " + "; ".join(errors[:5]))
+                blurbs = normalize_blurbs(data, {p["id"] for p in papers})  # type: ignore[arg-type]
+        except RuntimeError as e:
+            log.warning(f"요약 실패, 요약 없이 진행: {e}")
+        note = note_path(run_date)
+        if note.exists():
+            log.info(f"노트가 이미 있음, 건드리지 않음: {note.name}")
+        else:
+            write_note(note, render_note(date.fromisoformat(task["start"]), date.fromisoformat(task["end"]),
+                                         papers, blurbs))
+            written.append(note.name)
+        if not article_draft.DRY_RUN:
+            shutil.rmtree(folder)
+    return written
+
+
+def main():
+    """GitHub Actions(Gemini) 경로. Duet 으로 옮기는 동안 수동 실행용으로만 남겨 둔다"""
+    run_date = slot_date(article_draft.now_kst.date())
+    note = note_path(run_date)
+    if note.exists():
+        log.info(f"이번 회차({run_date}) 노트가 이미 있음: {note.name}")
+        return
+    got = collect(run_date)
+    if got is None:
         raise SystemExit(1)
-    top = pick_top(papers, CANDIDATES_PER_NOTE)
+    start, end, top = got
     if not top:
         log.info("후보 없음")
         return
@@ -159,13 +253,7 @@ def main():
         log.warning(f"요약 실패, 요약 없이 진행: {type(e).__name__}: {e}")
         blurbs = {}
 
-    text = render_note(start, end, top, blurbs)
-    if article_draft.DRY_RUN:
-        log.info(f"[DRY_RUN] {note}\n{text}")
-        return
-    notes_dir.mkdir(parents=True, exist_ok=True)
-    note.write_text(text, encoding="utf-8", newline="\n")
-    log.info(f"노트 작성: {note}")
+    write_note(note, render_note(start, end, top, blurbs))
 
 
 if __name__ == "__main__":
