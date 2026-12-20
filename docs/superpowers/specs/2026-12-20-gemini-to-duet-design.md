@@ -10,6 +10,11 @@
 >   - 뉴스레터: `blog_prompt`, `keyword_prompt`, `normalize_post`, `apply_keywords`, `save_blog_post`
 >   - 아티클: `new_links`, `fetch_article`, `draft_prompt`, `DRAFT_SCHEMA`, `render_draft`, `draft_path`
 >   2·3단계는 이것을 `duet.py` 작업으로 감싸면 된다. "옮기는 순서" 의 "Gemini cron 을 주석 처리" 와 비교 운영(DRY_RUN 대조)은 할 수 없게 되었다.
+> - 2단계(아티클 초안, `--clips`)는 PR #9, 3단계(뉴스레터)는 PR #10 으로 머지했다. 뉴스레터는 Gemini 와 비교하는 대신 실제 데이터로 한 번 끝까지 돌려 확인했다.
+>   결정 3: 네트워크 액세스에는 "없음"/"제한적" 만 있어 원문 사이트는 대부분 막힌다. 막힌 링크는 Duet 이 웹 읽기로 쓰고, 막힌 도메인을 로그와 `_status.md` 에 남긴다.
+>   논문 리뷰는 예약 실행에 넣지 않고 요청 때만 쓴다(`--only paper`).
+> - 4단계 정리: 뉴스레터의 예전 Gemini 응답용 부품(`blog_prompt`, `keyword_prompt`, `normalize_post`, `apply_keywords`, `save_blog_post` 등)을 지웠다.
+>   남은 일은 일주일 안정 운영 뒤 사용자가 `GEMINI_API_KEY` 시크릿을 지우는 것뿐이다.
 
 ## 왜
 
