@@ -1,11 +1,10 @@
-"""article_draft: 게시·수집함 초안·클립 초안. 네트워크·Gemini 없이 임시 폴더(site 픽스처)에서 돈다."""
+"""article_draft: 게시·새 링크 고르기·초안 부품. 네트워크 없이 임시 폴더(site 픽스처)에서 돈다."""
 import json
 import logging
 
 import pytest
 
 import article_draft as ad
-import gemini_util
 
 LONG = "본문 문장입니다. " * 60  # MIN_TEXT(500자) 이상
 
@@ -125,27 +124,11 @@ def test_fetch_article(monkeypatch):
     assert ad.fetch_article("https://a.com") == ("", "")
 
 
-@pytest.mark.parametrize("answer,expected", [
-    ("TITLE: 제목\n\n본문", ("제목", "본문")),
-    ("본문만", ("", "본문만")),
-])
-def test_fetch_with_gemini(monkeypatch, answer, expected):
-    monkeypatch.setattr(gemini_util, "call_gemini", lambda client, prompt, config=None: answer)
-    assert ad.fetch_with_gemini("c", "https://a.com") == expected
-
-
-def test_write_draft_json_prompt(monkeypatch):
-    seen = {}
-
-    def fake(client, prompt, config=None):
-        seen["prompt"] = prompt
-        return json.dumps(_draft())
-
-    monkeypatch.setattr(gemini_util, "call_gemini", fake)
-    assert ad.write_draft_json("c", "https://a.com", "", "본문", [])["title"] == "Some Title"
-    assert "(알 수 없음" in seen["prompt"] and "기존 태그: (없음)" in seen["prompt"]
-    ad.write_draft_json("c", "https://a.com", "T", "본문", ["rust"])
-    assert "기존 태그: rust" in seen["prompt"]
+def test_draft_prompt():
+    prompt = ad.draft_prompt("https://a.com", "", "본문", [])
+    assert "(알 수 없음" in prompt and "기존 태그: (없음)" in prompt and "[원문 본문]\n본문" in prompt
+    assert "기존 태그: rust" in ad.draft_prompt("https://a.com", "T", "본문", ["rust"])
+    assert ad.DRAFT_SCHEMA["required"] == ["title", "description", "tags", "body"]
 
 
 def test_render_draft(site):
@@ -168,99 +151,74 @@ def test_draft_path(site):
     assert ad.draft_path("New").name == "new.md"
 
 
-# ---------- 수집함 초안 ----------
+# ---------- 수집함 새 링크 ----------
 
-def test_make_drafts_without_inbox_or_new_links(site):
-    assert ad.make_drafts() == []
+def test_new_links_without_inbox_or_new_links(site):
+    assert ad.new_links() == ([], False)
     _write(ad.INBOX, "https://arxiv.org/abs/2612.00001\n")  # 논문은 paper_review 몫
-    assert ad.make_drafts() == []
+    assert ad.new_links() == ([], False)
 
 
-def test_make_drafts_full_flow(site, monkeypatch):
-    links = [f"https://site{i}.com/post" for i in range(7)]
-    _write(ad.INBOX, "\n".join(links + [links[0]]) + "\n")
-    _write(ad.STATUS, "- 2026-12-06 ❌ 실패 (1/3): https://site2.com/post — x\n")
-    pages = {
-        "https://site0.com/post": ("Direct", LONG),
-        "https://site1.com/post": ("", "짧음"),
-        "https://site2.com/post": ("", ""),
-        "https://site3.com/post": ("", "조금 긴 본문"),  # Gemini 쪽이 더 짧으면 직접 읽은 쪽을 씀
-    }
-    monkeypatch.setattr(ad, "fetch_article", lambda url: pages.get(url, ("", "")))
-
-    def via_gemini(client, url):
-        if "site1" in url:
-            return "Gemini Title", LONG
-        if "site3" in url:
-            return "", "x"
-        raise RuntimeError("막힘")
-
-    monkeypatch.setattr(ad, "fetch_with_gemini", via_gemini)
-    monkeypatch.setattr(ad, "write_draft_json", lambda client, url, title, text, tags: _draft("From Gemini"))
-    status = ad.make_drafts()
-    assert len(status) == 5  # 한 번에 5개까지
-    assert status[0] == "- 2026-12-07 09:00 ✅ 초안: [[direct]] ← https://site0.com/post"
-    assert status[1].startswith("- 2026-12-07 09:00 ✅ 초안: [[gemini-title]]") and "⚠️" in status[1]
-    assert status[2] == "- 2026-12-07 09:00 ❌ 실패 (2/3): https://site2.com/post — 막힘"
-    assert status[3].endswith("본문을 가져오지 못함")
-    assert status[4].startswith("- 2026-12-07 09:00 ❌ 실패 (1/3): https://site4.com/post")
-    assert "원문 : [https://site0.com/post]" in (site / "_drafts" / "direct.md").read_text(encoding="utf-8")
+def test_new_links_skips_seen_and_given_up(site):
+    links = [f"https://site{i}.com/post" for i in range(4)]
+    _write(ad.INBOX, "\n".join(links + [links[0] + "?utm_source=x"]) + "\n")
+    _write(site / "_drafts" / "old.md", links[1])
+    _write(ad.STATUS, "".join(f"- 2026-12-06 ❌ 실패 ({n}/3): {links[2]} — x\n" for n in (1, 2, 3))
+           + f"- 2026-12-06 ❌ 실패 (1/3): {links[3]} — x\n")
+    assert ad.new_links() == ([links[0], links[3]], False)  # 3번 실패한 링크는 포기, 1번 실패는 재시도
 
 
-def test_make_drafts_regenerate_and_dry_run(site, monkeypatch, caplog):
-    _write(ad.INBOX, "https://a.com/x\n")
+def test_new_links_regenerate(site, monkeypatch):
     _write(site / "_drafts" / "a-title.md", "https://a.com/x")
-    monkeypatch.setenv("REGENERATE_URL", "https://a.com/x")
-    monkeypatch.setattr(ad, "DRY_RUN", True)
-    monkeypatch.setattr(ad, "fetch_article", lambda url: ("", LONG))
-    monkeypatch.setattr(ad, "write_draft_json", lambda *a: _draft("A Title"))
-    with caplog.at_level(logging.INFO):
-        status = ad.make_drafts()
-    assert "[[a-title-v2]]" in status[0] and "DRY_RUN: _drafts/a-title-v2.md" in caplog.text
-    assert not (site / "_drafts" / "a-title-v2.md").exists()
-
-
-# ---------- 클립 초안 ----------
-
-def test_make_drafts_from_clips(site, monkeypatch):
-    clips = site / "_drafts" / "_clips"
-    ad.make_drafts_from_clips()  # 폴더가 없어도 조용히 끝남
-    _write(clips / "1-no-url.md", "링크 없는 클립")
-    _write(clips / "2-short.md", "---\nsource: https://short.com\n---\n짧음")
-    _write(clips / "3-bad-yaml.md", "---\ntitle: [\n---\n" + LONG + " https://body.com/a")
-    _write(clips / "4-good.md", f"---\nsource: https://seen.com/a?utm_source=x\ntitle: Clip  Title\n---\n{LONG}")
-    _write(site / "_posts" / "2026-01-01-old.md", "https://seen.com/a")
-    titles = []
-
-    def fake_write(client, url, title, text, tags):
-        titles.append((url, title))
-        return _draft("Ignored")
-
-    monkeypatch.setattr(ad, "write_draft_json", fake_write)
-    ad.make_drafts_from_clips()
-    assert titles == [("https://body.com/a", ""), ("https://seen.com/a", "Clip Title")]
-    assert (site / "_drafts" / "ignored.md").exists() and (site / "_drafts" / "clip-title-v2.md").exists()
-    assert sorted(p.name for p in clips.glob("*.md")) == ["1-no-url.md", "2-short.md"]
-
-
-def test_make_drafts_from_clips_dry_run_keeps_clip(site, monkeypatch):
-    monkeypatch.setattr(ad, "DRY_RUN", True)
-    _write(site / "_drafts" / "_clips" / "c.md", f"---\nurl: https://a.com\n---\n{LONG}")
-    monkeypatch.setattr(ad, "write_draft_json", lambda *a: _draft())
-    ad.make_drafts_from_clips()
-    assert (site / "_drafts" / "_clips" / "c.md").exists() and not (site / "_drafts" / "some-title.md").exists()
+    monkeypatch.setenv("REGENERATE_URL", " https://a.com/x ")
+    assert ad.new_links() == (["https://a.com/x"], True)
 
 
 # ---------- 진입점 ----------
 
-def test_main_routes_by_argument(site, monkeypatch):
+def test_main_publishes_and_records(site, monkeypatch):
     calls = []
-    monkeypatch.setattr(ad, "make_drafts_from_clips", lambda: calls.append("clips"))
     monkeypatch.setattr(ad, "publish_drafts", lambda: ["- p"])
-    monkeypatch.setattr(ad, "make_drafts", lambda: [])
+    monkeypatch.setattr(ad, "ensure_blank_draft", lambda: calls.append("blank"))
     monkeypatch.setattr(ad, "write_status", lambda lines: calls.append(lines))
-    ad.main(["x", "--clips"])
-    ad.main(["x"])
+    ad.main()
     monkeypatch.setattr(ad, "publish_drafts", lambda: [])
-    ad.main(["x"])
-    assert calls == ["clips", ["- p"]]
+    ad.main()
+    assert calls == ["blank", ["- p"], "blank"]
+
+
+# ---------- 게시: 빈 템플릿 이름·미리보기 ----------
+
+def test_publish_blank_named_draft_gets_slug_from_title(site, monkeypatch, caplog):
+    d = site / "_drafts"
+    _write(d / "새 글.md", "---\ntitle: Hello World\npublished: true\n---\n본문\n")
+    _write(d / "새 글 2.md", "---\ntitle: 한글 제목\npublished: true\n---\n본문\n")
+    status = ad.publish_drafts()
+    assert sorted(p.name for p in (site / "_posts").glob("*.md")) == ["2026-12-07-hello-world.md", "2026-12-07-post-0900.md"]
+    assert len(status) == 2
+    monkeypatch.setattr(ad, "DRY_RUN", True)
+    _write(d / "a.md", "---\ntitle: A\npublished: true\n---\n미리보기 본문\n")
+    with caplog.at_level(logging.INFO):
+        ad.publish_drafts()
+    assert "미리보기 본문" in caplog.text and (d / "a.md").exists()
+
+
+# ---------- 빈 새 글 템플릿 ----------
+
+def test_ensure_blank_draft(site, monkeypatch, caplog):
+    template = site / "_templates" / "draft-post.md"
+    monkeypatch.setattr(ad, "BLANK_TEMPLATE", template)
+    with caplog.at_level(logging.INFO):
+        ad.ensure_blank_draft()  # 템플릿이 없으면 경고만
+    assert "템플릿 없음" in caplog.text
+    _write(template, "---\ntitle:\n---\n")
+    _write(site / "_drafts" / "새 글.md", "쓰는 중")
+    ad.ensure_blank_draft()
+    assert (site / "_drafts" / "새 글 2.md").read_text(encoding="utf-8") == "---\ntitle:\n---\n"
+    (site / "_drafts" / "새 글 2.md").write_bytes("---\r\ntitle:  \r\n---\r\n".encode())  # 줄끝·공백만 다르면 같은 빈 템플릿
+    ad.ensure_blank_draft()
+    assert not (site / "_drafts" / "새 글 3.md").exists()
+    (site / "_drafts" / "새 글 2.md").unlink()
+    monkeypatch.setattr(ad, "DRY_RUN", True)
+    ad.ensure_blank_draft()
+    assert not (site / "_drafts" / "새 글 2.md").exists()

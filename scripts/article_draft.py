@@ -1,19 +1,15 @@
 """아티클 초안 자동화
 
-1. _drafts/_inbox.md에 붙여넣은 링크 중 처음 보는 것 → 글을 읽고 Gemini로 아티클 초안을 _drafts/에 생성
-2. _drafts/의 초안 중 front matter가 published: true인 것 → 오늘 날짜로 _posts/에 옮겨 게시
-
-수집함(_inbox.md)은 사용자 파일이라 이 스크립트는 읽기만 한다(obsidian-git과 충돌 방지).
-결과는 이 스크립트만 쓰는 _drafts/_status.md에 남긴다. 실패한 링크는 다음 실행 때 자동으로 다시 시도하고,
-MAX_FAILURES번 실패하면 포기한다. 그 뒤 다시 시도하려면 그 링크의 ❌ 줄들을 지우면 된다.
-
-3. (이 PC에서만) python scripts/article_draft.py --clips
-   Obsidian Web Clipper로 _drafts/_clips/에 저장한 원문 전체로 초안을 만든다. 저장소가 공개라서
-   남의 글 전문이 올라가지 않게 _clips/는 .gitignore에 있고, 초안을 만든 클립은 지운다.
-   이미 초안이 있는 링크면 기존 초안은 두고 <slug>-v2.md 같은 새 버전으로 만든다.
-
-4. 직접 쓸 글: _drafts/에 _templates/draft-post.md 그대로인 빈 노트(새 글.md)를 늘 하나 둔다.
+1. _drafts/의 초안 중 front matter가 published: true인 것 → 오늘 날짜로 _posts/에 옮겨 게시 (Actions, push 때)
+2. 직접 쓸 글: _drafts/에 _templates/draft-post.md 그대로인 빈 노트(새 글.md)를 늘 하나 둔다.
    이름을 안 바꾸고 게시하면 주소는 제목(영문) 또는 시각으로 만든다.
+
+수집함(_inbox.md) 링크로 초안을 쓰는 일은 Gemini 대신 Claude Duet이 맡는다
+(docs/superpowers/specs/2026-12-20-gemini-to-duet-design.md). 여기에는 그때 다시 쓸 부품만 남겨 둔다:
+new_links(새 링크 고르기), fetch_article(본문 읽기), draft_prompt/DRAFT_SCHEMA(작성 지시와 형식), render_draft(초안 파일).
+
+수집함은 사용자 파일이라 이 스크립트는 읽기만 한다(obsidian-git과 충돌 방지).
+결과는 _drafts/_status.md에 남긴다. 실패한 링크는 MAX_FAILURES번까지 다시 시도한다.
 """
 import json
 import logging
@@ -35,12 +31,11 @@ ROOT = Path(os.environ.get("ARTICLE_ROOT") or Path(__file__).resolve().parent.pa
 DRAFTS = ROOT / "_drafts"
 POSTS = ROOT / "_posts"
 INBOX = DRAFTS / "_inbox.md"
-CLIPS = DRAFTS / "_clips"
 STATUS = DRAFTS / "_status.md"
 DRY_RUN = os.environ.get("DRY_RUN") == "true"
 MAX_NEW_PER_RUN = 5
 MAX_FAILURES = 3
-MAX_SOURCE_CHARS = 150_000  # 긴 글의 뒷부분이 잘리지 않게. flash 모델 컨텍스트에 충분히 들어감
+MAX_SOURCE_CHARS = 150_000  # 긴 글의 뒷부분이 잘리지 않게
 STATUS_KEEP = 200
 BLANK_TEMPLATE = ROOT / "_templates" / "draft-post.md"
 BLANK_NAME = "새 글"
@@ -220,11 +215,11 @@ def article_tags():
 
 TRACKING_PARAMS = re.compile(r"^(r|s|ref|ref_src|source|fbclid|gclid|utm_\w+)$", re.IGNORECASE)
 MIN_TEXT = 500
-PARTIAL_NOTE = "\n<!-- ⚠️ 원문 사이트가 막아서 전체 본문 대신 Gemini가 읽어온 내용으로 쓴 초안. 원문과 꼭 대조할 것 -->\n"
+PARTIAL_NOTE = "\n<!-- ⚠️ 원문 사이트가 막아서 전체 본문 대신 웹에서 따로 읽어온 내용으로 쓴 초안. 원문과 꼭 대조할 것 -->\n"
 
 
 def clean_url(url):
-    """추천인·추적용 쿼리(?r=, utm_ 등)를 뺀 주소. 중복 판단과 원문 링크, Gemini 요청에 쓴다"""
+    """추천인·추적용 쿼리(?r=, utm_ 등)를 뺀 주소. 중복 판단과 원문 링크에 쓴다"""
     from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
     p = urlsplit(url)
@@ -258,24 +253,6 @@ def fetch_article(url):
         return "", ""
 
 
-def fetch_with_gemini(client, url):
-    """직접 못 읽는 페이지는 Gemini의 url_context 도구로 원문을 받아온다"""
-    from google.genai import types
-    from gemini_util import call_gemini
-
-    prompt = f"""다음 페이지를 읽고, 첫 줄에 원문 제목을 "TITLE: 제목" 형식으로 쓰고
-빈 줄 다음에 본문 내용을 원문 언어 그대로 최대한 빠짐없이 옮겨 줘. 요약하거나 설명을 덧붙이지 마.
-{url}"""
-    config = types.GenerateContentConfig(tools=[types.Tool(url_context=types.UrlContext())])
-    text = call_gemini(client, prompt, config=config)
-    title = ""
-    m = re.match(r"\s*TITLE:\s*(.+)", text)
-    if m:
-        title = m.group(1).strip()
-        text = text[m.end():]
-    return title, text.strip()
-
-
 DRAFT_SCHEMA = {
     "type": "OBJECT",
     "properties": {
@@ -288,11 +265,9 @@ DRAFT_SCHEMA = {
 }
 
 
-def write_draft_json(client, url, title, text, known_tags):
-    from google.genai import types
-    from gemini_util import call_gemini
-
-    prompt = f"""아래 영어 글을 내 기술 블로그의 '아티클' 글 초안으로 정리해 줘. 나중에 내가 직접 다듬어서 올릴 거야.
+def draft_prompt(url, title, text, known_tags):
+    """초안 작성 지시문. 답은 DRAFT_SCHEMA 모양의 JSON({title, description, tags, body}). 스키마는 duet_work.to_json_schema 로 바꿔 쓴다"""
+    return f"""아래 영어 글을 내 기술 블로그의 '아티클' 글 초안으로 정리해 줘. 나중에 내가 직접 다듬어서 올릴 거야.
 
 [원문 URL]
 {url}
@@ -340,11 +315,6 @@ AGI가 세상을 바꿀 것이라는 극단적 가치 평가가 실질적인 엔
 
 ### 2. ...
 """
-    config = types.GenerateContentConfig(
-        response_mime_type="application/json",
-        response_schema=DRAFT_SCHEMA,
-    )
-    return json.loads(call_gemini(client, prompt, config=config))
 
 
 def clean_body(body):
@@ -396,125 +366,33 @@ def draft_path(title, versioned=False):
     return DRAFTS / f"{name}.md"
 
 
-def make_drafts():
-    if not INBOX.exists():
-        return []
-    seen = seen_urls()
-    new = []
-    # 수동 실행의 url 입력: 이미 처리한 링크라도 새 초안을 하나 더 만든다(기존 초안은 그대로, 파일 이름에 -2 등이 붙음)
+def new_links():
+    """(초안을 만들 새 링크 목록, 재생성 여부). 수동 재생성(REGENERATE_URL)이면 이미 처리한 링크라도 고른다"""
     regen = [u.strip() for u in os.environ.get("REGENERATE_URL", "").split() if u.strip()]
     if regen:
-        seen, new = set(), regen
-    for u in [] if regen else find_urls(INBOX.read_text(encoding="utf-8")):
+        return regen, True
+    if not INBOX.exists():
+        return [], False
+    seen = seen_urls()
+    new = []
+    for u in find_urls(INBOX.read_text(encoding="utf-8")):
         if is_paper_url(u):  # 논문 링크는 paper_review가 처리
             continue
         if norm_url(u) not in seen and norm_url(u) not in {norm_url(x) for x in new}:
             new.append(u)
-    if not new:
-        log.info("수집함에 새 링크 없음")
-        return []
-    log.info(f"새 링크 {len(new)}개: {new}")
-
-    from gemini_util import make_client
-    client = make_client()
-    known_tags = article_tags()
-    status = []
-    for url in new[:MAX_NEW_PER_RUN]:
-        try:
-            log.info(f"[{url}] 본문 가져오는 중...")
-            title, text = fetch_article(url)
-            partial = len(text) < MIN_TEXT
-            if partial:
-                log.warning("      직접 추출 실패 → Gemini url_context로 시도")
-                title2, text2 = fetch_with_gemini(client, clean_url(url))
-                title = title or title2
-                if len(text2) > len(text):
-                    text = text2
-            if len(text) < 300:
-                raise RuntimeError("본문을 가져오지 못함")
-            log.info(f"      제목: {title!r}, {len(text)}자 → 초안 작성 중...")
-            draft = write_draft_json(client, url, title, text, known_tags)
-            if title:
-                draft["title"] = title
-            path = draft_path(draft["title"], versioned=bool(regen))
-            content = render_draft(clean_url(url), draft, partial)
-            if DRY_RUN:
-                log.info(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{content}")
-            else:
-                path.write_text(content, encoding="utf-8", newline="\n")
-            log.info(f"      저장: {path.name}")
-            warn = " ⚠️ 원문 전체를 못 읽고 Gemini가 읽은 내용으로 작성(빠진 내용이 있을 수 있음)" if partial else ""
-            status.append(f"- {stamp()} ✅ 초안: [[{path.stem}]] ← {url}{warn}")
-        except Exception as e:
-            reason = " ".join(str(e).split())[:200]
-            log.warning(f"      실패: {type(e).__name__}: {reason}")
-            n = sum(1 for l in read_status() if "❌" in l and norm_url(url) in {norm_url(x) for x in find_urls(l)}) + 1
-            status.append(f"- {stamp()} ❌ 실패 ({n}/{MAX_FAILURES}): {url} — {reason}")
-    if len(new) > MAX_NEW_PER_RUN:
-        log.info(f"나머지 {len(new) - MAX_NEW_PER_RUN}개는 다음 실행에서 처리")
-    return status
+    return new, False
 
 
-def make_drafts_from_clips():
-    """_drafts/_clips/의 Web Clipper 노트(원문 전체)로 초안을 만든다. 이 PC에서만 실행"""
-    clips = sorted(CLIPS.glob("*.md")) if CLIPS.exists() else []
-    if not clips:
-        log.info(f"{CLIPS.relative_to(ROOT).as_posix()}/에 클립이 없습니다")
-        return
-    from gemini_util import make_client
-    client = make_client()
-    known_tags = article_tags()
-    seen = seen_urls()
-    for clip in clips:
-        text = clip.read_text(encoding="utf-8")
-        parts = split_front(text)
-        data, body = {}, text
-        if parts:
-            try:
-                data = yaml.safe_load(parts[0]) or {}
-            except yaml.YAMLError:
-                data = {}
-            body = parts[1]
-        urls = [str(data.get(k)) for k in ("source", "url") if data.get(k)] or find_urls(body)[:1]
-        if not urls:
-            log.info(f"[{clip.name}] 원문 링크(source 속성)가 없어 건너뜀")
-            continue
-        url = clean_url(urls[0])
-        title = " ".join(str(data.get("title") or "").split())
-        if len(body.strip()) < 300:
-            log.info(f"[{clip.name}] 본문이 너무 짧아 건너뜀 ({len(body.strip())}자)")
-            continue
-        log.info(f"[{clip.name}] {url}, {len(body)}자 → 초안 작성 중...")
-        draft = write_draft_json(client, url, title, body.strip(), known_tags)
-        if title:
-            draft["title"] = title
-        path = draft_path(draft["title"], versioned=norm_url(url) in seen)
-        if DRY_RUN:
-            log.info(f"DRY_RUN: {path.relative_to(ROOT).as_posix()}\n{render_draft(url, draft)}")
-            continue
-        path.write_text(render_draft(url, draft), encoding="utf-8", newline="\n")
-        clip.unlink()
-        seen.add(norm_url(url))
-        log.info(f"      저장: {path.relative_to(ROOT).as_posix()} (클립은 지움)")
-
-
-def main(argv):
-    """--clips 면 클립으로 초안, 아니면 게시 + 수집함 링크로 초안 + 상태 기록"""
-    if "--clips" in argv:
-        # _status.md는 Actions가 쓰는 파일이라 여기선 건드리지 않음(obsidian-git 충돌 방지). 초안 안의 원문 링크로 중복이 걸러짐
-        make_drafts_from_clips()
-    else:
-        status = publish_drafts()
-        ensure_blank_draft()  # 초안 생성(Gemini)이 실패해도 템플릿은 준비되게 먼저
-        status += make_drafts()
-        if status:
-            write_status(status)
+def main():
+    """게시 + 빈 새 글 템플릿 + 상태 기록 (초안 작성은 Duet 몫)"""
+    status = publish_drafts()
+    ensure_blank_draft()
+    if status:
+        write_status(status)
 
 
 if __name__ == "__main__":
-    import sys
-
     from logsetup import setup_logging
 
     setup_logging()
-    main(sys.argv)
+    main()

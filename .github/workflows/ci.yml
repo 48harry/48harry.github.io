@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pytest pytest-cov pyyaml requests lxml pillow google-genai pypdf trafilatura
+      - run: pip install pytest pytest-cov pyyaml requests lxml pillow pypdf trafilatura
       # .coveragerc: scripts/ 브랜치 커버리지 100% 미만이면 실패
       - run: python -m pytest scripts/tests -q --cov
 

@@ -18,7 +18,7 @@ beautiful-jekyll-theme-*.gem
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
 
-# Obsidian Web Clipper로 저장한 원문 전체: 남의 글이라 공개 저장소에 올리지 않음 (scripts/article_draft.py --clips가 이 PC에서 처리)
+# Obsidian Web Clipper로 저장한 원문 전체: 남의 글이라 공개 저장소에 올리지 않음 (이 PC의 Claude Code 세션이 처리, Duet 이전 2단계)
 _drafts/_clips/
 
 # 파이썬 실행·테스트 부산물

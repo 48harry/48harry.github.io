@@ -1,7 +1,5 @@
-"""daily_newsletter: HN 수집·글 정리·키워드·저장. 네트워크와 Gemini 는 가짜로 바꾼다."""
-import json
+"""daily_newsletter: HN 수집·글 정리·키워드·저장. 네트워크는 가짜로 바꾼다."""
 import logging
-from types import SimpleNamespace
 
 import pytest
 
@@ -64,17 +62,11 @@ def test_fetch_quote(monkeypatch):
     assert "Dijkstra" in dn.fetch_quote()
 
 
-def test_generate_blog_post_normalizes_gemini_output(monkeypatch):
-    seen = {}
-
-    def fake_call(client, prompt):
-        seen["prompt"] = prompt
-        return "```markdown\n" + POST + "```"
-
-    monkeypatch.setattr(dn, "call_gemini", fake_call)
-    out = dn.generate_blog_post("c", [{"title": "T", "url": "https://t", "score": 1}], "명언")
+def test_blog_prompt_and_normalize_fenced_answer():
+    prompt = dn.blog_prompt([{"title": "T", "url": "https://t", "score": 1}], "명언")
+    assert "제목: T / URL: https://t / 점수: 1" in prompt and "명언" in prompt and f"date: {dn.datetime_jekyll}" in prompt
+    out = dn.normalize_post("```markdown\n" + POST + "```")
     assert out.startswith("---\nlayout: post") and f"date: {dn.datetime_jekyll}" in out and "```" not in out
-    assert "제목: T / URL: https://t / 점수: 1" in seen["prompt"] and "명언" in seen["prompt"]
 
 
 def test_normalize_post_adds_missing_date_and_rejects_bad_front():
@@ -117,23 +109,25 @@ def test_set_keywords_replaces_or_appends():
     assert out == '---\ntitle: "x"\ntags:\n  - a\nkeywords: ["Go"]\n---\nb'
 
 
-def test_extract_keywords_uses_gemini_pick(monkeypatch):
-    monkeypatch.setattr(dn, "call_gemini", lambda *a, **k: json.dumps(["컴파일러", "Rust", "없음"]))
-    assert 'keywords: ["컴파일러", "Rust"]' in dn.extract_keywords("c", POST)
+def test_keyword_prompt_lists_items():
+    prompt = dn.keyword_prompt(["### A\nx", "### B\ny"])
+    assert "### A\nx\n\n### B\ny" in prompt and f"최대 {dn.MAX_KEYWORDS}개" in prompt
 
 
-@pytest.mark.parametrize("answer", ['{"a": 1}', "not json", "[]"])
-def test_extract_keywords_falls_back_to_original(monkeypatch, answer, caplog):
-    monkeypatch.setattr(dn, "call_gemini", lambda *a, **k: answer)
+def test_apply_keywords_uses_candidates():
+    assert 'keywords: ["컴파일러", "Rust"]' in dn.apply_keywords(POST, ["컴파일러", "Rust", "없음"])
+
+
+@pytest.mark.parametrize("candidates", [{"a": 1}, "not a list", []])
+def test_apply_keywords_falls_back_to_original(candidates, caplog):
     with caplog.at_level(logging.INFO):
-        out = dn.extract_keywords("c", POST)
+        out = dn.apply_keywords(POST, candidates)
     assert 'keywords: ["Rust"]' in out and "기존 키워드" in caplog.text
 
 
-def test_extract_keywords_keeps_post_when_nothing_usable(monkeypatch):
-    monkeypatch.setattr(dn, "call_gemini", lambda *a, **k: "[]")
+def test_apply_keywords_keeps_post_when_nothing_usable():
     post = POST.replace('keywords: ["Rust", "없는말"]', 'keywords: ["없는말"]')
-    assert dn.extract_keywords("c", post) == post
+    assert dn.apply_keywords(post, []) == post
 
 
 def test_save_blog_post_dry_run_and_write(tmp_path, monkeypatch, caplog):
@@ -145,31 +139,6 @@ def test_save_blog_post_dry_run_and_write(tmp_path, monkeypatch, caplog):
     monkeypatch.setenv("DRY_RUN", "false")
     dn.save_blog_post("내용")
     assert (tmp_path / "_posts" / f"{dn.date_str}-hacker-news-daily.md").read_text(encoding="utf-8") == "내용\n"
-
-
-def test_main_skips_when_today_post_exists(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv("DRY_RUN", raising=False)
-    monkeypatch.delenv("FORCE", raising=False)
-    (tmp_path / "_posts").mkdir()
-    (tmp_path / "_posts" / f"{dn.date_str}-hacker-news-daily.md").write_text("old", encoding="utf-8")
-    monkeypatch.setattr(dn, "fetch_hacker_news", lambda **k: pytest.fail("should not fetch"))
-    dn.main()
-
-
-def test_main_full_run(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("FORCE", "true")
-    monkeypatch.delenv("DRY_RUN", raising=False)
-    (tmp_path / "_posts").mkdir()
-    (tmp_path / "_posts" / f"{dn.date_str}-hacker-news-daily.md").write_text("old", encoding="utf-8")
-    monkeypatch.setattr(dn, "fetch_hacker_news", lambda top_n: [{"title": "Rust", "url": "https://r", "score": 1}])
-    monkeypatch.setattr(dn, "fetch_quote", lambda: "q")
-    monkeypatch.setattr(dn, "make_client", lambda **k: SimpleNamespace())
-    monkeypatch.setattr(dn, "generate_blog_post", lambda client, articles, quote: POST)
-    monkeypatch.setattr(dn, "extract_keywords", lambda client, md: md + "끝")
-    dn.main()
-    assert (tmp_path / "_posts" / f"{dn.date_str}-hacker-news-daily.md").read_text(encoding="utf-8").endswith("끝\n")
 
 
 def test_normalize_post_maps_english_tags():

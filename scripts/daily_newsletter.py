@@ -1,3 +1,8 @@
+"""매일 Hacker News 뉴스레터의 부품
+
+글 작성은 Gemini 대신 Claude Duet이 맡는다(docs/superpowers/specs/2026-12-20-gemini-to-duet-design.md).
+여기에는 그때 다시 쓸 부품만 남겨 둔다: 기사·명언 수집, 작성 지시문, 응답 정리, 키워드 검사, 저장.
+"""
 import json
 import logging
 import os
@@ -5,8 +10,6 @@ import re
 from datetime import datetime, timezone, timedelta
 import requests
 import yaml
-from google.genai import types
-from gemini_util import call_gemini, make_client
 from tags import normalize_tags
 
 log = logging.getLogger(__name__)
@@ -45,8 +48,8 @@ def fetch_quote():
         return '"Simplicity is prerequisite for reliability." - Edsger W. Dijkstra'
 
 
-def generate_blog_post(client, articles, quote):
-    """Gemini API로 블로그용 Jekyll Markdown만 생성"""
+def blog_prompt(articles, quote):
+    """front matter를 포함한 Jekyll 마크다운 글 전체를 쓰게 하는 지시문. 답은 normalize_post로 정리"""
     articles_text = "\n".join(
         [f"- 제목: {a['title']} / URL: {a['url']} / 점수: {a['score']}" for a in articles]
     )
@@ -99,8 +102,7 @@ keywords: ["키워드1", "키워드2", "키워드3", "키워드4"]
    - 각 키워드는 본문에서 그 기사의 ### 제목이나 요약에 쓴 표기 그대로(대소문자, 띄어쓰기까지) 쓸 것.
    - 키워드마다 큰따옴표로 감싸고, 키워드 안에는 따옴표, 쉼표, 콜론, &를 쓰지 말 것.
 """
-    blog_md = call_gemini(client, prompt)
-    return normalize_post(blog_md)
+    return prompt
 
 
 def normalize_post(blog_md):
@@ -114,7 +116,7 @@ def normalize_post(blog_md):
 
     match = re.match(r"^---\n(.*?)\n---\n", blog_md, re.DOTALL)
     if not match or "title:" not in match.group(1):
-        raise ValueError(f"Gemini 응답에 올바른 front matter가 없습니다:\n{blog_md[:500]}")
+        raise ValueError(f"응답에 올바른 front matter가 없습니다:\n{blog_md[:500]}")
 
     front = match.group(1)
     if re.search(r"^date:", front, re.MULTILINE):
@@ -126,7 +128,7 @@ def normalize_post(blog_md):
 
 
 def normalize_tag_line(front: str) -> str:
-    """Gemini가 고정 태그 뒤에 붙인 영어 태그(Security 등)를 기존 한국어 태그로 맞춘다.
+    """작성자가 고정 태그 뒤에 붙인 영어 태그(Security 등)를 기존 한국어 태그로 맞춘다.
     한 줄 목록(tags: [...])만 고치고, 읽을 수 없으면 그대로 둔다."""
     match = re.search(r"^tags:\s*(\[.*\])\s*$", front, re.MULTILINE)
     if not match:
@@ -213,27 +215,14 @@ def keyword_prompt(items):
 """
 
 
-def extract_keywords(client, blog_md):
-    """글과 따로 Gemini를 한 번 더 불러 기술 키워드만 뽑고, 본문 표기와 맞는지 코드로 검사.
-    실패하면 글을 쓸 때 나온 키워드 중 본문에 있는 것만 남김. 둘 다 없으면 그대로 둠 (게시는 막지 않음)"""
+def apply_keywords(blog_md, candidates):
+    """따로 뽑은 키워드 후보(keyword_prompt의 답) 중 본문 표기와 맞는 것만 front matter에 넣는다.
+    쓸 게 없으면 글을 쓸 때 나온 키워드 중 본문에 있는 것만 남김. 둘 다 없으면 그대로 둠 (게시는 막지 않음)"""
     front, body = split_post(blog_md)
     items = news_items(body)
     original = current_keywords(front)
-    picked = []
-    try:
-        raw = call_gemini(
-            client,
-            keyword_prompt(items),
-            config=types.GenerateContentConfig(response_mime_type="application/json"),
-            attempts_per_model=1,  # 모델당 1번 + 짧은 timeout: Gemini가 막혀도 몇 분 안에 끝나 job 시간 제한(40분)을 넘지 않음
-        )
-        candidates = json.loads(raw)
-        if not isinstance(candidates, list):
-            raise ValueError(f"배열이 아님: {raw[:200]}")
-        picked = pick_keywords(items, candidates)
-        log.info(f"      추출: {candidates} → 채택: {picked}")
-    except Exception as e:
-        log.warning(f"      키워드 추출 실패, 기존 키워드로 대체: {e}")
+    picked = pick_keywords(items, candidates if isinstance(candidates, list) else [])
+    log.info(f"      후보: {candidates} → 채택: {picked}")
     if not picked:
         picked = pick_keywords(items, original)
         log.info(f"      기존 키워드 {original} → 채택: {picked}")
@@ -255,31 +244,3 @@ def save_blog_post(markdown_content):
         f.write(markdown_content + "\n")
     log.info(f"블로그 포스트 저장 완료: {filename}")
 
-
-def main():
-    """오늘 글이 없으면 HN 수집 → 명언 → Gemini 글 → 키워드 → 저장"""
-    post_path = f"_posts/{date_str}-hacker-news-daily.md"
-    dry_run = os.environ.get("DRY_RUN") == "true"
-    if os.path.exists(post_path) and os.environ.get("FORCE") != "true" and not dry_run:
-        log.info(f"{post_path} 이미 있음 → 건너뜀 (덮어쓰려면 force로 수동 실행)")
-        return
-    log.info("[1/5] Hacker News 수집 중...")
-    articles = fetch_hacker_news(top_n=3)
-    log.info(f"      {len(articles)}개 기사: {[a['title'] for a in articles]}")
-    log.info("[2/5] 명언 수집 중...")
-    quote = fetch_quote()
-    log.info("[3/5] Gemini로 포스트 생성 중...")
-    client = make_client()
-    blog_md = generate_blog_post(client, articles, quote)
-    log.info(f"      {len(blog_md)}자 생성 완료")
-    log.info("[4/5] 기술 키워드 추출 중...")
-    blog_md = extract_keywords(make_client(timeout_ms=45_000), blog_md)
-    log.info("[5/5] 저장")
-    save_blog_post(blog_md)
-
-
-if __name__ == "__main__":
-    from logsetup import setup_logging
-
-    setup_logging()
-    main()

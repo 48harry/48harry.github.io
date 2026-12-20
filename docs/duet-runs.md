@@ -16,8 +16,8 @@ git push                         : main 에 올린다
 | `candidates` 논문 후보 요약 (월·목) | `.duet_work/candidates/<회차 날짜>/` | `result.json` (논문별 `{id, field, what, why}` 배열) | `_drafts/papers/<회차 날짜>.md` |
 | `paper` 논문 리뷰 초안 | `.review_work/<arXiv id>/` | `review.json` (`review.schema.json`) | `_drafts/<slug>.md`, `assets/img/papers/<id>/` |
 
-뉴스레터(`daily_newsletter`)와 아티클 초안(`article_draft`)은 아직 Actions + Gemini 다. 다음 단계에서 이 표에 들어온다.
-옮기는 동안 `paper_candidates.yaml` 은 예약(cron)만 꺼 두었고 수동 실행(Gemini)은 남아 있다.
+뉴스레터(`daily_newsletter`)와 수집함 아티클 초안(`article_draft`)은 다음 단계에서 이 표에 들어온다.
+Gemini 경로는 2026-12-20 에 모두 지웠으므로 그때까지 두 가지는 쉰다. 게시(`published: true` → `_posts/`)는 지금처럼 `article_draft.yaml` 이 push 때 한다.
 
 `.duet_work/` 와 `.review_work/` 는 `.gitignore` 에 있어 원문·PDF 사본이 커밋되지 않는다.
 `_drafts/_status.md` 는 `.gitattributes` 의 `merge=union` 으로 Actions 와 Duet 이 동시에 줄을 붙여도 rebase 가 멈추지 않는다.
@@ -133,7 +133,7 @@ Duet 이 토큰을 쓰는 곳은 입력을 읽고 글을 쓰는 부분뿐이다(
 
 ## 되돌리기
 
-단계별 PR 을 revert 하고, 주석 처리한 워크플로의 cron 을 되살린다. 정리 단계 전까지 Gemini 코드와 `GEMINI_API_KEY` 는 그대로 있다.
+Gemini 경로는 지웠으므로 되돌리려면 Gemini 를 지운 PR 을 revert 하고 `GEMINI_API_KEY` 시크릿을 다시 넣는다.
 옛 논문 리뷰 전용 명령(`python scripts/paper_review.py prepare|check|finalize`)도 그대로 쓸 수 있다.
 
 ## 실행 프롬프트 (초안)
