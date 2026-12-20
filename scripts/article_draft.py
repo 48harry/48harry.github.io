@@ -243,11 +243,19 @@ def extract_html(html):
     return (doc.get("title") or "").strip(), (doc.get("text") or "").strip()
 
 
-def _via_trafilatura(url):
-    import trafilatura
+FETCH_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; 48harry-blog-bot; +https://48harry.github.io)"}
+FETCH_TIMEOUT = 30
 
-    html = trafilatura.fetch_url(url)
-    return extract_html(html) if html else ("", "")
+
+def _via_trafilatura(url):
+    """원문 HTML 을 requests 로 받아 trafilatura 로 본문만 뽑는다.
+    trafilatura.fetch_url 은 프록시·CA 환경 변수를 따르지 않아 Duet 실행 환경에서는 허용된 도메인도 못 받으므로
+    requests(HTTPS_PROXY, REQUESTS_CA_BUNDLE 을 따름)로 받는다"""
+    import requests
+
+    r = requests.get(url, headers=FETCH_HEADERS, timeout=FETCH_TIMEOUT)
+    r.raise_for_status()
+    return extract_html(r.text) if r.text else ("", "")
 
 
 def fetch_article(url):
