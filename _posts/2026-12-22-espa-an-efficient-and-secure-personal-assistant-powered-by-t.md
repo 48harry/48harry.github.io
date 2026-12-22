@@ -8,10 +8,10 @@ tags:
   - LLM
   - 성능
   - 보안
-date: 2026-12-22 13:36:04 +0900
 mathjax: true
 author: Geunyeong Cho
 published: true
+date: 2026-12-22 17:33:01 +0900
 ---
 논문 : [arXiv 2612.29160](https://arxiv.org/abs/2612.29160) · Zhixuan Liu, Ziyue Xu, Yixing Zhang et al.
 
@@ -27,9 +27,9 @@ frontier 모델을 기기 안에서 직접 돌리면 제공자를 신뢰 경계 
 
 $$ T = \sum_{i=1}^{R} \left( t_{pre}(|P_i| - c_i) + n_i t_{tok} \right) $$
 
-- $R$: 요청 하나에 필요한 모델 라운드 수
-- $|P_i|$, $c_i$: $i$번째 라운드의 프롬프트 토큰 수와 이미 KV cache에 있는 prefix 길이
-- $n_i$: 생성 토큰 수, $t_{pre}$, $t_{tok}$: prefill 시간과 토큰당 decode 시간
+- $$R$$: 요청 하나에 필요한 모델 라운드 수
+- $$|P_i|$$, $$c_i$$: $$i$$번째 라운드의 프롬프트 토큰 수와 이미 KV cache에 있는 prefix 길이
+- $$n_i$$: 생성 토큰 수, $$t_{pre}$$, $$t_{tok}$$: prefill 시간과 토큰당 decode 시간
 
 불필요한 이동은 세 층위에서 생긴다. 추론에서는 방금 내보낸 expert를 다시 읽는다. 맥락 처리에서는 앞부분을 요약으로 바꾸는 순간 KV cache가 무효가 되어 전체 기록을 다시 prefill한다. 도구 실행에서는 웹 페이지 하나를 읽을 때마다 라운드가 하나씩 늘어 쌓인 맥락을 다시 처리한다.
 
@@ -40,9 +40,9 @@ $$ T = \sum_{i=1}^{R} \left( t_{pre}(|P_i| - c_i) + n_i t_{tok} \right) $$
 ![Figure 1](/assets/img/papers/2612.29160/fig1.svg)
 *Figure 1. ESPA 전체 구조: LUMI 추론 엔진, Log-Structured Context, FusedSearch, 승인 기반 외부 접근 (출처: 논문)*
 
-- LUMI는 expert를 저장장치, 호스트 메모리, GPU 메모리에 걸친 계층 캐시로 관리해 $t_{pre}$와 $t_{tok}$를 줄인다.
-- Log-Structured Context(LSC)는 대화를 append-only 로그로 관리해 캐시된 prefix $c_i$를 최대화한다.
-- FusedSearch는 검색, 페이지 읽기, 구절 선택을 도구 호출 하나로 묶어 $R$과 반환 텍스트를 줄인다.
+- LUMI는 expert를 저장장치, 호스트 메모리, GPU 메모리에 걸친 계층 캐시로 관리해 $$t_{pre}$$와 $$t_{tok}$$를 줄인다.
+- Log-Structured Context(LSC)는 대화를 append-only 로그로 관리해 캐시된 prefix $$c_i$$를 최대화한다.
+- FusedSearch는 검색, 페이지 읽기, 구절 선택을 도구 호출 하나로 묶어 $$R$$과 반환 텍스트를 줄인다.
 
 보안은 추론을 기기 안에 두는 것에서 출발해, 무엇이 맥락에 들어오고 나가는지를 통제하는 문제로 좁힌다.
 
@@ -53,16 +53,16 @@ LUMI는 MoE의 구조적 비대칭을 이용한다. attention, router, shared ex
 ![Figure 3](/assets/img/papers/2612.29160/fig3.svg)
 *Figure 3. LUMI의 3단 expert 캐시, wave 단위 prefill, 저장장치 읽기와 복사를 겹치는 decode (출처: 논문)*
 
-decode 때는 층마다 GPU hit $h_1$, 호스트에만 있는 hit $h_2$, 저장장치 miss $m$으로 나누고, 호스트 복사를 저장장치 읽기와 겹쳐 이동 시간을 줄인다.
+decode 때는 층마다 GPU hit $$h_1$$, 호스트에만 있는 hit $$h_2$$, 저장장치 miss $$m$$으로 나누고, 호스트 복사를 저장장치 읽기와 겹쳐 이동 시간을 줄인다.
 
 $$ t_{move} = \max\left( \frac{mb}{B_{ssd} }, \frac{h_2 b}{B_{h2d} } \right) + \frac{mb}{B_{h2d} } $$
 
-- $b$: expert 한 개의 크기(DeepSeek-V4-Pro에서 33.47MiB)
-- $B_{ssd}$, $B_{h2d}$: 저장장치 대역폭과 호스트에서 GPU로의 대역폭
+- $$b$$: expert 한 개의 크기(DeepSeek-V4-Pro에서 33.47MiB)
+- $$B_{ssd}$$, $$B_{h2d}$$: 저장장치 대역폭과 호스트에서 GPU로의 대역폭
 
 전송 순서만 바꾸므로 출력은 그대로다. 남은 kernel launch 오버헤드(토큰당 약 12,000번)는 층마다 attention 영역과 expert 영역을 CUDA graph로 캡처해 없앤다. prefill은 GPU 슬롯 크기에 맞춘 wave 단위로 필요한 expert만 읽는다.
 
-LSC는 로그 구조 저장장치에서 아이디어를 가져온다. KV cache를 통째로 재사용하려면 다음 프롬프트가 이전 프롬프트에 답변과 새 입력을 바이트 단위로 정확히 이어 붙인 것이어야 한다. 그래서 답변을 생성된 그대로 저장해 다시 쓰고, 창이 가득 차면 매 턴 조금씩 자르는 대신 드물게 크게 자른다. 기록이 예산 $B$를 넘으면 가장 오래된 라운드를 $\rho B$까지 잘라 500단어 이하 요약으로 바꾸고, 다시 $B$까지 자랄 때까지 자르는 지점을 고정한다. 이렇게 하면 턴당 평균 prefill 토큰이 창 크기와 무관하게 $\Delta/(1-\rho)$가 된다. 저자들은 평균 활용률 80%를 목표로 $\rho = 0.6$을 고른다. 창보다 큰 단일 입력은 생성 요약 대신 질문과 관련된 문장을 원문 그대로 뽑아 줄인다.
+LSC는 로그 구조 저장장치에서 아이디어를 가져온다. KV cache를 통째로 재사용하려면 다음 프롬프트가 이전 프롬프트에 답변과 새 입력을 바이트 단위로 정확히 이어 붙인 것이어야 한다. 그래서 답변을 생성된 그대로 저장해 다시 쓰고, 창이 가득 차면 매 턴 조금씩 자르는 대신 드물게 크게 자른다. 기록이 예산 $$B$$를 넘으면 가장 오래된 라운드를 $$\rho B$$까지 잘라 500단어 이하 요약으로 바꾸고, 다시 $$B$$까지 자랄 때까지 자르는 지점을 고정한다. 이렇게 하면 턴당 평균 prefill 토큰이 창 크기와 무관하게 $$\Delta/(1-\rho)$$가 된다. 저자들은 평균 활용률 80%를 목표로 $$\rho = 0.6$$을 고른다. 창보다 큰 단일 입력은 생성 요약 대신 질문과 관련된 문장을 원문 그대로 뽑아 줄인다.
 
 FusedSearch는 네 검색 엔진에 병렬로 질의해 3초 soft, 6초 hard 마감으로 결과를 모으고, 상위 3개 페이지를 3.8초 안에 병렬로 읽어 페이지당 최대 900자만 돌려준다.
 

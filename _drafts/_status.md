@@ -3,6 +3,7 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-22 17:33 📤 게시: _posts/2026-12-22-espa-an-efficient-and-secure-personal-assistant-powered-by-t.md
 - 2026-12-22 13:36 📄 논문 초안: [[what-matters-right-now-unpacking-attention-misalignment-in-m]] ← https://arxiv.org/abs/2612.11568
 - 2026-12-22 13:36 📄 논문 초안: [[espa-an-efficient-and-secure-personal-assistant-powered-by-t]] ← https://arxiv.org/abs/2612.29160
 - 2026-12-22 13:16 📤 게시: _posts/2026-12-22-rethinking-claude-code-best-practices.md
