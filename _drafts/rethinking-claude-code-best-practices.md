@@ -1,18 +1,19 @@
 ---
 layout: post
-title: "Rethinking Claude Code best practices"
+title: Rethinking Claude Code best practices
 subtitle:
-description: "Claude Code 를 오래 혼자 돌릴 때의 권한·샌드박스·검증·지휘 설정 권장안을 정리"
-tags: ["article", "claude", "에이전트", "보안"]
+description: Claude Code 를 오래 혼자 돌릴 때의 권한·샌드박스·검증·지휘 설정 권장안
+tags:
+  - article
+  - claude
+  - 에이전트
+  - 보안
 date: 2026-12-20 12:42:46 +0900
 mathjax: false
 author: Geunyeong Cho
-published: false
+published: true
 ---
-
 원문 : [https://claude.dev/blog/rethinking-claude-code-best-practices/](https://claude.dev/blog/rethinking-claude-code-best-practices/)
-
-글의 성격: Claude Code 팀 저자가 팀의 운영 경험을 바탕으로 쓴 플레이북 글로, 오래 혼자 도는 세션을 위한 설정 권장안을 단계별로 정리한다. 수치 근거는 8월에 공개한 사용자 실험 하나이고, 저자는 auto mode 는 위험을 없애지 않으며 샌드박스는 보안 경계가 아니라는 식으로 각 장치의 한계를 직접 밝힌다. 글은 사람과 Claude 가 함께 읽도록 쓰였고, 바로 붙여넣어 쓰는 예시 프롬프트가 곳곳에 들어 있다.
 
 ### 1. 모범 사례의 중심이 프롬프트에서 실행 환경 설정으로 옮겨 갔다
 
@@ -89,5 +90,3 @@ CI 는 검사를 써 둔 것만 잡고, 수십 개 세션이 낸 모든 줄을 �
 결론으로, 지시는 모델이, 승인은 auto mode 가, 거절은 deny 규칙과 환경이, 검증은 테스트·훅·CI·새 리뷰어가, 세션 시작은 사람이나 메인 세션이 맡는다고 정리한다.
 근거: 검사와 CI 를 통과하기 전에는 아무것도 머지되지 않게 하고, 환경이 작업에 필요한 것만 닿게 만든 뒤 큰 일을 맡기라고 한다. 그다음 세션이 아직 막히거나 사람을 필요로 하는 곳이 다음에 넘길 일이라고 한다.
 근거: 글 끝에 저장소 루트에서 붙여넣으면 현재 설정을 점검하고 빠진 것을 새 브랜치에 갖추도록 돕는 긴 설정 프롬프트와, 세 번 실패하면 포기하는 Stop 훅 스크립트를 제공한다.
-
-<!-- ✏️ 마지막에 내 생각 한두 줄 쓰고, 다 고쳤으면 위의 published를 true로 -->
