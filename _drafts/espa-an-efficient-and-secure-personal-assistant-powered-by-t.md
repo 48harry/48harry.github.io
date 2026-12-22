@@ -2,14 +2,17 @@
 layout: post
 title: "ESPA: An Efficient and Secure Personal Assistant Powered by Trillion-Parameter Models on Consumer Devices"
 subtitle:
-description: "데이터 이동을 줄여 조 단위 MoE 모델을 노트북과 휴대폰에서 돌리는 개인 비서를 제안한 논문 리뷰"
-tags: ["paper-review", "LLM", "성능", "보안"]
+description: 데이터 이동을 줄여 MoE 모델을 모바일에서 돌려보자
+tags:
+  - paper-review
+  - LLM
+  - 성능
+  - 보안
 date: 2026-12-22 13:36:04 +0900
 mathjax: true
 author: Geunyeong Cho
-published: false
+published: true
 ---
-
 논문 : [arXiv 2612.29160](https://arxiv.org/abs/2612.29160) · Zhixuan Liu, Ziyue Xu, Yixing Zhang et al.
 
 ### 배경
@@ -20,7 +23,7 @@ frontier 모델을 기기 안에서 직접 돌리면 제공자를 신뢰 경계 
 
 ### 문제 정의
 
-저자들은 메모리보다 큰 모델을 돌리는 상황에서 병목이 계산이 아니라 데이터 이동이고, 그 이동의 상당 부분이 불필요하다고 본다. 요청 하나의 지연 시간을 다음처럼 쓴다.
+저자들은 **메모리보다 큰 모델을 돌리는 상황에서 병목이 계산이 아니라 데이터 이동이며 그 이동의 상당 부분이 불필요하다고 본다.** 요청 하나의 지연 시간을 다음처럼 쓴다.
 
 $$ T = \sum_{i=1}^{R} \left( t_{pre}(|P_i| - c_i) + n_i t_{tok} \right) $$
 
@@ -32,7 +35,7 @@ $$ T = \sum_{i=1}^{R} \left( t_{pre}(|P_i| - c_i) + n_i t_{tok} \right) $$
 
 ### 핵심 아이디어
 
-ESPA의 원칙은 데이터가 느린 경계를 최대 한 번만 건너고 이후에는 재사용되게 하며, 외부와의 상호작용은 사용자가 승인한 것만 허용하는 것이다. 위 식의 항마다 구성 요소가 하나씩 붙는다.
+(A)**ESPA**의 원칙은 데이터가 느린 경계를 최대 한 번만 건너고 이후에는 재사용되게 하며 외부와의 상호작용은 사용자가 승인한 것만 허용하는 것이다. 위 식의 항마다 구성 요소가 하나씩 붙는다.
 
 ![Figure 1](/assets/img/papers/2612.29160/fig1.svg)
 *Figure 1. ESPA 전체 구조: LUMI 추론 엔진, Log-Structured Context, FusedSearch, 승인 기반 외부 접근 (출처: 논문)*
@@ -45,7 +48,7 @@ ESPA의 원칙은 데이터가 느린 경계를 최대 한 번만 건너고 이�
 
 ### 방법
 
-LUMI는 MoE의 구조적 비대칭을 이용한다. attention, router, shared expert, embedding은 작고 모든 토큰이 쓰는 반면, routed expert는 파라미터 대부분을 차지하지만 드물게 쓰인다. DeepSeek-V4-Pro에서 전자는 약 17GiB, 23,424개 routed expert는 765.6GiB다. 밀집 부분은 GPU에 상주시키고 expert는 GPU ⊆ 호스트 ⊆ 저장장치의 포함 관계 캐시로 관리한다. 가중치가 읽기 전용이므로 GPU에서 내보내는 것은 메타데이터 갱신뿐이다. 층마다 가장 자주 쓰는 expert를 위한 anchor 슬롯을 하나씩 둔다.
+LUMI는 MoE의 구조적 비대칭을 이용한다. attention, router, shared expert, embedding은 작고 모든 토큰이 쓰는 반면, routed expert는 파라미터 대부분을 차지하지만 드물게 쓰인다. DeepSeek-V4-Pro에서 전자는 약 17GiB, 23,424개 routed expert는 765.6GiB다. **밀집 부분은 GPU에 상주시키고 expert는 GPU ⊆ 호스트 ⊆ 저장장치의 포함 관계 캐시로 관리한다. 가중치가 읽기 전용이므로 GPU에서 내보내는 것은 메타데이터 갱신뿐**이다. 층마다 가장 자주 쓰는 expert를 위한 anchor 슬롯을 하나씩 둔다.
 
 ![Figure 3](/assets/img/papers/2612.29160/fig3.svg)
 *Figure 3. LUMI의 3단 expert 캐시, wave 단위 prefill, 저장장치 읽기와 복사를 겹치는 decode (출처: 논문)*
@@ -99,14 +102,6 @@ FusedSearch는 20개 질의에서 도구 호출을 4번에서 1번으로 줄였�
 - KV 위치를 옮겨 재사용하는 방식은 비용만 모델링했고 출력 품질에 대한 영향은 평가하지 않았다.
 - FusedSearch는 마감 때문에 평균 3개 중 1.85개 페이지만 읽는다(순차 읽기는 2.15개).
 
-리뷰어 관점에서 남는 질문도 있다.
-
-- 기준 노트북이 호스트 메모리 192GB를 갖춘 사양이다. 1.6T 모델의 초당 2.07토큰도 대화형으로 쓰기에는 느리다. 소비자 기기에서 가능하다는 것과 쓸 만하다는 것 사이에는 거리가 있다.
-- 보안 부분은 설계 설명과 화면 예시뿐이다. prompt injection 벤치마크 같은 정량 평가가 없어 실제 방어 효과는 확인되지 않는다.
-- 비교 대상이 런타임 전체라 구현 차이가 섞여 있다. 저자들도 이 비교가 런타임 전체를 비교한 것이라고 밝힌다.
-
 ### 마치면서
 
-<!-- ✏️ 내 생각 -->
-
-<!-- ✏️ 마치면서에 내 생각을 쓰고, 다 고쳤으면 위의 published를 true로 -->
+지금 발전수준을 미루어 봤을때 개발자들(기업단위x, 개인)이 온프레미스 환경을 구축하기까지 1년정도본다. 다만 아직까진 민감데이터-상시비서 로컬화? 정도로만 보는게 적절할것같기도 하다.
