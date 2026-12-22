@@ -8,10 +8,10 @@ tags:
   - claude
   - 에이전트
   - 보안
-date: 2026-12-20 12:42:46 +0900
 mathjax: false
 author: Geunyeong Cho
 published: true
+date: 2026-12-22 13:16:52 +0900
 ---
 원문 : [https://claude.dev/blog/rethinking-claude-code-best-practices/](https://claude.dev/blog/rethinking-claude-code-best-practices/)
 
