@@ -2,21 +2,22 @@
 layout: post
 title: "Claude Opus 5.6 정리: 무엇이 달라졌나"
 subtitle:
-description: "Anthropic 공식 글 네 편으로 정리한 Opus 5.6의 성능 발표, 안전장치, 가격, API 변경점과 쓰는 법"
-tags: ["article", "claude", "LLM", "에이전트"]
+description: Anthropic 공식 글 네 편으로 정리한 Opus 5.6의 성능 발표, 안전장치, 가격, API 변경점과 쓰는 법
+tags:
+  - article
+  - claude
+  - LLM
+  - 에이전트
 date: 2026-12-22 16:00:00 +0900
 mathjax: false
 author: Geunyeong Cho
-published: false
+published: true
 ---
-
 원문 :
 - 발표 글: [Claude Opus 5.6 and Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
 - 활용 글: [Getting the most out of Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6)
 - 변경 기록: [Claude changelog](https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6)
 - 플랫폼 릴리스 노트: [Claude Platform release notes](https://platform.claude.com/docs/en/release-notes/overview) (2026-12-21 항목)
-
-글의 성격: Anthropic이 2026년 12월 21일 내놓은 Claude Opus 5.6을 공식 글 네 편만으로 정리한다. 성능 수치와 사례는 모두 Anthropic 또는 Anthropic이 인용한 초기 테스터의 발표이고, 독립 검증을 거친 결과가 아니다. 함께 나온 Sonnet 5.6은 비교에 필요한 만큼만 다룬다.
 
 ### 1. Opus 5.6은 어떤 모델인가
 
@@ -103,6 +104,13 @@ Sonnet 5.6도 Sonnet 5.5보다 크게 나아졌다고 발표됐고, 가격은 �
 - **확인 작업의 양을 정해 준다:** Opus 5.6은 스스로 확인을 많이 해서 Opus 5.5보다 오래 걸리는 일이 있다. 작은 수정이라면 CLAUDE.md에 테스트는 한 번만 돌리고, 요청하지 않은 비교는 하지 말고, 시킨 일만 하라고 적어 두라는 예시를 든다. "60분 정도를 목표로"라고 시간을 정해 주는 방법도 소개한다.
 - **effort는 medium부터:** effort 단계는 모델마다 뜻이 달라서, Opus 5.5에서 쓰던 설정을 다시 시험해 보라고 한다.
 
-## 내 생각
+## 연말랠리
 
-(직접 써 넣을 자리)
+1월 8일까지 세션 2배, 사흘뒤까지 쓸수있는 리세마라를 갑자기 턱 내놨다. 성능볼겸 토큰털어낼겸 작업중인것들에 code review를 low부터 max까지 순차적으로 먹여봤는데 정말 비약적으로 토큰사용이 줄어들었고, effort별로 탐색범위가 명확해졌다는걸 느꼈다. 
+
+duet 500$ token도 1월 8일까지, 세션 2배도 1월 8일까지, 현시점에서 5.6 발표
+난 1월 8일 혹은 적어도 1월 중순 전에 model 7이 나오리라고 보고있다. 그 전까지 잠이나 자고있어야겠다.
+
+가만보면 얘네는 상위모델 두개정도 쟁여놨다가 Open AI가 뭐 내놓으면 일주일내로 그거 찍어누르고 몇달동안 우위 점하기 << 이 스탠스를 꾸준하게 반년동안 계속 하고있는것 같아서 좀 웃기다. 마치 빗방울 경주를 보는것 같음.
+
+다만 GPT 공개제한 모델인 Ada도 sonnet이 월등히 뛰어넘었다는점은 좀 notable했다. 이젠 나도 모르겠다.
