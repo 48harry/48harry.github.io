@@ -29,6 +29,18 @@
     document.documentElement.classList.add("hero-passed");
   }
 
+  // 그때까지 바의 유리는 워드마크가 들어올 빈 왼쪽을 빼고 메뉴만 감싼다. 워드마크가 오면 왼쪽으로
+  // 넓어진다(custom.css의 .nav-on-hero). --nav-cut은 그 빈 왼쪽의 폭이다.
+  const nav = document.querySelector(".nav-on-hero"), menu = nav && nav.querySelector(".navbar-nav");
+  function cutNav() {
+    if (!menu || !menu.offsetWidth) return;
+    const cut = menu.getBoundingClientRect().left - nav.getBoundingClientRect().left - 8;
+    nav.style.setProperty("--nav-cut", Math.max(Math.round(cut), 0) + "px");
+  }
+  cutNav();
+  window.addEventListener("resize", cutNav);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cutNav);
+
   const hero = document.getElementById("hero");
   const wall = hero && hero.querySelector(".hero-wall");
   const title = hero && hero.querySelector(".hero-title");

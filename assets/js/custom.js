@@ -1076,6 +1076,12 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  // 굵은 글자 한 줄의 대략적인 폭(em): CSS에서 글자를 칸에 맞추는 데 쓴다
+  function textWidth(s) {
+    let w = 0;
+    for (const c of s) w += /[\u1100-\uFFDC]/.test(c) ? .9 : /[A-Z0-9@%&]/.test(c) ? .68 : /[ .,:'iljt|-]/.test(c) ? .32 : .58;
+    return w.toFixed(1);
+  }
   function groupByDay(posts) {
     const map = {};
     posts.forEach(function (p) { (map[p.d] = map[p.d] || []).push(p); });
@@ -1099,7 +1105,14 @@
 
     const years = Object.keys(posts.reduce(function (o, p) { o[p.d.slice(0, 4)] = 1; return o; }, {}))
       .sort().reverse();
-    const ranges = [{ id: "recent", label: "최근 1년", start: addDays(today, -364), end: today }]
+    // 첫 범위는 최근 1년이지만, 그 안에 90일 넘게 쉰 때가 있으면 다시 쓰기 시작한 날부터 보여 준다:
+    // 빈칸이 대부분인 판이 되지 않게
+    let since = addDays(today, -364), picked = false;
+    const active = Object.keys(byDay).sort().map(parseDay).filter(function (d) { return d >= since && d <= today; });
+    active.forEach(function (d, i) {
+      if (d - (i ? active[i - 1] : since) > 90 * 864e5) { since = d; picked = true; }
+    });
+    const ranges = [{ id: "recent", label: picked ? (since.getMonth() + 1) + "월부터" : "최근 1년", start: since, end: today }]
       .concat(years.map(function (y) {
         return { id: y, label: y, start: new Date(+y, 0, 1), end: new Date(+y, 11, 31) };
       }));
@@ -1142,13 +1155,17 @@
         const future = d > today ? " is-future" : "";
         const isToday = +d === +today ? " is-today" : "";
         if (!list) {
-          html += '<span class="cell lv-0' + future + isToday + '" data-key="' + key + '" style="--w:' + week + '"></span>';
+          html += '<span class="cell' + future + isToday + '" data-key="' + key + '" style="--w:' + week + '"></span>';
           continue;
         }
-        const level = Math.min(list.length, 4);
+        // 그날의 글마다 섹션 색 줄 하나
+        const step = 100 / list.length;
+        const stripes = list.map(function (p, n) {
+          return "var(--kind-" + p.k + ") " + (n * step).toFixed(1) + "% " + ((n + 1) * step).toFixed(1) + "%";
+        }).join(",");
         const href = list.length === 1 ? list[0].u : "#m-" + key.slice(0, 7);
-        html += '<a class="cell lv-' + level + ' kind-' + list[0].k + isToday + '" href="' + href + '" data-key="' + key +
-          '" style="--w:' + week + '" aria-label="' + key + " 글 " + list.length + "개: " +
+        html += '<a class="cell' + isToday + '" href="' + href + '" data-key="' + key +
+          '" style="--w:' + week + ";background:linear-gradient(" + stripes + ')" aria-label="' + key + " 글 " + list.length + "개: " +
           escapeHtml(list.map(function (p) { return p.t; }).join(", ")) + '"></a>';
       }
       grid.style.setProperty("--weeks", week + 1);
@@ -1161,7 +1178,8 @@
 
       const s = streaks(range.start, range.end < today ? range.end : today);
       const live = range.end >= today;
-      summary.innerHTML = (range.id === "recent" ? "최근 1년 동안" : range.label + "년에는") +
+      summary.innerHTML = (range.id !== "recent" ? range.label + "년에는" : picked
+        ? (since.getMonth() + 1) + "월 " + since.getDate() + "일부터" : "최근 1년 동안") +
         " <strong>" + s.active + "일</strong>에 걸쳐 <strong>" + s.count + "편</strong>을 올렸어요. " +
         "가장 길게 이어진 기간은 <strong>" + s.best + "일</strong>" +
         (live && s.cur > 0 ? "이고, 지금 <strong>" + s.cur + "일</strong>째 이어지고 있어요." : "이에요.");
@@ -1173,9 +1191,9 @@
     // Size cells so the whole range fits the card; narrow screens scroll instead
     function fit() {
       const weeks = +grid.style.getPropertyValue("--weeks") || 53;
-      const gap = 3;
+      const gap = weeks >= 40 ? 3 : scroller.clientWidth > 700 ? 5 : 2;
       const avail = scroller.clientWidth - 8 - box.querySelector(".heat-weekdays").offsetWidth - gap;
-      const cell = Math.max(9, Math.min(16, Math.floor(avail / weeks) - gap));
+      const cell = Math.max(9, Math.min(80, Math.floor(avail / weeks) - gap));
       box.style.setProperty("--gap", gap + "px");
       box.style.setProperty("--cell", cell + "px");
     }
@@ -1306,13 +1324,21 @@
         const key = dayKey(d);
         const list = byDay[key];
         const cls = "cal-day" + (d.getDay() === 0 ? " is-sun" : d.getDay() === 6 ? " is-sat" : "") +
-          (+d === +today ? " is-today" : "") + (d > today ? " is-future" : "");
+          (+d === +today ? " is-today" : "") + (d > today ? " is-future" : "") +
+          (list && key === posts[0].d ? " is-latest" : "");
         const num = '<span class="cal-num">' + day + "</span>";
         if (!list) { html += '<span class="' + cls + '">' + num + "</span>"; continue; }
         monthPosts = list.concat(monthPosts);
+        // 그 호의 키워드를 칸 폭에 맞춰 넣고(--w는 대략의 폭, em), 키워드가 없으면 제목을 넣는다
+        const words = list[0].w && list[0].w.length ? list[0].w : null;
+        const fill = words
+          ? '<span class="cal-words">' + words.map(function (w) {
+              return '<span style="--w:' + textWidth(w) + '">' + escapeHtml(w) + "</span>";
+            }).join("") + "</span>"
+          : '<span class="cal-post">' + escapeHtml(list[0].t) + "</span>";
         html += '<a class="' + cls + ' has-post" href="' + list[0].u + '" data-key="' + key + '" style="--n:' + i + '" ' +
           'aria-label="' + (m + 1) + "월 " + day + "일: " + escapeHtml(list[0].t) + '">' + num +
-          '<span class="cal-post">' + escapeHtml(list[0].t) + "</span>" +
+          fill +
           (list.length > 1 ? '<span class="cal-more">+' + (list.length - 1) + "</span>" : "") + "</a>";
       }
       grid.innerHTML = html;
@@ -1385,6 +1411,36 @@
     render(0);
   }
 
+  /* --- 논문 타일: 포인터를 가로로 움직이면 그 리뷰의 그림이 차례로 넘어간다 ---------- */
+
+  function initTiles() {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    document.querySelectorAll(".tile-figs").forEach(function (box) {
+      const imgs = box.querySelectorAll("img"), ticks = box.querySelectorAll(".tile-ticks i");
+      if (imgs.length < 2) return;
+      let on = 0;
+      function show(n) {
+        // 아직 받는 중인 그림으로는 바꾸지 않는다
+        if (n === on || !imgs[n].complete || !imgs[n].naturalWidth) return;
+        [imgs, ticks].forEach(function (set) {
+          set[on].classList.remove("is-on");
+          set[n].classList.add("is-on");
+        });
+        on = n;
+      }
+      box.addEventListener("pointerenter", function () {
+        imgs.forEach(function (img) {
+          if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute("data-src"); }
+        });
+      });
+      box.addEventListener("pointermove", function (e) {
+        const r = box.getBoundingClientRect();
+        show(Math.min(Math.max(Math.floor((e.clientX - r.left) / r.width * imgs.length), 0), imgs.length - 1));
+      });
+      box.addEventListener("pointerleave", function () { show(0); });
+    });
+  }
+
   /* --- Title morph: the title you click becomes the post's title ----------- */
 
   // Cross-document view transitions are on in custom.css; this names the clicked title so it
@@ -1393,7 +1449,7 @@
   function initTitleMorph() {
     if (!window.CSS || !CSS.supports("view-transition-name: a")) return;
     const TITLE = ".post-row-title, .feed-title, .posts-list .post-title, .related-post-title, " +
-      ".post-nav-title, .archive-title, .tag-post-title, .search-result-title, .cal-preview-title";
+      ".post-nav-title, .bill-title, .archive-title, .tag-post-title, .search-result-title, .cal-preview-title";
     document.addEventListener("click", function (e) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target.closest && e.target.closest("a[href]");
@@ -1438,6 +1494,7 @@
     initPerfProbe();
     initHeatmap();
     initNewsCalendar();
+    initTiles();
     initSegments();
     initTitleMorph();
   }

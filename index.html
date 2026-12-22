@@ -23,7 +23,7 @@ full-width: true
 
 <div class="home">
   <div class="home-main">
-    <section class="home-section" aria-labelledby="home-articles">
+    <section class="home-section sec-a" aria-labelledby="home-articles">
       <div class="section-head">
         <h2 class="section-title" id="home-articles">{{ sections.articles.name }}</h2>
         <a class="section-more" href="{{ sections.articles.url | relative_url }}">전체 {{ article_posts.size }}편</a>
@@ -36,7 +36,7 @@ full-width: true
     </section>
 
     {%- if paper_posts.size > 0 %}
-    <section class="home-section" aria-labelledby="home-papers">
+    <section class="home-section sec-p" aria-labelledby="home-papers">
       <div class="section-head">
         <h2 class="section-title" id="home-papers">{{ sections["paper-review"].name }}</h2>
         <a class="section-more" href="{{ sections["paper-review"].url | relative_url }}">전체 {{ paper_posts.size }}편</a>
@@ -50,7 +50,7 @@ full-width: true
     {%- endif %}
   </div>
 
-  <section class="home-section home-side" aria-labelledby="home-news">
+  <section class="home-section home-side sec-n" aria-labelledby="home-news">
     <div class="section-head">
       <h2 class="section-title" id="home-news">{{ sections.news.name }}</h2>
       <a class="section-more" href="{{ sections.news.url | relative_url }}">전체 {{ news_posts.size }}편</a>

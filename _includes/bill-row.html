@@ -1,0 +1,20 @@
+{%- comment -%}
+  .bill 목록의 글 하나: 제목은 크게, 나머지는 옆에 작게.
+    num=     날짜 앞의 표시 (BDAI 시리즈의 "3주차")
+    title=   제목 대신 쓸 글 (BDAI 시리즈는 그 주의 주제)
+    nodesc=  true면 설명을 뺀다
+{%- endcomment -%}
+{%- assign _bp = include.post -%}
+{%- assign _bill_title = include.title | default: _bp.title -%}
+<li class="bill-row">
+  <a class="bill-link" href="{{ _bp.url | relative_url }}">
+    <span class="bill-title">{{ _bill_title | strip_html | strip | escape_once }}</span>
+    <span class="bill-side">
+      {%- unless include.nodesc -%}
+        {%- capture _bill_desc -%}{% include excerpt.html post=_bp length=120 %}{%- endcapture %}
+      <span class="bill-desc">{{ _bill_desc | escape }}</span>
+      {%- endunless %}
+      <span class="bill-meta">{% if include.num %}<span>{{ include.num }}</span>{% endif %}<time datetime="{{ _bp.date | date_to_xmlschema }}">{{ _bp.date | date: "%Y.%m.%d" }}</time></span>
+    </span>
+  </a>
+</li>

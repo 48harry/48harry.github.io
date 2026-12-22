@@ -3,6 +3,7 @@ layout: page
 title: 아티클
 subtitle: 기술 및 프로젝트 기록
 permalink: /articles/
+full-width: true
 ---
 
 {%- assign article_posts = "" | split: "" -%}
@@ -24,16 +25,14 @@ permalink: /articles/
   {%- endfor -%}
 {%- endcapture -%}
 {%- assign subcats = subcats | strip -%}
+<div class="wide sec-a">
 {% if subcats != "" %}
 <nav class="tag-cloud subcats" aria-label="하위 카테고리">{{ subcats }}</nav>
 {% endif %}
 
-<div class="posts-list">
-  {% include post-card.html post=article_posts.first featured=true %}
-</div>
-
-<ol class="post-rows">
-  {% for post in article_posts offset: 1 %}
-    {% include post-row.html post=post %}
-  {% endfor %}
+<ol class="bill">
+{%- for post in article_posts -%}
+{%- include bill-row.html post=post -%}
+{%- endfor -%}
 </ol>
+</div>

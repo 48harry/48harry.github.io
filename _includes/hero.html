@@ -6,8 +6,9 @@
   Without JS it is the wordmark and the line on the plain canvas.
   Corpus: the 90 newest posts. Newsletter issues give their `keywords` (front matter), each with the
   id of the first item (### heading and what follows it) that mentions it, so a keyword links
-  straight to that item; an issue without keywords gives the start of each item's heading. Other
-  posts give their title.
+  straight to that item; an issue without keywords gives the start of each item's heading. A paper
+  review gives the paper's short name (what its title has before the colon), so fifteen long titles
+  don't crowd the keywords out. Other posts give their title.
   If hero.js can't load, its onerror hands the navbar its wordmark back (it waits for .hero-passed).
 {%- endcomment -%}
 <div class="hero" id="hero">
@@ -56,6 +57,7 @@
   {%- endif -%}
   {%- if _heads.size == 0 -%}
     {%- assign _t = post.title | strip_html | strip -%}
+    {%- if section_key == "paper-review" -%}{%- assign _t = _t | split: ": " | first -%}{%- endif -%}
     {%- assign _heads = _heads | push: _t -%}
     {%- assign _anchors = _anchors | push: "" -%}
   {%- endif -%}

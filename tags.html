@@ -3,6 +3,7 @@ layout: page
 title: 태그
 subtitle: 주제별로 글 모아보기
 permalink: /tags/
+full-width: true
 ---
 
 {%- comment -%}
@@ -17,13 +18,16 @@ permalink: /tags/
 {%- endcapture -%}
 {%- assign tag_keys = tag_keys | split: "|" | sort | reverse -%}
 
+<div class="wide">
 {% if tag_keys.size > 0 %}
-<nav class="tag-cloud" aria-label="모든 태그">
+{%- comment -%} 태그 벽: 글자 크기는 가장 많이 쓴 태그의 글 수에 대한 비율 {%- endcomment -%}
+{%- assign tag_max = tag_keys | first | split: "#" | first | minus: 10000 -%}
+<nav class="tag-wall" aria-label="모든 태그" style="--max:{{ tag_max }}">
   {%- for key in tag_keys -%}
     {%- assign parts = key | split: "#" -%}
     {%- assign count = parts[0] | minus: 10000 -%}
     {%- assign tag_name = parts[1] -%}
-    <a class="tag-pill" href="#{{ tag_name | slugify }}">{% include tag-label.html tag=tag_name %} <span class="tag-count">{{ count }}</span></a>
+    <a href="#{{ tag_name | slugify }}" style="--n:{{ count }}">{% include tag-label.html tag=tag_name %}<span class="tag-count">{{ count }}</span></a>
   {%- endfor -%}
 </nav>
 
@@ -55,3 +59,4 @@ permalink: /tags/
 {% else %}
 <p class="tags-empty">아직 주제 태그가 붙은 글이 없어요.</p>
 {% endif %}
+</div>

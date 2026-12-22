@@ -3,13 +3,15 @@ layout: page
 title: 아카이브
 subtitle: 지금까지 쓴 모든 글
 permalink: /archive/
+full-width: true
 ---
 
 {%- comment -%}
   Activity heatmap (drawn by initHeatmap in custom.js from #archive-data) and a
-  year → month timeline of every post. Kinds: a = article, n = newsletter, b = BDAI.
+  year → month timeline of every post. Kinds: a = article, n = newsletter, b = BDAI, p = paper review.
 {%- endcomment -%}
 
+<div class="wide">
 <section class="heat" aria-label="글 작성 기록">
   <div class="heat-head">
     <h2 class="heat-title">글 쓴 날</h2>
@@ -32,7 +34,7 @@ permalink: /archive/
       <span><i class="kind-dot kind-b"></i>{{ site.data.sections.bdai.name }}</span>
       <span><i class="kind-dot kind-p"></i>{{ site.data.sections["paper-review"].name }}</span>
     </span>
-    <span class="heat-legend" aria-hidden="true">적음 <i class="lv-0"></i><i class="lv-1"></i><i class="lv-2"></i><i class="lv-3"></i><i class="lv-4"></i> 많음</span>
+    <span>한 칸은 하루, 줄 하나는 글 한 편</span>
   </div>
 </section>
 
@@ -70,4 +72,5 @@ permalink: /archive/
     {%- endfor %}
   </section>
   {%- endfor %}
+</div>
 </div>
