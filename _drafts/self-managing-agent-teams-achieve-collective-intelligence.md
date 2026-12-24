@@ -1,15 +1,18 @@
 ---
 layout: post
-title: "Self-Managing Agent Teams Achieve Collective Intelligence"
+title: Self-Managing Agent Teams Achieve Collective Intelligence
 subtitle:
-description: "모든 에이전트가 팀 영입과 공유 메모 관리를 직접 하는 자율 관리 팀을 제안한 논문 리뷰"
-tags: ["paper-review", "에이전트", "LLM", "AI"]
+description: 에이전트 자율 관리 팀
+tags:
+  - paper-review
+  - 에이전트
+  - LLM
+  - AI
 date: 2026-12-24 16:01:11 +0900
 mathjax: true
 author: Geunyeong Cho
-published: false
+published: true
 ---
-
 논문 : [arXiv 2612.34628](https://arxiv.org/abs/2612.34628) · Xinglang Zhang, Hang Li, Donglin Bai et al.
 
 ### 배경
@@ -20,7 +23,7 @@ published: false
 
 ### 문제 정의
 
-이 논문은 조직하는 일 자체를 팀 전체가 나눠 맡으면 collective intelligence가 나오는지 묻는다. 평가 기준은 엄격하게 잡았다. 같은 비용 이하에서 독립 실행 $k$번의 성공을 모두 합친 것보다 나아야 collective intelligence로 인정한다.
+이 논문은 조직하는 **일 자체를 팀 전체가 나눠 맡으면 collective intelligence가 나오는지 묻는다.** 평가 기준은 엄격하게 잡았다. 같은 비용 이하에서 독립 실행 $k$번의 성공을 모두 합친 것보다 나아야 collective intelligence로 인정한다.
 
 - pass@$k$: $k$번 중 한 번이라도 성공한 과제 비율
 - Union@$k$: $k$번의 실행 중 어느 하나라도 통과한 테스트나 고친 버그를 모두 인정하는 값. 한 실행이 모두를 달성하지 않아도 된다
@@ -29,7 +32,7 @@ Union@$k$는 독립 실행의 성공을 모아서 얻을 수 있는 경험적 �
 
 ### 핵심 아이디어
 
-Self-Managing Agent Teams(SMAT)에서는 모든 멤버가 같은 조직 권한을 가진다. 새로 들어온 멤버도 마찬가지다. 막다른 길이나 돌파구를 먼저 본 멤버가 직접 팀을 바꿀 수 있다.
+**Self-Managing Agent Teams(SMAT)** 에서는 모든 멤버가 같은 조직 권한을 가진다. 새로 들어온 멤버도 마찬가지다. 막다른 길이나 돌파구를 먼저 본 멤버가 직접 팀을 바꿀 수 있다.
 
 ![Figure 2](/assets/img/papers/2612.34628/fig2.svg)
 *Figure 2. orchestrator 팀, 고정 크기 분산 팀, 자율 관리 팀의 차이와 팀 재구성, 공유 게시판 갱신 예 (출처: 논문)*
@@ -86,16 +89,3 @@ ablation에서는 FFmpeg에서 팀 구조 자율 관리가 14.97~22.39%p, 공유
 - 지금 벤치마크는 대부분 개인 지능을 재도록 설계되어 있다. 일을 어떻게 나눌지부터 스스로 찾아야 하는 collective intelligence 전용 벤치마크가 필요하다.
 - 조직 권한을 얼마나 잘 쓰는지는 모델이 이미 배운 능력에 달려 있다. 언제 영입하고 언제 직접 끝낼지를 팀 전체 결과 기준으로 배우는 문제가 남아 있다.
 - GROMACS에서는 과제 설명에 없던 옛 입력 형식(TPR 129, 110)을 숨은 테스트가 요구해, 실패 631개 중 526개가 여기서 나왔다.
-
-리뷰어 관점에서 남는 질문도 있다.
-
-- SMT solver 비교는 입력당 10초의 로컬 평가다. 공식 대회는 최대 1,200초를 주고, Incremental 트랙은 공식 우승 점수(40.38)가 SMAT 로컬 점수(17.17)보다 높다. 사람 전문가 팀을 넘었다는 표현은 이 조건을 함께 읽어야 한다.
-- ProgramBench는 200개 중 가장 어려운 5개만 골랐고, 단일 실행 결과다. 실행 간 편차가 얼마인지 알 수 없다.
-- SWE-sweep 기준선은 공개된 결과를 가져왔고 SMAT만 다른 harness 설정으로 돌렸다. 최종 비용도 SMAT가 가장 많다.
-- 수백 명 규모의 영입 결정이 모델에 맡겨져 있어, 비용 상한을 harness가 막지 않으면 비용이 쉽게 커질 수 있다.
-
-### 마치면서
-
-<!-- ✏️ 내 생각 -->
-
-<!-- ✏️ 마치면서에 내 생각을 쓰고, 다 고쳤으면 위의 published를 true로 -->
