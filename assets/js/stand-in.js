@@ -6,12 +6,12 @@
   const real = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind) {
     if (kind !== "webgl") return real.apply(this, arguments);
-    const c = this, pen = real.call(c, "2d"); let pal = null, vp = [1, 1];
+    const c = this, pen = real.call(c, "2d"); let pal = null, vp = [1, 1], sky = 0;
     const f = { getProgramParameter: () => true, getUniformLocation: (p, n) => n, viewport: (x, y, w, h) => { vp = [w, h]; },
-      uniform3fv: (n, v) => { if (n === "uPal[0]") pal = Array.from(v); },
+      uniform1f: (n, v) => { if (n === "uSky") sky = v; }, uniform3fv: (n, v) => { if (n === "uPal[0]") pal = Array.from(v); },
       drawArrays: () => { const g = pen.createLinearGradient(0, c.height - vp[1], vp[0], c.height);
         for (let i = 0; i < 4; i++) g.addColorStop(i / 3, "rgb(" + [0, 1, 2].map(k => Math.round(255 * Math.pow(pal ? pal[i * 3 + k] : 1, 1 / 2.2))) + ")");
-        pen.fillStyle = g; pen.fillRect(0, 0, c.width, c.height); } };
+        pen.fillStyle = g; pen.fillRect(0, 0, c.width, c.height); if (sky) { pen.fillStyle = "#000"; pen.beginPath(); pen.moveTo(0, 0); pen.lineTo(vp[0], 0); pen.lineTo(vp[0], c.height - vp[1] * .62); pen.lineTo(0, c.height - vp[1] * .55); pen.fill(); pen.fillStyle = "rgba(0,0,0,.22)"; pen.fillRect(0, 0, c.width, c.height); } } };
     return new Proxy({}, { get: (t, k) => f[k] || (/^[A-Z_]+$/.test(k) ? 1 : () => ({})) });
   };
   if (slow !== 1) {
