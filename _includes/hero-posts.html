@@ -1,0 +1,17 @@
+{%- comment -%}
+  홈의 첫 화면에 알림으로 나오는 최신 글 네 편: hero_posts에 담는다. 첫 화면(hero.html)이 그리고,
+  그 아래 섹션 목록(index.html)은 이 글들을 빼고 이어진다. 하위 카테고리(BDAI)는 홈에 나오지 않는다.
+  뉴스레터는 매일 나와서 직접 쓴 글을 밀어내므로 가장 최신 한 편만 넣는다.
+{%- endcomment -%}
+{%- assign hero_posts = "" | split: "" -%}
+{%- assign _news = false -%}
+{%- for post in site.posts -%}
+  {%- include post-section.html post=post -%}
+  {%- if section.parent -%}{%- continue -%}{%- endif -%}
+  {%- if section_key == "news" -%}
+    {%- if _news -%}{%- continue -%}{%- endif -%}
+    {%- assign _news = true -%}
+  {%- endif -%}
+  {%- assign hero_posts = hero_posts | push: post -%}
+  {%- if hero_posts.size == 4 -%}{%- break -%}{%- endif -%}
+{%- endfor -%}

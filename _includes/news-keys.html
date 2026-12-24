@@ -1,0 +1,8 @@
+{%- comment -%}
+  뉴스레터의 짧은 이름: include.post의 keywords를 앞에서 세 개까지. 없으면 제목을 쓴다.
+{%- endcomment -%}
+{%- if include.post.keywords.size > 0 -%}
+  {%- for _w in include.post.keywords limit: 3 -%}{{ _w | escape_once }}{% unless forloop.last %}, {% endunless %}{%- endfor -%}
+{%- else -%}
+  {{- include.post.title | strip_html | strip | escape_once -}}
+{%- endif -%}
