@@ -1,0 +1,29 @@
+{%- comment -%}
+  소개의 머리: 이름을 크게, 그 아래 사진과 한 줄 소개와 링크, 그 아래로 결 한 겹이 이 페이지의 섹션 하나다.
+  누르면 그 섹션으로 간다. 내용은 전부 aboutme.md의 머리말(profile, folds)에 있다.
+{%- endcomment -%}
+{%- assign me = page.profile -%}
+{%- include about-projects.html -%}
+{%- assign _count = page.folds.size -%}
+{%- if project_posts.size > 0 -%}{%- assign _count = _count | plus: 1 -%}{%- endif %}
+<h1 class="poster-title">{{ me.name }}</h1>
+<div class="poster-lead">
+  <img class="profile-photo" src="{{ me.photo | relative_url }}" alt="{{ me.name }}">
+  <div class="profile-text">
+    <p class="profile-role">{{ me.role | escape_once }}</p>
+    <p class="profile-focus">{{ me.focus | escape_once }}</p>
+  </div>
+  <ul class="profile-links">
+  {%- for l in me.links %}
+    <li><a class="profile-link" href="{{ l.url }}"{% unless l.url contains "mailto:" %} target="_blank" rel="noopener"{% endunless %}>{% include icon.html name=l.icon %} {{ l.name }}</a></li>
+  {%- endfor %}
+  </ul>
+</div>
+<ol class="folds" style="--n:{{ _count }}">
+{%- if project_posts.size > 0 %}
+  <li><a class="fold-link" href="#projects" data-kind="b"><span class="fold-date">Projects</span> <span class="fold-title">{{ project_names | join: ", " | escape_once }}</span></a></li>
+{%- endif -%}
+{%- for f in page.folds %}
+  <li><a class="fold-link" href="#{{ f.to }}" data-kind="{{ f.kind }}" data-desc="{{ f.note | escape_once }}"><span class="fold-date">{{ f.name }}</span> <span class="fold-title">{{ f.title | escape_once }}</span></a></li>
+{%- endfor %}
+</ol>

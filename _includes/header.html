@@ -19,6 +19,7 @@
 {%- comment -%}
   섹션 페이지(_data/sections.yml에 주소가 있는 페이지)는 포스터로 시작한다: 이름을 크게, 그 아래로 프리즘의
   결이 흐르고 결 한 겹이 글 하나다 (poster-folds.html, 그림과 움직임은 assets/js/prism.js).
+  소개는 이름과 사진으로 시작하고, 결 한 겹이 그 페이지의 섹션 하나다 (about-poster.html).
 {%- endcomment -%}
 {%- assign poster = false -%}
 {%- if include.type == "page" and page.title -%}
@@ -34,9 +35,13 @@
   {% include hero.html %}
   {% elsif page.hide-title %}
   {% elsif poster %}
+  {% if page.profile %}
+  {% include about-poster.html %}
+  {% else %}
   <h1 class="poster-title">{{ page.title | strip_html }}</h1>
   {% if page.subtitle %}<p class="poster-sub">{{ page.subtitle | strip_html }}</p>{% endif %}
   {% include poster-folds.html %}
+  {% endif %}
   <script src="{{ '/assets/js/prism.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer onerror="document.documentElement.classList.add('no-prism')"></script>
   {% elsif page.cover-img or page.title %}
   <div class="container-md">

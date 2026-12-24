@@ -1,0 +1,17 @@
+{%- comment -%}
+  소개의 Projects: 회고 태그가 붙은 글(아티클 요약 제외)을 최신부터 project_posts에, 프로젝트 이름(부제에서 끝의
+  "회고"를 뺀 것)을 같은 순서로 project_names에 담는다. 아직 없으면 둘 다 비어 있고 소개에 나오지 않는다.
+{%- endcomment -%}
+{%- assign project_posts = "" | split: "" -%}
+{%- assign project_names = "" | split: "" -%}
+{%- for p in site.tags["회고"] -%}
+  {%- if p.tags contains "article" -%}{%- continue -%}{%- endif -%}
+  {%- assign _name = p.subtitle | default: p.title | strip_html | strip -%}
+  {%- assign _end = _name | slice: -3, 3 -%}
+  {%- if _end == " 회고" -%}
+    {%- assign _len = _name.size | minus: 3 -%}
+    {%- assign _name = _name | slice: 0, _len | strip -%}
+  {%- endif -%}
+  {%- assign project_posts = project_posts | push: p -%}
+  {%- assign project_names = project_names | push: _name -%}
+{%- endfor -%}
