@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<!-- Beautiful Jekyll 6.0.1 | Copyright Dean Attali 2023 -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <script>
+    // Set the colour theme before first paint to avoid a light/dark flash
+    (function () {
+      var root = document.documentElement, theme = null;
+      root.classList.add("js");
+      try { theme = localStorage.getItem("theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.setAttribute("data-theme", theme);
+      // Accent colour chosen in 보기 설정 (a custom one is stored as a colour; older saves listed four)
+      try {
+        var p = localStorage.getItem("palette"), c = localStorage.getItem("paletteCustom");
+        if (p) root.setAttribute("data-palette", p);
+        if (p === "custom" && c) root.style.setProperty("--accent-1", c.split(",")[0]);
+        // Lite glass: chosen in the panel, or automatic on a weak device or after custom.js's frame
+        // probe found the page too heavy (perfAuto, which expires at perfAutoUntil and is re-measured).
+        // data-perf-auto records the automatic choice so the panel's reset can return to it.
+        var perf = localStorage.getItem("perf");
+        var weak = navigator.connection && navigator.connection.saveData ||
+          (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+          (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+        var auto = weak || (localStorage.getItem("perfAuto") === "lite" && Date.now() < +localStorage.getItem("perfAutoUntil"));
+        if (auto) root.setAttribute("data-perf-auto", "lite");
+        if (perf === "lite" || (perf !== "full" && auto)) root.setAttribute("data-perf", "lite");
+      } catch (e) {}
+    })();
+  </script>
+
+  
+
+  
+
+  
+
+  <title>Generic Space</title>
+
+  
+  
+  <meta name="author" content="Geunyeong Cho">
+  
+
+  <meta name="description" content="Geunyeong Cho의 기술 아티클, 논문리뷰, 데일리 테크 뉴스레터">
+  <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+
+  
+
+  
+  <link rel="alternate" type="application/rss+xml" title="Generic Space" href="https://48harry.github.io/48harry/48harry.github.io/preview-tmp2/feed.xml">
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  
+    
+      
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+
+
+    
+      
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+
+    
+      
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+
+
+    
+  
+
+  
+    
+      <link rel="stylesheet" href="/48harry/48harry.github.io/preview-tmp2/assets/css/beautifuljekyll.css">
+    
+  
+
+  
+    
+      <link rel="stylesheet" href="/48harry/48harry.github.io/preview-tmp2/assets/css/custom.css?v=1798089473">
+    
+  
+
+  
+  
+  
+
+  
+
+  
+  <meta property="og:site_name" content="Generic Space">
+  <meta property="og:title" content="Generic Space">
+  <meta property="og:description" content="Geunyeong Cho의 기술 아티클, 논문리뷰, 데일리 테크 뉴스레터">
+
+  <meta property="og:locale" content="ko_KR">
+  
+  <meta property="og:image" content="https://48harry.github.io/48harry/48harry.github.io/preview-tmp2/assets/img/og-default.png?v=5">
+  
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Generic Space">
+  
+  
+
+  
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://48harry.github.io/48harry/48harry.github.io/preview-tmp2/">
+  <link rel="canonical" href="https://48harry.github.io/48harry/48harry.github.io/preview-tmp2/">
+  
+
+  
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <meta name="twitter:site" content="@">
+  <meta name="twitter:creator" content="@">
+
+  <meta property="twitter:title" content="Generic Space">
+  <meta property="twitter:description" content="Geunyeong Cho의 기술 아티클, 논문리뷰, 데일리 테크 뉴스레터">
+
+  
+  <meta name="twitter:image" content="https://48harry.github.io/48harry/48harry.github.io/preview-tmp2/assets/img/og-default.png?v=5">
+  
+
+  
+
+  <link rel="icon" href="/48harry/48harry.github.io/preview-tmp2/favicon.ico?v=2" sizes="32x32">
+  <link rel="icon" href="/48harry/48harry.github.io/preview-tmp2/assets/img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/48harry/48harry.github.io/preview-tmp2/assets/img/apple-touch-icon.png?v=2">
+
+  
+
+</head>
+
+
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  
+
+
+  <nav class="navbar navbar-expand-md navbar-light fixed-top navbar-custom top-nav-regular nav-on-hero" aria-label="주요 메뉴"><a class="navbar-brand" href="https://48harry.github.io/48harry/48harry.github.io/preview-tmp2/" aria-label="Generic Space"><span class="wordmark" aria-hidden="true"><span class="wordmark-word">Generic</span><span class="wordmark-space"></span><span class="wordmark-word">Space</span></span>
+</a><button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="메뉴">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="main-navbar">
+    <ul class="navbar-nav ml-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp2/articles/">아티클</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp2/newsletters/">뉴스레터</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp2/papers/">논문리뷰</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp2/archive/">아카이브</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp2/aboutme/">소개</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-icon" id="nav-search-link" href="#" title="검색 (Ctrl+K)" aria-label="검색"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp2/assets/img/icons.svg#magnifying-glass"></use></svg>
+<span class="nav-icon-text">검색</span>
+          </a>
+        </li>
+      <li class="nav-item">
+        <button class="nav-link nav-icon settings-toggle" id="settings-toggle" type="button" title="보기 설정" aria-label="보기 설정" aria-expanded="false" aria-controls="settings-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp2/assets/img/icons.svg#sliders"></use></svg>
+<span class="nav-icon-text">보기 설정</span>
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  
+
+  
+
+</nav>
+
+
+
+<div id="beautifuljekyll-search-overlay" role="dialog" aria-modal="true" aria-label="검색">
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="icon search-bar-icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp2/assets/img/icons.svg#magnifying-glass"></use></svg>
+
+      <input type="text" id="nav-search-input" placeholder="글 제목, 내용, 태그로 검색" aria-label="검색어" autocomplete="off" spellcheck="false">
+      <button type="button" id="nav-search-exit" title="닫기 (Esc)" aria-label="검색 닫기"><kbd>ESC</kbd></button>
+    </div>
+    <ul id="search-results-container"></ul>
+    <p class="search-hint search-hint-empty">찾고 싶은 글의 키워드를 입력하세요</p>
+    <div class="search-footer" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 이동</span>
+      <span><kbd>Enter</kbd> 열기</span>
+      <span><kbd>Ctrl</kbd><kbd>K</kbd> 검색 열기</span>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/simple-jekyll-search@1.10.0/dest/simple-jekyll-search.min.js"></script>
+  <script>
+    SimpleJekyllSearch({
+      searchInput: document.getElementById('nav-search-input'),
+      resultsContainer: document.getElementById('search-results-container'),
+      json: '/48harry/48harry.github.io/preview-tmp2/assets/data/searchcorpus.json',
+      searchResultTemplate: '<li><a class="search-result" href="{url}"><span class="search-result-title">{title}</span><span class="search-result-sub">{sub}</span><span class="search-result-meta">{date}<span class="search-result-cat">{category}</span></span></a></li>',
+      noResultsText: '<li class="search-no-results">검색 결과가 없어요</li>',
+      // An empty field (a page has no section or subtitle) prints nothing instead of its placeholder.
+      // In titles, the words searched for are marked. The title arrives HTML-escaped, so marking runs
+      // only between its entities (&amp; and the like): a word with &, <, > or a quote in it is found
+      // but not marked. Longer words go first, so searching "A AI" marks "AI" whole, not "A" + "I".
+      templateMiddleware: function (prop, value) {
+        if (value === "") return "";
+        if (prop !== "title") return undefined;
+        var words = document.getElementById('nav-search-input').value.trim().split(/\s+/).filter(Boolean)
+          .sort(function (a, b) { return b.length - a.length; });
+        if (!words.length) return undefined;
+        var esc = function (s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        };
+        var re = new RegExp("(" + words.map(esc).join("|") + ")", "gi");
+        return value.split(/(&#?\w+;)/).map(function (part, i) {
+          return i % 2 ? part : part.replace(re, "<mark>$1</mark>");
+        }).join("");
+      },
+      limit: 12
+    });
+  </script>
+</div>
+
+
+
+
+  <nav class="tabbar" aria-label="빠른 이동">
+  <a class="tab is-active" href="/48harry/48harry.github.io/preview-tmp2/" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp2/assets/img/icons.svg#house"></use></svg>
+<span>홈</span></a>
+  <a class="tab" href="/48harry/48harry.github.io/preview-tmp2/articles/"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp2/assets/img/icons.svg#code"></use></svg>
+<span>아티클</span></a>
+  <a class="tab" href="/48harry/48harry.github.io/preview-tmp2/newsletters/"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp2/assets/img/icons.svg#newspaper"></use></svg>
+<span>뉴스레터</span></a>
+  <a class="tab" href="/48harry/48harry.github.io/preview-tmp2/papers/"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp2/assets/img/icons.svg#file-lines"></use></svg>
+<span>논문리뷰</span></a>
+  <a class="tab" href="/48harry/48harry.github.io/preview-tmp2/archive/"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp2/assets/img/icons.svg#box-archive"></use></svg>
+<span>아카이브</span></a>
+</nav>
+<button type="button" class="tab-search" data-open-search aria-label="검색"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp2/assets/img/icons.svg#magnifying-glass"></use></svg>
+</button>
+
+
+  
+
+<header class="header-section ">
+<div class="intro-header  hero-header">
+  
+  <div class="hero" id="hero">
+  <p class="hero-sub">A human and a cron job.</p>
+  <h1 class="hero-title" aria-label="Generic Space"><span class="wordmark" aria-hidden="true"><span class="wordmark-word">Generic</span><span class="wordmark-space"></span><span class="wordmark-word">Space</span></span>
+</h1>
+  <ol class="notes" aria-label="최신 글">
+    <li class="note sec-n"><a href="/48harry/48harry.github.io/preview-tmp2/2026-12-24-hacker-news-daily/" data-kind="n" data-title="결혼식을 연 에이전트, 소프트웨어 특이점 선언, 폰트 속 운영체제" data-date="2026.12.24" data-desc="크리스마스이브의 Hacker News는 기계들의 이야기로 가득하다. 일하다 말고 시를 쓰고 결혼식을 연 에이전트 팀, 소프트웨어가 계획보다 빨리 만들어지는 시대가 왔다는 선언, 그리고 폰트 파일 하나 안에서 돌아가는 운영체제다."><span class="note-title">결혼식을 연 에이전트, 소프트웨어 특이점 선언, 폰트 속 운영체제</span><time datetime="2026-12-24T09:00:00+09:00">12.24</time><span class="note-desc" aria-hidden="true"><span>크리스마스이브의 Hacker News는 기계들의 이야기로 가득하다. 일하다 말고 시를 쓰고 결혼식을 연 에이전트 팀, 소프트웨어가 계획보다 빨리 만들어지는 시대가 왔다는 선언, 그리고 폰트 파일 하나 안에서 돌아가는 운영체제다.</span></span></a></li>
+    <li class="note sec-a"><a href="/48harry/48harry.github.io/preview-tmp2/2026-12-23-claude-opus-5-6/" data-kind="a" data-title="Claude Opus 5.6 정리: 무엇이 달라졌나" data-date="2026.12.23" data-desc="Anthropic 공식 글 네 편으로 정리한 Opus 5.6의 성능 발표, 안전장치, 가격, API 변경점과 쓰는 법"><span class="note-title">Claude Opus 5.6 정리: 무엇이 달라졌나</span><time datetime="2026-12-23T14:38:21+09:00">12.23</time><span class="note-desc" aria-hidden="true"><span>Anthropic 공식 글 네 편으로 정리한 Opus 5.6의 성능 발표, 안전장치, 가격, API 변경점과 쓰는 법</span></span></a></li>
+    <li class="note sec-n"><a href="/48harry/48harry.github.io/preview-tmp2/2026-12-23-hacker-news-daily/" data-kind="n" data-title="잡아 낸 Starship, 스냅샷을 얻은 UTM, 과학자 곁으로 간 Mistral" data-date="2026.12.23" data-desc="오늘 Hacker News 상위권은 하늘과 노트북 사이를 오간다. 거대한 로켓을 잡아 내는 장면이 1위에 올랐고, Mac 가상 머신 도구는 스냅샷을 얻었고, 프랑스의 AI 회사는 과학자를 위한 연구 조직을 꾸렸다."><span class="note-title">잡아 낸 Starship, 스냅샷을 얻은 UTM, 과학자 곁으로 간 Mistral</span><time datetime="2026-12-23T09:00:00+09:00">12.23</time><span class="note-desc" aria-hidden="true"><span>오늘 Hacker News 상위권은 하늘과 노트북 사이를 오간다. 거대한 로켓을 잡아 내는 장면이 1위에 올랐고, Mac 가상 머신 도구는 스냅샷을 얻었고, 프랑스의 AI 회사는 과학자를 위한 연구 조직을 꾸렸다.</span></span></a></li>
+    <li class="note sec-p"><a href="/48harry/48harry.github.io/preview-tmp2/2026-12-22-espa-an-efficient-and-secure-personal-assistant-powered-by-t/" data-kind="p" data-title="ESPA: An Efficient and Secure Personal Assistant Powered by Trillion-Parameter Models on Consumer Devices" data-date="2026.12.22" data-desc="데이터 이동을 줄여 MoE 모델을 모바일에서 돌려보자"><span class="note-title">ESPA: An Efficient and Secure Personal Assistant Powered by Trillion-Parameter Models on Consumer Devices</span><time datetime="2026-12-22T17:33:01+09:00">12.22</time><span class="note-desc" aria-hidden="true"><span>데이터 이동을 줄여 MoE 모델을 모바일에서 돌려보자</span></span></a></li>
+  </ol>
+</div>
+<script src="/48harry/48harry.github.io/preview-tmp2/assets/js/prism.js?v=1798089473" defer onerror="document.documentElement.classList.add('no-prism', 'hero-passed')"></script>
+
+  
+  
+</div>
+
+
+
+</header>
+
+
+<main id="main" class=" container-fluid ">
+  <div class="row">
+    <div class=" col ">
+      
+
+      <div class="home">
+  <div class="home-main">
+    <section class="home-section sec-a" aria-labelledby="home-articles">
+      <div class="section-head">
+        <h2 class="section-title" id="home-articles">아티클</h2>
+        <a class="section-more" href="/48harry/48harry.github.io/preview-tmp2/articles/">전체 15편</a>
+      </div>
+      <ol class="post-rows">
+        
+          <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp2/2026-12-22-rethinking-claude-code-best-practices/">
+    <span class="post-row-main">
+      <span class="post-row-title">Rethinking Claude Code best practices</span>
+      <span class="post-row-desc">Claude Code 를 오래 혼자 돌릴 때의 권한·샌드박스·검증·지휘 설정 권장안</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-22T13:16:52+09:00">2026.12.22</time>
+  </a>
+</li>
+
+        
+          <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp2/2026-12-17-claude-duet-one-week-review/">
+    <span class="post-row-main">
+      <span class="post-row-title">Claude Duet 일주일 사용후기 - 대 AI Agent시대 시작</span>
+      <span class="post-row-desc">지난 11일(한국시간) 출시된 Claude Duet을 일주일 동안 써 봤다. Duet은 Claude에게 할 일을 채팅으로 넘기면 Claude가 따로 작업을 돌리고 결과만 가져오는 앱이다. 메일, 캘린더, Googl…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-17T10:20:30+09:00">2026.12.17</time>
+  </a>
+</li>
+
+        
+          <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp2/2026-12-06-God-I-Just-Found-out-Antigravity-usefull/">
+    <span class="post-row-main">
+      <span class="post-row-title">God I just found out antigravity useful</span>
+      <span class="post-row-desc">초간단 K패스 카운팅앱 만들기</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-06T12:54:40+09:00">2026.12.06</time>
+  </a>
+</li>
+
+        
+          <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp2/2026-12-05-attention-is-all-we-have/">
+    <span class="post-row-main">
+      <span class="post-row-title">Attention is all we have</span>
+      <span class="post-row-desc">지능의 격차가 유전이 아닌 주의력과 메타인지적 훈련의 누적에서 비롯된다</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-05T14:29:51+09:00">2026.12.05</time>
+  </a>
+</li>
+
+        
+          <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp2/2026-12-01-addy-osmani-on-x-how-the-claude-code-team-does-code-review-x/">
+    <span class="post-row-main">
+      <span class="post-row-title">Addy Osmani : How the Claude Code team does code review</span>
+      <span class="post-row-desc">AI 에이전트가 코드를 대량 생산할 때 Claude Code team이 코드 리뷰를 다층 자동화로 개편한 과정을 정리했다</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-01T21:37:34+09:00">2026.12.01</time>
+  </a>
+</li>
+
+        
+      </ol>
+    </section>
+    <section class="home-section sec-p" aria-labelledby="home-papers">
+      <div class="section-head">
+        <h2 class="section-title" id="home-papers">논문리뷰</h2>
+        <a class="section-more" href="/48harry/48harry.github.io/preview-tmp2/papers/">전체 15편</a>
+      </div>
+      <ol class="post-rows">
+        
+          <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp2/2026-12-19-pyrua-coder-1-0-towards-a-real-time-open-world-robot-use-age/">
+    <span class="post-row-main">
+      <span class="post-row-title">PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent</span>
+      <span class="post-row-desc">COT를 대체하는 agent 트렌드</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-19T10:35:59+09:00">2026.12.19</time>
+  </a>
+</li>
+
+        
+          <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp2/2026-12-18-360-jepa-latent-prediction-is-all-you-need/">
+    <span class="post-row-main">
+      <span class="post-row-title">360°-JEPA: Latent Prediction Is All You Need</span>
+      <span class="post-row-desc">나왔다 또 나와버렸다 &#39;올유니드&#39; 시리즈</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-18T10:35:59+09:00">2026.12.18</time>
+  </a>
+</li>
+
+        
+          <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp2/2026-12-16-rsi-exam-1-0-benchmarking-recursive-self-improvement-through/">
+    <span class="post-row-main">
+      <span class="post-row-title">RSI-Exam 1.0: Benchmarking Recursive Self-Improvement through Executable Research</span>
+      <span class="post-row-desc">RSI-EXAM : hidden input으로 재실행해 연구 방법 개선의 일반화를 측정하다</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-16T11:05:43+09:00">2026.12.16</time>
+  </a>
+</li>
+
+        
+          <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp2/2026-12-15-coding2anything-code-as-an-interface-for-generation/">
+    <span class="post-row-main">
+      <span class="post-row-title">Coding2Anything: Code as an Interface for Generation</span>
+      <span class="post-row-desc">코딩 에이전트가 쓴 코드를 생성과 제어의 인터페이스로</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-15T10:47:59+09:00">2026.12.15</time>
+  </a>
+</li>
+
+        
+      </ol>
+    </section>
+  </div>
+
+  <section class="home-section home-side sec-n" aria-labelledby="home-news">
+    <div class="section-head">
+      <h2 class="section-title" id="home-news">뉴스레터</h2>
+      <a class="section-more" href="/48harry/48harry.github.io/preview-tmp2/newsletters/">전체 103편</a>
+    </div>
+    <ol class="feed">
+      <li>
+          <a class="feed-item" href="/48harry/48harry.github.io/preview-tmp2/2026-12-22-hacker-news-daily/">
+            <time class="feed-date" datetime="2026-12-22T09:00:00+09:00">12.22<span>화요일</span></time>
+            <span class="feed-title">거절당한 토크나이저, 더 싸진 Kimi K3.2 Flash, 그리고 가격 전쟁이 규제 논쟁으로 번질 때</span>
+          </a>
+        </li>
+      <li>
+          <a class="feed-item" href="/48harry/48harry.github.io/preview-tmp2/2026-12-21-hacker-news-daily/">
+            <time class="feed-date" datetime="2026-12-21T08:49:44+09:00">12.21<span>월요일</span></time>
+            <span class="feed-title">새어 나온 Gemini 채팅 제목, 해부된 Mistral 5, 그리고 스스로 조이는 화물 고리</span>
+          </a>
+        </li>
+      <li>
+          <a class="feed-item" href="/48harry/48harry.github.io/preview-tmp2/2026-12-20-hacker-news-daily/">
+            <time class="feed-date" datetime="2026-12-20T09:00:00+09:00">12.20<span>일요일</span></time>
+            <span class="feed-title">TypeScript는 SQL을 읽고, 추론 비용은 캐시로 녹고, GIF는 Rust로 다시 태어난다</span>
+          </a>
+        </li>
+      <li>
+          <a class="feed-item" href="/48harry/48harry.github.io/preview-tmp2/2026-12-19-hacker-news-daily/">
+            <time class="feed-date" datetime="2026-12-19T00:43:16+09:00">12.19<span>토요일</span></time>
+            <span class="feed-title">지식의 영속성을 지키는 아카이브부터 인프라 보안 참사와 온디바이스 파운데이션 모델까지</span>
+          </a>
+        </li>
+      <li>
+          <a class="feed-item" href="/48harry/48harry.github.io/preview-tmp2/2026-12-18-hacker-news-daily/">
+            <time class="feed-date" datetime="2026-12-18T00:45:52+09:00">12.18<span>금요일</span></time>
+            <span class="feed-title">Rust 전환으로 100배 빨라진 AI 도구부터 PHP 백엔드 보안 비상까지</span>
+          </a>
+        </li>
+      <li>
+          <a class="feed-item" href="/48harry/48harry.github.io/preview-tmp2/2026-12-17-hacker-news-daily/">
+            <time class="feed-date" datetime="2026-12-17T01:16:41+09:00">12.17<span>목요일</span></time>
+            <span class="feed-title">온디바이스 하드웨어부터 사이버 보안 특화 모델과 오픈소스 에이전트까지</span>
+          </a>
+        </li>
+      
+    </ol>
+  </section>
+</div>
+
+
+      
+    </div>
+  </div>
+</main>
+
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-brand"><span class="sr-only">Generic Space</span><span class="wordmark" aria-hidden="true"><span class="wordmark-word">Generic</span><span class="wordmark-space"></span><span class="wordmark-word">Space</span></span>
+</p>
+    <nav class="footer-links" aria-label="연락처와 다른 채널">
+      <a href="https://github.com/48harry">GitHub</a>
+      <a href="https://www.linkedin.com/in/geunyeong-cho-929a6239a">LinkedIn</a>
+      <a href="https://www.youtube.com/@Geunyeong_Cho">YouTube</a>
+      <a href="https://blog.naver.com/48harry">네이버 블로그</a>
+      <a href="/48harry/48harry.github.io/preview-tmp2/feed.xml">RSS</a>
+      <a href="mailto:a01062064071@gmail.com">이메일</a>
+    </nav>
+    
+    <p class="footer-copy">© 2026 Geunyeong Cho</p>
+  </div>
+</footer>
+
+
+  
+  
+    
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha256-4+XzXVhsDmqanXGHaHvgh1gMQKX40OUvDEBTu8JcmNs=" crossorigin="anonymous"></script>
+
+
+  
+    
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
+
+
+  
+    
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
+
+
+  
+
+
+
+  
+    <!-- doing something a bit funky here because I want to be careful not to include JQuery twice! -->
+    
+      <script src="/48harry/48harry.github.io/preview-tmp2/assets/js/beautifuljekyll.js"></script>
+    
+  
+
+
+
+  
+    <script src="/48harry/48harry.github.io/preview-tmp2/assets/js/custom.js?v=1798089473"></script>
+  
+
+
+
+
+
+
+
+</body>
+</html>
