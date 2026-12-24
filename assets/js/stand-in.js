@@ -1,8 +1,8 @@
 // 미리보기 전용: WebGL이 없는 브라우저에서 prism.js의 배치를 진짜로 돌려 본다. 배경만 가짜 그라데이션이다.
 (function () {
   const Q = new URLSearchParams(location.search), slow = +(Q.get("slow") || 1);
-  localStorage.setItem("perf", Q.get("perf") || "full");
-  if (Q.get("theme")) localStorage.setItem("theme", Q.get("theme"));
+  const get = Storage.prototype.getItem;
+  Storage.prototype.getItem = function (k) { return k === "perf" ? Q.get("perf") || "full" : k === "theme" && Q.get("theme") ? Q.get("theme") : get.call(this, k); };
   const real = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind) {
     if (kind !== "webgl") return real.apply(this, arguments);
@@ -46,7 +46,7 @@
     const sheet = document.querySelector(".prism-card.is-open"), intro = sheet && sheet.querySelector(".prism-intro");
     if (intro) {
       const s = sheet.getBoundingClientRect(), o = op(intro, document.body);
-      if (o >= .02) Array.from(intro.children).forEach(el => { const r = el.getBoundingClientRect(), px = r.bottom - s.bottom; if (r.height && px > .5) note("카드 글", o, Math.min(px, r.height), el.tagName); });
+      if (o >= .02) Array.from(intro.children).forEach(el => { const r = el.getBoundingClientRect(), px = Math.max(r.bottom - s.bottom, el.tagName === "P" ? r.right - s.right : 0); if (r.height && px > .5) note("카드 글", o, Math.min(px, r.height), el.tagName); });
     }
     document.title = (Object.keys(log).length ? "잘림 " + Object.keys(log).length : "잘림 없음") + " · " + frames + "프레임 · " + phase;
   }

@@ -930,7 +930,7 @@
         sheet.style.height = Math.max(1, s.h.x) + "px";
         sheet.style.borderRadius = Math.max(0, s.r.x) + "px";
         sheet.style.transform = "translate(" + s.x.x + "px," + s.y.x + "px)";
-        intro.style.opacity = close.style.opacity = Math.max(0, (o - .35) / .65);
+        intro.style.opacity = close.style.opacity = Math.max(0, (o - .5) / .5);
       }
     };
   }
