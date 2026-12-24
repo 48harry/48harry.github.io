@@ -17,8 +17,8 @@
 {% endif %}
 
 {%- comment -%}
-  섹션 페이지(_data/sections.yml에 주소가 있는 페이지)는 포스터로 시작한다: 섹션 색 위에 이름을 크게.
-  `kind`가 없는 섹션은 잉크색.
+  섹션 페이지(_data/sections.yml에 주소가 있는 페이지)는 포스터로 시작한다: 이름을 크게, 그 아래로 프리즘의
+  결이 흐르고 결 한 겹이 글 하나다 (poster-folds.html, 그림과 움직임은 assets/js/prism.js).
 {%- endcomment -%}
 {%- assign poster = false -%}
 {%- if include.type == "page" and page.title -%}
@@ -29,15 +29,15 @@
 {%- endif -%}
 
 <header class="header-section {% if page.cover-img %}has-img{% endif %}">
-<div class="intro-header {% if page.cover-img %} big-img {% endif %}{% if page.hero %} hero-header{% endif %}{% if poster %} poster{% if section.kind %} sec-{{ section.kind }}{% endif %}{% endif %}">
+<div class="intro-header {% if page.cover-img %} big-img {% endif %}{% if page.hero %} hero-header{% endif %}{% if poster %} poster{% if section.kind %} sec-{{ section.kind }}{% endif %}{% endif %}"{% if section.kind %} data-kind="{{ section.kind }}"{% endif %}>
   {% if page.hero %}
   {% include hero.html %}
   {% elsif page.hide-title %}
   {% elsif poster %}
-  <div class="poster-in">
-    {% if page.subtitle %}<p class="poster-sub">{{ page.subtitle | strip_html }}</p>{% endif %}
-    <h1 class="poster-title">{{ page.title | strip_html }}</h1>
-  </div>
+  <h1 class="poster-title">{{ page.title | strip_html }}</h1>
+  {% if page.subtitle %}<p class="poster-sub">{{ page.subtitle | strip_html }}</p>{% endif %}
+  {% include poster-folds.html %}
+  <script src="{{ '/assets/js/prism.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer onerror="document.documentElement.classList.add('no-prism')"></script>
   {% elsif page.cover-img or page.title %}
   <div class="container-md">
     <div class="row">

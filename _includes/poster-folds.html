@@ -1,0 +1,55 @@
+{%- comment -%}
+  섹션 페이지 머리의 결: 한 겹이 링크 하나다 (section_key와 section은 header.html이 post-section.html로 정한다).
+    섹션          최신 글. 뉴스레터는 바로 아래 달력이 첫 화면에 보이도록 세 겹만
+    BDAI          최신 주차부터, 제목 대신 그 주의 주제
+    아카이브      모든 글에서 최신 글. 결마다 글 종류의 색
+    태그          글이 많은 태그부터, 이 페이지의 그 묶음으로 간다
+  아티클과 논문리뷰의 아래 목록은 여기 나온 글 다음부터 이어진다 (_data/sections.yml의 folds).
+  fold-title은 결 위에 쓰는 짧은 이름, data-title은 펼쳤을 때의 제목.
+{%- endcomment -%}
+{%- assign _page_key = section_key -%}
+{%- assign _page_kind = section.kind -%}
+{%- assign _count = section.folds | default: 6 -%}
+{%- if _page_key == "tags" -%}
+  {%- include topic-tags.html -%}
+  {%- if tag_keys.size < _count -%}{%- assign _count = tag_keys.size -%}{%- endif -%}
+  {%- assign _kinds = "a,n,p,b" | split: "," %}
+  <ol class="folds" style="--n:{{ _count }}">
+  {%- for key in tag_keys limit: _count -%}
+    {%- assign _parts = key | split: "#" -%}
+    {%- assign _tag = _parts[1] -%}
+    {%- assign _k = forloop.index0 | modulo: 4 %}
+    <li><a class="fold-link" href="#{{ _tag | slugify }}" data-kind="{{ _kinds[_k] }}" data-title="{% include tag-label.html tag=_tag %}"><span class="fold-date">{{ _parts[0] | minus: 10000 }}편</span> <span class="fold-title">{% include tag-label.html tag=_tag %}</span></a></li>
+  {%- endfor %}
+  </ol>
+{%- else -%}
+  {%- if _page_key == "archive" -%}{%- assign _fold_posts = site.posts -%}
+  {%- elsif _page_key == "news" -%}{%- assign _fold_posts = site.categories.News -%}
+  {%- elsif _page_key == "bdai" or _page_key == "paper-review" -%}{%- assign _fold_posts = site.tags[_page_key] | sort: "date" | reverse -%}
+  {%- else -%}
+    {%- assign _fold_posts = "" | split: "" -%}
+    {%- for post in site.posts -%}
+      {%- include post-section.html post=post -%}
+      {%- if section_key == _page_key -%}{%- assign _fold_posts = _fold_posts | push: post -%}{%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- if _fold_posts.size < _count -%}{%- assign _count = _fold_posts.size -%}{%- endif %}
+  <ol class="folds" style="--n:{{ _count }}">
+  {%- for post in _fold_posts limit: _count -%}
+    {%- include post-section.html post=post -%}
+    {%- assign _full = post.title | strip_html | strip -%}
+    {%- assign _short = _full -%}
+    {%- assign _label = post.date | date: "%m.%d" -%}
+    {%- if section_key == "news" and post.keywords.size > 0 -%}
+      {%- capture _short -%}{%- for _w in post.keywords limit: 3 -%}{{ _w }}{% unless forloop.last %}, {% endunless %}{%- endfor -%}{%- endcapture -%}
+    {%- elsif _page_key == "bdai" and post.subtitle -%}
+      {%- assign _short = post.subtitle | strip_html | strip -%}
+      {%- capture _label -%}{{ _fold_posts.size | minus: forloop.index0 }}주차{%- endcapture -%}
+    {%- endif -%}
+    {%- capture _desc -%}{% include excerpt.html post=post length=140 %}{%- endcapture %}
+    <li><a class="fold-link" href="{{ post.url | relative_url }}" data-kind="{{ section.kind }}" data-title="{{ _full | escape_once }}" data-date="{{ post.date | date: "%Y.%m.%d" }}" data-desc="{{ _desc | escape }}"><time class="fold-date" datetime="{{ post.date | date_to_xmlschema }}">{{ _label }}</time> <span class="fold-title">{{ _short | escape_once }}</span></a></li>
+  {%- endfor %}
+  </ol>
+{%- endif -%}
+{%- comment -%} 글마다 바뀐 section을 이 페이지의 것으로 되돌린다 {%- endcomment -%}
+{%- include post-section.html -%}

@@ -1454,7 +1454,8 @@
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target.closest && e.target.closest("a[href]");
       if (!a || a.origin !== location.origin || a.target === "_blank") return;
-      const t = a.querySelector(TITLE);
+      // the 읽기 button of a post opened from the prism (prism.js) sits beside its title, not around it
+      const t = a.classList.contains("prism-go") ? a.parentNode.querySelector(".prism-title") : a.querySelector(TITLE);
       if (!t) return;
       document.querySelectorAll(".is-morphing").forEach(function (el) {
         el.classList.remove("is-morphing");

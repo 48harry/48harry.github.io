@@ -1,68 +1,23 @@
 {%- comment -%}
-  Home hero, a poster: the newsletter's keywords, day by day, fill the screen as a wall, and the
-  wordmark sits across the bottom, edge to edge. hero.js builds the wall from the JSON below: a lens
-  that brings the words to full ink and lights the one under the pointer, a ring of ink that goes out
-  from the wordmark's ␣ on load and with the space bar, and the scroll that pulls the two words apart.
-  Without JS it is the wordmark and the line on the plain canvas.
-  Corpus: the 90 newest posts. Newsletter issues give their `keywords` (front matter), each with the
-  id of the first item (### heading and what follows it) that mentions it, so a keyword links
-  straight to that item; an issue without keywords gives the start of each item's heading. A paper
-  review gives the paper's short name (what its title has before the colon), so fifteen long titles
-  don't crowd the keywords out. Other posts give their title.
-  If hero.js can't load, its onerror hands the navbar its wordmark back (it waits for .hero-passed).
+  홈의 첫 화면(잠금 화면): 워드마크의 끝이 프리즘의 결 뒤로 들어가고, 최신 글 네 편이 알림처럼 쌓인다.
+  그림과 움직임은 assets/js/prism.js가 얹는다. 여기 있는 것은 전부 진짜 링크라, 자바스크립트가 없으면
+  워드마크와 최신 글 목록으로 보인다. data-desc는 알림을 눌렀을 때 카드에 쓰는 소개.
+  prism.js를 못 받으면 onerror가 목록으로 되돌리고 바의 워드마크도 켠다 (.hero-passed를 기다린다).
 {%- endcomment -%}
 <div class="hero" id="hero">
-  <div class="hero-wall" aria-hidden="true"></div>
-  <div class="hero-inner">
-    <p class="hero-sub">A human and a cron job.</p>
-    <h1 class="hero-title" aria-label="{{ site.title }}">{% include wordmark.html %}</h1>
-  </div>
+  <p class="hero-sub">A human and a cron job.</p>
+  <h1 class="hero-title" aria-label="{{ site.title }}">{% include wordmark.html %}</h1>
+  <ol class="notes" aria-label="최신 글">
+  {%- assign _left = 4 -%}
+  {%- for post in site.posts -%}
+    {%- include post-section.html post=post -%}
+    {%- comment -%} 하위 카테고리(BDAI)는 홈에 나오지 않는다 {%- endcomment -%}
+    {%- if section.parent -%}{%- continue -%}{%- endif -%}
+    {%- capture _desc -%}{% include excerpt.html post=post length=160 %}{%- endcapture %}
+    <li class="note"><a href="{{ post.url | relative_url }}" data-kind="{{ section.kind }}" data-title="{{ post.title | strip_html | strip | escape_once }}" data-date="{{ post.date | date: "%Y.%m.%d" }}" data-desc="{{ _desc | escape }}"><span class="note-title">{{ post.title | strip_html | strip | escape_once }}</span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}</time></a></li>
+    {%- assign _left = _left | minus: 1 -%}
+    {%- if _left == 0 -%}{%- break -%}{%- endif -%}
+  {%- endfor %}
+  </ol>
 </div>
-{%- assign _sep = "" %}
-<script type="application/json" id="hero-corpus">[
-{%- for post in site.posts limit: 90 -%}
-  {%- include post-section.html post=post -%}
-  {%- comment -%} sub-categories (BDAI) stay off the home page {%- endcomment -%}
-  {%- if section.parent -%}{%- continue -%}{%- endif -%}
-  {%- assign _heads = "" | split: "" -%}
-  {%- assign _anchors = "" | split: "" -%}
-  {%- if section_key == "news" -%}
-    {%- comment -%} the items: each one's text (to look keywords up in) and its heading's id {%- endcomment -%}
-    {%- assign _texts = "" | split: "" -%}
-    {%- assign _ids = "" | split: "" -%}
-    {%- assign _starts = "" | split: "" -%}
-    {%- assign _parts = post.content | split: "<h3" -%}
-    {%- for _p in _parts offset: 1 -%}
-      {%- assign _text = _p | prepend: "<h3" | strip_html -%}
-      {%- assign _tag = _p | split: ">" | first -%}
-      {%- assign _id = "" -%}
-      {%- if _tag contains 'id="' -%}{%- assign _id = _tag | split: 'id="' | last | split: '"' | first -%}{%- endif -%}
-      {%- assign _start = _p | split: "</h3>" | first | prepend: "<h3" | strip_html | remove: "[" | remove: "]" | split: ":" | first | strip | truncatewords: 4, "" -%}
-      {%- assign _texts = _texts | push: _text -%}
-      {%- assign _ids = _ids | push: _id -%}
-      {%- assign _starts = _starts | push: _start -%}
-    {%- endfor -%}
-    {%- assign _kws = post.keywords -%}
-    {%- if _kws == nil or _kws.size == 0 -%}{%- assign _kws = _starts -%}{%- endif -%}
-    {%- for _k in _kws -%}
-      {%- assign _kw = _k | strip -%}
-      {%- if _kw == "" -%}{%- continue -%}{%- endif -%}
-      {%- assign _anchor = "" -%}
-      {%- for _text in _texts -%}
-        {%- if _text contains _kw -%}{%- assign _anchor = _ids[forloop.index0] -%}{%- break -%}{%- endif -%}
-      {%- endfor -%}
-      {%- assign _heads = _heads | push: _kw -%}
-      {%- assign _anchors = _anchors | push: _anchor -%}
-    {%- endfor -%}
-  {%- endif -%}
-  {%- if _heads.size == 0 -%}
-    {%- assign _t = post.title | strip_html | strip -%}
-    {%- if section_key == "paper-review" -%}{%- assign _t = _t | split: ": " | first -%}{%- endif -%}
-    {%- assign _heads = _heads | push: _t -%}
-    {%- assign _anchors = _anchors | push: "" -%}
-  {%- endif -%}
-  {{ _sep }}{"k":"{{ section.kind | default: 'a' }}","u":{{ post.url | relative_url | jsonify }},"h":{{ _heads | jsonify }},"a":{{ _anchors | jsonify }}}
-  {%- assign _sep = "," -%}
-{%- endfor -%}
-]</script>
-<script src="{{ '/assets/js/hero.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer onerror="document.documentElement.classList.add('hero-passed')"></script>
+<script src="{{ '/assets/js/prism.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer onerror="document.documentElement.classList.add('no-prism', 'hero-passed')"></script>

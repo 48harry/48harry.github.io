@@ -1,0 +1,12 @@
+{%- comment -%}
+  Sets tag_keys for the caller (the tags page and its header, poster-folds.html).
+  Topic tags only: the section tags in site.system-tags (newsletter, article, BDAI) are covered
+  by the sections themselves. Sorted by post count: build "10012#name" keys, sort, then reverse.
+{%- endcomment -%}
+{%- capture tag_keys -%}
+  {%- for tag in site.tags -%}
+    {%- if site.system-tags contains tag[0] -%}{%- continue -%}{%- endif -%}
+    {{ tag[1].size | plus: 10000 }}#{{ tag[0] }}|
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign tag_keys = tag_keys | split: "|" | sort | reverse -%}

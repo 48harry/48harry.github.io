@@ -30,9 +30,12 @@ full-width: true
 <nav class="tag-cloud subcats" aria-label="하위 카테고리">{{ subcats }}</nav>
 {% endif %}
 
-<ol class="bill">
-{%- for post in article_posts -%}
+{%- assign shown = site.data.sections.articles.folds | default: 6 -%}
+{%- if article_posts.size > shown %}
+<ol class="bill bill-even">
+{%- for post in article_posts offset: shown -%}
 {%- include bill-row.html post=post -%}
 {%- endfor -%}
 </ol>
+{%- endif %}
 </div>
