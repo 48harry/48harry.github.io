@@ -46,7 +46,7 @@
     const sheet = document.querySelector(".prism-card.is-open"), intro = sheet && sheet.querySelector(".prism-intro");
     if (intro) {
       const s = sheet.getBoundingClientRect(), o = op(intro, document.body);
-      if (o >= .02) Array.from(intro.children).forEach(el => { const r = el.getBoundingClientRect(), px = Math.max(r.bottom - s.bottom, el.tagName === "P" ? r.right - s.right : 0); if (r.height && px > .5) note("카드 글", o, Math.min(px, r.height), el.tagName); });
+      if (o >= .02) Array.from(intro.children).forEach(el => { const r = el.getBoundingClientRect(), px = Math.max(r.bottom - s.bottom, /^(P|H2)$/.test(el.tagName) ? r.right - s.right : 0); if (r.height && px > .5) note("카드 글", o, Math.min(px, r.height), el.tagName); });
     }
     document.title = (Object.keys(log).length ? "잘림 " + Object.keys(log).length : "잘림 없음") + " · " + frames + "프레임 · " + phase;
   }
