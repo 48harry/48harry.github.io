@@ -10,6 +10,8 @@ full-width: true
   Own writing first, in the wide column: the latest articles (BDAI is a sub-category of
   articles and only shows on the articles page), then the latest paper reviews. The automated
   daily newsletter is the narrow dated feed beside them (below them on phones).
+  The posts on the first screen (hero-posts.html) are the newest of all, so they are also the first of
+  their sections: each list skips as many as are up there and goes on with the next one.
 {%- endcomment -%}
 {%- assign sections = site.data.sections -%}
 {%- assign news_posts = site.categories.News -%}
@@ -20,6 +22,16 @@ full-width: true
   {%- if section_key == "articles" -%}{%- assign article_posts = article_posts | push: post -%}
   {%- elsif section_key == "paper-review" -%}{%- assign paper_posts = paper_posts | push: post -%}{%- endif -%}
 {%- endfor -%}
+{%- assign article_skip = 0 -%}
+{%- assign paper_skip = 0 -%}
+{%- assign news_skip = 0 -%}
+{%- include hero-posts.html -%}
+{%- for post in hero_posts -%}
+  {%- include post-section.html post=post -%}
+  {%- if section_key == "articles" -%}{%- assign article_skip = article_skip | plus: 1 -%}
+  {%- elsif section_key == "paper-review" -%}{%- assign paper_skip = paper_skip | plus: 1 -%}
+  {%- elsif section_key == "news" -%}{%- assign news_skip = news_skip | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
 
 <div class="home">
   <div class="home-main">
@@ -29,20 +41,20 @@ full-width: true
         <a class="section-more" href="{{ sections.articles.url | relative_url }}">전체 {{ article_posts.size }}편</a>
       </div>
       <ol class="post-rows">
-        {% for post in article_posts limit: 5 %}
+        {% for post in article_posts offset: article_skip limit: 5 %}
           {% include post-row.html post=post %}
         {% endfor %}
       </ol>
     </section>
 
-    {%- if paper_posts.size > 0 %}
+    {%- if paper_posts.size > paper_skip %}
     <section class="home-section sec-p" aria-labelledby="home-papers">
       <div class="section-head">
         <h2 class="section-title" id="home-papers">{{ sections["paper-review"].name }}</h2>
         <a class="section-more" href="{{ sections["paper-review"].url | relative_url }}">전체 {{ paper_posts.size }}편</a>
       </div>
       <ol class="post-rows">
-        {% for post in paper_posts limit: 4 %}
+        {% for post in paper_posts offset: paper_skip limit: 4 %}
           {% include post-row.html post=post %}
         {% endfor %}
       </ol>
@@ -56,7 +68,7 @@ full-width: true
       <a class="section-more" href="{{ sections.news.url | relative_url }}">전체 {{ news_posts.size }}편</a>
     </div>
     <ol class="feed">
-      {% for post in news_posts limit: 6 %}
+      {% for post in news_posts offset: news_skip limit: 6 %}
         {%- assign wd = post.date | date: "%w" | plus: 0 -%}
         <li>
           <a class="feed-item" href="{{ post.url | relative_url }}">

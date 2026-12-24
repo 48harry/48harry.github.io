@@ -1,6 +1,7 @@
 // 프리즘: 접힌 빛의 결. 홈의 첫 화면(_includes/hero.html)과 섹션 페이지의 머리(_includes/header.html)를 그린다.
 //
-//   홈      제목 끝이 결 뒤로 들어가고, 최신 글은 알림처럼 쌓인다. 알림을 누르거나 끌어올리면 펼쳐지고,
+//   홈      제목 끝이 결 뒤로 들어가고, 최신 글은 알림처럼 쌓인다. 마우스를 올리거나, 누르거나 끌어올리면
+//           펼쳐진다. 올린 알림은 위의 알림을 밀며 소개를 보여 주고 결은 그 글의 섹션 색으로 물든다.
 //           펼친 알림을 누르면 글 소개가 카드로 열린다.
 //   섹션    결 한 겹이 글 하나다. 올리면 그 아래가 물러나며 소개가 보이고, 누르면 그 결이 펼쳐진다.
 //           큰 제목은 스크롤하면 바 안의 자리로 작아진다 (iOS 큰 제목).
@@ -330,15 +331,17 @@
     return { href: a.href, kind: a.dataset.kind, title: a.dataset.title, desc: a.dataset.desc || "", iso: time ? time.dateTime : "", date: a.dataset.date || "" };
   }
 
-  // 마우스를 따라 결이 조금 기운다
+  // 마우스를 따라 결이 조금 기운다. touch면 손가락이 닿은 쪽으로도 기운다
   const point = [new Spring(.25, .7), new Spring(.45, .7)];
-  function followPointer(el) {
-    el.addEventListener("pointermove", function (e) {
-      if (e.pointerType !== "mouse" || calm()) return;
+  function followPointer(el, touch) {
+    function follow(e) {
+      if (e.pointerType !== "mouse" && !touch || calm()) return;
       const r = el.getBoundingClientRect();
       point[0].to((e.clientX - r.left) / r.width);
       point[1].to(1 - (e.clientY - r.top) / r.height);
-    });
+    }
+    el.addEventListener("pointermove", follow);
+    if (touch) el.addEventListener("pointerdown", follow);
   }
 
   /* --- 섹션 페이지: 결마다 글 ------------------------------------------------------ */
@@ -629,13 +632,16 @@
   function lockView(box) {
     const title = box.querySelector(".hero-title"), words = title.querySelectorAll(".wordmark-word"), space = title.querySelector(".wordmark-space");
     const notes = box.querySelector(".notes"), items = Array.from(notes.querySelectorAll(".note")), n = items.length;
+    const links = items.map(function (el) { return el.querySelector("a"); });
     const canvas = make("canvas", "prism-art");
     canvas.setAttribute("aria-hidden", "true");
     box.insertBefore(canvas, box.firstChild);
 
-    let W = 0, H = 0, scene = null, box0 = null, step = 0, held = 0;
+    let W = 0, H = 0, scene = null, box0 = null, tall = 0, step = 0, rooms = [], held = 0;
     const rise = new Spring(calm() ? 1 : 0, 1.25), jolt = new Spring(0, .5, .5), fan = new Spring(0, .5, .84);
     if (!calm()) rise.t = 1;
+    const lift = items.map(function () { return new Spring(0, .38, .95); });
+    const tints = links.map(function (a, i) { return palette(a.dataset.kind, i); });
 
     // 결의 자리를 고른다: 제목의 앞쪽은 다 보이고 끝 글자만 결 뒤로 들어가는 것 가운데 가장 많이 걸치는 것
     function findScene() {
@@ -676,7 +682,14 @@
       H = h;
       scene = findScene();
       box0 = { x: title.offsetLeft, y: title.offsetTop };
-      step = items[0].offsetHeight + 9;
+      links.forEach(function (a) { a.style.height = ""; });
+      tall = items[0].offsetHeight;
+      step = tall + 9;
+      // 소개를 다 보이려면 알림이 더 커져야 하는 만큼 (아래 여백까지)
+      rooms = links.map(function (a) {
+        const desc = a.querySelector(".note-desc");
+        return desc.offsetTop + desc.offsetHeight + parseFloat(getComputedStyle(desc).marginBottom) - tall;
+      });
       kick();
     }
 
@@ -684,7 +697,37 @@
     function spread(on, v) {
       fan.to(on ? 1 : 0, v);
       box.classList.toggle("is-spread", on);
+      if (!on) setHover(-1);
     }
+    // 섹션의 결과 같은 반응: 올린 알림의 소개가 보이고, 결은 한 번 출렁이며 그 글의 색으로 물든다
+    let hover = -1, over = -1, leaving = 0;
+    function setHover(i) {
+      if (i === hover) return;
+      hover = i;
+      lift.forEach(function (s, k) { s.to(k === i ? 1 : 0); });
+      if (i >= 0 && !calm()) { jolt.v += 3; kick(); }
+    }
+    // 마우스가 떠나면 접는다. 알림 사이의 틈을 지날 때는 접히지 않게 조금 기다린다
+    function leave() {
+      clearTimeout(leaving);
+      leaving = setTimeout(function () {
+        if (over < 0 && hover >= 0 && !card.isOpen() && !notes.querySelector(":focus-visible")) spread(false);
+      }, 240);
+    }
+    box.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse" || e.buttons) return;
+      const i = items.indexOf(e.target.closest(".note"));
+      if (i === over) return;
+      over = i;
+      if (i < 0) { leave(); return; }
+      spread(true);
+      setHover(i);
+    });
+    box.addEventListener("pointerleave", function (e) {
+      if (e.pointerType !== "mouse") return;
+      over = -1;
+      leave();
+    });
     onDrag(notes, {
       start: function () { held = fan.x; },
       move: function (dx, dy) {
@@ -699,7 +742,11 @@
       e.preventDefault();
       if (fan.t < .5) spread(true); else card.show(a);
     });
-    notes.addEventListener("focusin", function (e) { if (e.target.matches(":focus-visible")) spread(true); });
+    notes.addEventListener("focusin", function (e) {
+      if (!e.target.matches(":focus-visible")) return;
+      spread(true);
+      setHover(links.indexOf(e.target));
+    });
     // Tab으로 빠져나가면 접는다. 카드를 닫고 초점만 거둘 때(relatedTarget 없음)는 펼친 채로 둔다
     notes.addEventListener("focusout", function (e) { if (e.relatedTarget && !notes.contains(e.relatedTarget) && !card.isOpen()) spread(false); });
     box.addEventListener("click", function (e) { if (!e.target.closest(".notes, .wordmark-space")) spread(false); });
@@ -725,15 +772,19 @@
       kick();
     }
     space.addEventListener("click", pressSpace);
-    followPointer(box);
+    followPointer(box, true);
 
-    const card = cardOver(box);
+    const card = cardOver(box, leave);
 
     return {
       layout: function (again) { layout(again); card.fit(); },
       draw: function () {
         const s = { seed: scene.seed, off: scene.off + (1 - rise.x) * .12 + jolt.x * .06, turn: scene.turn };
-        paint(canvas, W, H, { uBands: 0, uSky: isDark() ? 1 : 0, uSeed: s.seed, uOff: s.off, uTurn: s.turn, uPoint: [point[0].x, point[1].x], uPal: palette("home", 0) });
+        const colors = lift.reduce(function (pal, l, i) {
+          const t = Math.min(1, Math.max(0, l.x));
+          return pal.map(function (c, k) { return mix(c, tints[i][k], t); });
+        }, palette("home", 0));
+        paint(canvas, W, H, { uBands: 0, uSky: isDark() ? 1 : 0, uSeed: s.seed, uOff: s.off, uTurn: s.turn, uPoint: [point[0].x, point[1].x], uPal: colors });
         // 제목을 결의 윗선까지만 남기고 오려 결 뒤로 들어간 것처럼 보이게 한다
         const cut = ["-20% -60%", "120% -60%"];
         for (let k = 40; k >= 0; k--) {
@@ -741,19 +792,24 @@
           cut.push((x * W - box0.x).toFixed(1) + "px " + (y - box0.y).toFixed(1) + "px");
         }
         title.style.clipPath = "polygon(" + cut.join(",") + ")";
-        items.forEach(function (el, i) {
-          const e = fan.x, q = Math.min(1, Math.max(0, e)), shut = i * 9, wide = -(n - 1 - i) * step + 9, k = 1 - i * .055;
-          el.style.transform = "translateY(" + (shut + (wide - shut) * e) + "px) scale(" + (k + (1 - k) * q) + ")";
+        // 맨 아래 알림부터: 소개만큼 커진 알림이 그 위의 알림을 밀어 올린다
+        let up = 0;
+        for (let i = n - 1; i >= 0; i--) {
+          const e = fan.x, q = Math.min(1, Math.max(0, e)), shut = i * 9, wide = -(n - 1 - i) * step + 9, k = 1 - i * .055, el = items[i];
+          const grow = rooms[i] * Math.max(0, lift[i].x) * q;
+          up += grow;
+          links[i].style.height = tall + grow + "px";
+          el.style.transform = "translateY(" + (shut + (wide - shut) * e - up) + "px) scale(" + (k + (1 - k) * q) + ")";
           el.style.opacity = i < 3 ? 1 : Math.max(0, Math.min(1, e * 2.5 - .3));
           el.style.zIndex = n - i;
-        });
+        }
         card.draw();
       }
     };
   }
 
   // 알림이 그 자리에서 커져 카드가 되고, 아래로 끌거나 바깥을 누르면 제자리로 돌아간다
-  function cardOver(box) {
+  function cardOver(box, closed) {
     const dim = make("div", "prism-dim", document.body), sheet = make("div", "prism-card", document.body);
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
@@ -829,6 +885,7 @@
       a.style.visibility = "";
       a.focus({ preventScroll: true });
       if (!a.matches(":focus-visible")) a.blur();
+      closed();
     }
     dim.addEventListener("click", function () { hide(); });
     close.addEventListener("click", function () { hide(); });

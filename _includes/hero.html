@@ -1,22 +1,19 @@
 {%- comment -%}
   홈의 첫 화면(잠금 화면): 워드마크의 끝이 프리즘의 결 뒤로 들어가고, 최신 글 네 편이 알림처럼 쌓인다.
   그림과 움직임은 assets/js/prism.js가 얹는다. 여기 있는 것은 전부 진짜 링크라, 자바스크립트가 없으면
-  워드마크와 최신 글 목록으로 보인다. data-desc는 알림을 눌렀을 때 카드에 쓰는 소개.
+  워드마크와 최신 글 목록으로 보인다. data-desc는 알림을 눌렀을 때 카드에 쓰는 소개이고, note-desc는 같은
+  소개를 알림에 올렸을 때 그 자리에서 보여 준다.
   prism.js를 못 받으면 onerror가 목록으로 되돌리고 바의 워드마크도 켠다 (.hero-passed를 기다린다).
 {%- endcomment -%}
 <div class="hero" id="hero">
   <p class="hero-sub">A human and a cron job.</p>
   <h1 class="hero-title" aria-label="{{ site.title }}">{% include wordmark.html %}</h1>
   <ol class="notes" aria-label="최신 글">
-  {%- assign _left = 4 -%}
-  {%- for post in site.posts -%}
+  {%- include hero-posts.html -%}
+  {%- for post in hero_posts -%}
     {%- include post-section.html post=post -%}
-    {%- comment -%} 하위 카테고리(BDAI)는 홈에 나오지 않는다 {%- endcomment -%}
-    {%- if section.parent -%}{%- continue -%}{%- endif -%}
     {%- capture _desc -%}{% include excerpt.html post=post length=160 %}{%- endcapture %}
-    <li class="note"><a href="{{ post.url | relative_url }}" data-kind="{{ section.kind }}" data-title="{{ post.title | strip_html | strip | escape_once }}" data-date="{{ post.date | date: "%Y.%m.%d" }}" data-desc="{{ _desc | escape }}"><span class="note-title">{{ post.title | strip_html | strip | escape_once }}</span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}</time></a></li>
-    {%- assign _left = _left | minus: 1 -%}
-    {%- if _left == 0 -%}{%- break -%}{%- endif -%}
+    <li class="note sec-{{ section.kind }}"><a href="{{ post.url | relative_url }}" data-kind="{{ section.kind }}" data-title="{{ post.title | strip_html | strip | escape_once }}" data-date="{{ post.date | date: "%Y.%m.%d" }}" data-desc="{{ _desc | escape }}"><span class="note-title">{{ post.title | strip_html | strip | escape_once }}</span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}</time><span class="note-desc" aria-hidden="true"><span>{{ _desc | escape }}</span></span></a></li>
   {%- endfor %}
   </ol>
 </div>

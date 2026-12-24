@@ -9,12 +9,11 @@ full-width: true
 {%- comment -%} site.tags has no "paper-review" key until the first review is published: sort nil would fail the build {%- endcomment -%}
 {%- assign paper_posts = site.tags["paper-review"] -%}
 
-{%- assign shown = site.data.sections["paper-review"].folds | default: 6 -%}
-
-{% if paper_posts and paper_posts.size > shown %}
+{%- comment -%} 그림 벽은 최신 글부터: 머리의 결에는 이름만 있고, 그림은 여기에만 있다 {%- endcomment -%}
+{% if paper_posts %}
 {%- assign paper_posts = paper_posts | sort: "date" | reverse -%}
 <ol class="wide tiles sec-p">
-{%- for post in paper_posts offset: shown -%}
+{%- for post in paper_posts -%}
 {%- include paper-tile.html post=post first=forloop.first -%}
 {%- endfor -%}
 </ol>

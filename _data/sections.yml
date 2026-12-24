@@ -3,8 +3,8 @@
 # kind: the letter the archive heatmap and its badges use for a section's posts.
 # parent: a sub-category. It stays out of the navbar and the home page, is listed on its
 #   parent's page, and lights up the parent in the navbar and tab bar.
-# folds: how many posts the page's header shows, one per fold (default 6). The lists of 아티클 and
-#   논문리뷰 start after them.
+# folds: how many posts the page's header shows, one per fold (default 6). The list of 아티클 starts
+#   after them. 논문리뷰 shows three, so the figure wall below, newest first, reaches the first screen.
 articles:
   name: 아티클
   url: /articles/
@@ -28,6 +28,7 @@ paper-review:
   url: /papers/
   icon: file-lines
   kind: p
+  folds: 3
 archive:
   name: 아카이브
   url: /archive/
