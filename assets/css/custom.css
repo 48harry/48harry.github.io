@@ -2343,6 +2343,7 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.14); z-index: 1; positio
 
 /* 본문: 왼쪽에 섹션 이름을 크게, 오른쪽에 내용 한 장 */
 .about-section { margin: 0 0 clamp(2.5rem, 4vw, 4.5rem); scroll-margin-top: 6rem; }
+.about-section:target::before { content: none; } /* 테마가 넣는 빈칸이 두 칸 배치를 밀어낸다 */
 .about .section-title {
   margin-bottom: 1rem;
   font-size: clamp(2.5rem, 4.6vw, 5.5rem);
