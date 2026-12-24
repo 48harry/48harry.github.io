@@ -1,6 +1,6 @@
 ---
 layout: post
-title: God I just found out antigravity usefull
+title: God I just found out antigravity useful
 subtitle:
 description: 초간단 K패스 카운팅앱 만들기
 tags:

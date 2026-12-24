@@ -1,0 +1,48 @@
+{%- comment -%}
+  논문리뷰 그림 벽의 타일 하나. 그림은 리뷰 본문에서 assets/img/papers/ 아래 이미지를 순서대로 가져온다:
+  첫 그림이 보이고, 포인터를 가로로 움직이면 나머지로 넘어간다(custom.js의 initTiles, 처음 올렸을 때 받는다).
+  scripts/paper_tiles.py가 만든 축소본(<그림 파일>.webp)이 있으면 원본 대신 그것을 쓴다.
+  그림이 없는 리뷰는 섹션 색 판에 논문의 짧은 이름을 쓴다.
+  --w는 이름에서 가장 긴 단어의 글자 수: CSS가 이름 크기를 칸에 맞추는 데 쓴다.
+{%- endcomment -%}
+{%- assign _tp = include.post -%}
+{%- assign _figs = "" | split: "" -%}
+{%- assign _parts = _tp.content | split: 'src="/assets/img/papers/' -%}
+{%- assign _files = site.static_files | map: "path" -%}
+{%- for _part in _parts offset: 1 -%}
+  {%- assign _fig = _part | split: '"' | first | prepend: "/assets/img/papers/" -%}
+  {%- assign _small = _fig | append: ".webp" -%}
+  {%- if _files contains _small -%}{%- assign _fig = _small -%}{%- endif -%}
+  {%- unless _figs contains _fig -%}{%- assign _figs = _figs | push: _fig -%}{%- endunless -%}
+{%- endfor -%}
+{%- assign _full = _tp.title | strip_html | strip -%}
+{%- assign _name = _full | split: ": " | first -%}
+{%- assign _rest = _full | remove_first: _name | remove_first: ": " -%}
+{%- assign _w = 4 -%}
+{%- assign _words = _name | replace: "-", "- " | split: " " -%}
+{%- for _word in _words -%}{%- if _word.size > _w -%}{%- assign _w = _word.size -%}{%- endif -%}{%- endfor -%}
+{%- capture _tile_desc -%}{% include excerpt.html post=_tp length=120 %}{%- endcapture -%}
+<li class="tile" style="--w:{{ _w }}">
+  <a class="tile-link" href="{{ _tp.url | relative_url }}">
+    {%- if _figs.size > 0 %}
+    <span class="tile-figs">
+      {%- for _fig in _figs %}
+      <img alt="" decoding="async" {% if forloop.first %}class="is-on" {% if include.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} src{% else %}data-src{% endif %}="{{ _fig | relative_url }}">
+      {%- endfor -%}
+      {%- if _figs.size > 1 %}
+      <span class="tile-ticks" aria-hidden="true">{% for _fig in _figs %}<i{% if forloop.first %} class="is-on"{% endif %}></i>{% endfor %}</span>
+      {%- endif %}
+    </span>
+    {%- else %}
+    <span class="tile-figs tile-blank" aria-hidden="true">{{ _name | escape_once }}</span>
+    {%- endif %}
+    <span class="tile-text">
+      <span class="tile-name">{{ _name | escape_once }}</span>
+      {%- if _rest != "" %}
+      <span class="tile-rest">{{ _rest | escape_once }}</span>
+      {%- endif %}
+      <span class="tile-desc">{{ _tile_desc | escape }}</span>
+      <time class="tile-date" datetime="{{ _tp.date | date_to_xmlschema }}">{{ _tp.date | date: "%Y.%m.%d" }}</time>
+    </span>
+  </a>
+</li>

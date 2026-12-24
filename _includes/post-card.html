@@ -1,6 +1,6 @@
 {%- comment -%}
-  The larger item for a single featured post: the latest article on 아티클. Lists of posts use
-  post-row.html.
+  A post as a card, for the theme's `home` layout. Lists of posts use post-row.html, the section
+  pages bill-row.html (아티클, BDAI) and paper-tile.html (논문리뷰).
     level=  heading level of the title (default 2; 3 under a section heading)
 {%- endcomment -%}
 {%- assign p = include.post -%}
@@ -8,7 +8,7 @@
 {%- assign card_chars = p.content | strip_html | strip_newlines | size -%}
 {%- assign card_mins = card_chars | divided_by: 500 | plus: 1 -%}
 {%- capture card_excerpt -%}{% include excerpt.html post=p length=180 %}{%- endcapture -%}
-<article class="post-preview{% if include.featured %} is-featured{% endif %}">
+<article class="post-preview">
   <a class="card-link" href="{{ p.url | relative_url }}">
     <h{{ card_level }} class="post-title">{{ p.title | strip_html }}</h{{ card_level }}>
     {% if p.subtitle and p.subtitle != "" %}

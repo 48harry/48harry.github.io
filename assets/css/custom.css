@@ -35,6 +35,8 @@
   --surface-3: #E8E8ED;
   --text-col: #1D1D1F;
   --heading-col: #1D1D1F;
+  /* 진주색 면 위의 글자: 테마와 상관없이 */
+  --ink: #1D1D1F;
   /* secondary text: 5.1:1 on paper, 4.7:1 on the canvas */
   --mid-col: #6E6E73;
   --border: rgba(0, 0, 0, 0.09);
@@ -70,6 +72,8 @@
   --sat: #0066CC;
   /* text inset inside paper; headings on the canvas line up with it */
   --inset: 1.25rem;
+  /* 화면 끝까지 쓰는 것들(홈 히어로, 포스터, 넓은 페이지)의 좌우 여백 */
+  --edge: clamp(1rem, 3.2vw, 3rem);
   --r-lg: 1.75rem;
   --r-md: 1.25rem;
   --r-sm: .75rem;
@@ -81,6 +85,7 @@
   --lg-filter: blur(16px) saturate(180%);
   --lg-pop: rgba(255, 255, 255, 0.86);
   --lg-pop-filter: blur(28px) saturate(180%);
+  --lg-note: rgba(255, 255, 255, 0.72);
   --lg-rim: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .45) 20%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, .55));
   --lg-inner: inset 0 1px 0 rgba(255, 255, 255, .75);
   --lg-drop: 0 0 0 .5px rgba(0, 0, 0, .07), 0 8px 24px -8px rgba(0, 0, 0, .2);
@@ -112,6 +117,7 @@
   --lg-filter: blur(16px) saturate(160%);
   --lg-pop: rgba(36, 36, 38, 0.88);
   --lg-pop-filter: blur(28px) saturate(160%);
+  --lg-note: rgba(28, 28, 30, 0.86);
   --lg-rim: linear-gradient(135deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, .1) 20%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, .16));
   --lg-inner: inset 0 1px 0 rgba(255, 255, 255, .1);
   --lg-drop: 0 0 0 .5px rgba(255, 255, 255, .07), 0 10px 30px -10px rgba(0, 0, 0, .9);
@@ -147,6 +153,19 @@
   --link-col: color-mix(in oklab, var(--accent-1) 62%, #fff);
   --hover-col: color-mix(in oklab, var(--accent-1) 45%, #fff);
 }
+
+/* 섹션 색. .sec-* 클래스를 붙인 곳에서 쓴다: --k 원래 색, --k-ink 바탕 위에 크게 쓰는 글자 (채도를 낮춘
+   진한 색), --pearl 프리즘의 결과 같은 진주색 면. 진주색은 다크에서도 밝아 그 위의 글자는 늘 --ink다 */
+.sec-a { --k: var(--kind-a); }
+.sec-n { --k: var(--kind-n); }
+.sec-b { --k: var(--kind-b); }
+.sec-p { --k: var(--kind-p); }
+.sec-a { --pearl: linear-gradient(100deg, #EAF3F0, #DBEBE5 38%, #D1E5DE 64%, #EEECDA); }
+.sec-n { --pearl: linear-gradient(100deg, #E8ECF3, #DDE3EC 38%, #D3DCE9 60%, #DEDAEB 82%, #EEE0E8); }
+.sec-b { --pearl: linear-gradient(100deg, #F4EFEB, #EBE2D9 38%, #E5D9CC 64%, #F1E8D0); }
+.sec-p { --pearl: linear-gradient(100deg, #EFECF2, #E3DEE9 38%, #DBD5E5 64%, #EDDCE5); }
+[class*="sec-"] { --k-ink: color-mix(in oklab, var(--k) 32%, #1D1D1F); }
+:root[data-theme="dark"] [class*="sec-"] { --k-ink: color-mix(in oklab, var(--k) 25%, #F5F5F7); }
 
 /* --- Base ------------------------------------------------------------------- */
 
@@ -286,7 +305,7 @@ hr { border-color: var(--border); }
 }
 .navbar-custom .navbar-brand:hover { color: var(--heading-col); }
 /* Home: the hero's wordmark is the title while it is on screen; the bar's small one comes in once
-   it has gone (hero.js sets .hero-passed), like a large title handing over to the bar */
+   it has gone (prism.js sets .hero-passed), like a large title handing over to the bar */
 html.js .nav-on-hero .navbar-brand {
   opacity: 0;
   visibility: hidden;
@@ -317,6 +336,14 @@ html.js .nav-on-hero.top-nav-expanded .navbar-brand {
   .nav-on-hero .navbar-toggler { position: relative; }
   .nav-on-hero .navbar-toggler::after { opacity: 0; transition: opacity .3s ease; }
   html.js:not(.hero-passed) .nav-on-hero:not(.top-nav-expanded) .navbar-toggler::after { opacity: 1; }
+}
+/* 넓은 화면의 히어로 위에서는 유리가 메뉴만 감싸고, 워드마크가 들어올 때 왼쪽으로 넓어진다
+   (--nav-cut은 prism.js가 잰다) */
+@media (min-width: 768px) {
+  .nav-on-hero::before,
+  .nav-on-hero::after { transition: left .55s var(--ease-out); }
+  html.js:not(.hero-passed) .nav-on-hero::before,
+  html.js:not(.hero-passed) .nav-on-hero::after { left: var(--nav-cut, 0px); }
 }
 .navbar-custom .navbar-nav .nav-item {
   text-transform: none;
@@ -505,164 +532,295 @@ body::after {
   word-break: keep-all;
 }
 
-/* --- Home hero: a poster. The newsletter's keywords as a wall, the wordmark edge to edge ----------
-   hero.js builds the wall (three identical layers: dim words with the links, the ring's ink, the
-   lens's ink) and drives the lens, the ring of ink from the ␣, the space bar and the scroll that
-   splits the wordmark. */
+/* --- 프리즘 -----------------------------------------------------------------------------------
+   섹션 페이지의 머리(결마다 글)와 홈의 첫 화면(잠금 화면). 그림과 움직임은 prism.js가 얹고, 여기서는
+   자리와 크기를 정한다: prism.js는 .folds의 위치와 높이에서 결의 자리를 읽는다.
+   prism.js가 없거나 못 그리면(html.no-prism) 같은 링크가 진주색 목록으로 보인다. */
 
-.intro-header.hero-header { margin: 0; }
-.hero {
-  --hero-pad: clamp(1rem, 3.2vw, 3rem);
-  --wall-dim: color-mix(in srgb, var(--heading-col) 23%, var(--page-col));
-  --wall-own: color-mix(in srgb, var(--heading-col) 34%, var(--page-col));
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: max(33rem, 100svh);
-  padding: 7rem 0 clamp(1.1rem, 3vh, 2.5rem);
-  overflow: clip;
-  isolation: isolate;
-  container-type: inline-size;
-}
-
-.hero-wall {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-user-select: none;
-  user-select: none;
-  opacity: 0;
-  /* the wall gives way to the canvas where the wordmark sits */
-  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 86%);
-  mask-image: linear-gradient(to bottom, #000 50%, transparent 86%);
-}
-.hero-wall.is-ready { opacity: 1; animation: wall-in .7s ease; }
-@keyframes wall-in { from { opacity: 0; } }
-/* each layer clips to the wall, so a masked one never needs a surface the size of the whole text
-   (phones drop masked layers taller than their GPU allows, which hid the marks there) */
-.wall-layer { position: absolute; inset: 0; overflow: hidden; }
-/* keywords are short, so the wall sets them large: about two screens of them, and each one big
-   enough to point at */
-.wall-text {
-  padding: 5.4rem var(--hero-pad) 0;
-  font-size: clamp(15px, 1vw + 7px, 26px);
-  font-weight: 600;
-  line-height: 1.5;
-  text-align: justify;
-  word-break: keep-all;
+.prism-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.prism-title {
+  margin: 0;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
-  color: var(--wall-dim);
+  color: inherit;
 }
-.hero-wall.is-drifting .wall-text { animation: wall-drift var(--drift-dur, 120s) ease-in-out 1.2s infinite alternate; }
-.hero-wall.is-paused .wall-text { animation-play-state: paused; }
-@keyframes wall-drift { to { transform: translateY(var(--drift, 0px)); } }
-/* what makes a line wider is the same on every layer: weights only, never per layer */
-.k-a .w-run, .k-b .w-run { font-weight: 700; }
-.wall-base { pointer-events: auto; }
-/* the keywords on the base layer are links to their items: no link colour (the lens shows the one
-   under the pointer) */
-.wall-base a,
-.wall-base a:hover,
-.wall-base a:focus { color: inherit; text-decoration: none; }
-.wall-base .k-a .w-run, .wall-base .k-b .w-run { color: var(--wall-own); }
+.prism-go,
+.prism-go:hover,
+.prism-go:focus {
+  display: inline-block;
+  padding: .65rem 1.35rem;
+  border-radius: 999px;
+  font-size: .95rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ink);
+  text-decoration: none;
+}
+.prism-go:hover { background: #3A3A3C; }
+:is(.fold-leaf, .prism-intro) :focus-visible,
+.prism-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-/* the ring: the wall in full ink, seen only inside the ring hero.js sends out from the ␣ (a mask
-   it redraws each frame); laid out with the others but not painted until then */
-.wall-ring { visibility: hidden; }
-
-/* the lens: a round window onto the ink layer; hero.js moves the window one way and the ink the
-   other, so the ink stays lined up with the wall. Own posts in their section's colour, the word
-   under the pointer in the accent */
-.wall-lens {
+/* 섹션 페이지: 이름, 부제, 그 아래로 결이 --n겹 */
+.intro-header.poster {
+  --name: min(13.5vw, 12.25rem);
+  --gap: 4.7rem;
+  /* 결 하나에 올리면 아래 결들이 이만큼 물러난다: 그 자리를 머리 아래에 비워 둔다 */
+  --fold-room: 56px;
+  position: relative;
+  margin: 0;
+  padding: 6rem var(--edge) calc(var(--fold-room) + 1.4rem);
+  overflow: clip;
+  color: var(--heading-col);
+}
+/* 그림은 자리가 있는 요소 가운데 맨 앞에 놓여 맨 아래에 깔린다. 포스터에 z-index를 주지 않는 것은
+   큰 제목이 바보다 위로 올라가야 하기 때문이다 */
+.poster-title {
+  position: relative;
+  width: max-content;
+  margin: 0 0 0 -.03em;
+  font-size: var(--name);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  transform-origin: 0 0;
+}
+.poster-sub {
+  position: relative;
+  margin: .6rem 0 0;
+  font-size: clamp(1.05rem, 1.7vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+/* 넓은 화면에서는 스크롤하면 작아지며 바 안의 워드마크 옆에 앉는다 (prism.js) */
+@media (min-width: 992px) {
+  .js:not(.no-prism) .poster-title { position: fixed; z-index: 1031; pointer-events: none; will-change: transform; }
+  .js:not(.no-prism) .poster-title ~ .folds { margin-top: calc(var(--name) + 3.5rem); }
+  .js:not(.no-prism) .poster-title + .poster-sub { margin-top: calc(var(--name) + .6rem); }
+  .js:not(.no-prism) .poster-sub ~ .folds { margin-top: 3.5rem; }
+}
+.folds {
+  list-style: none;
+  height: calc(var(--n, 6) * var(--gap));
+  margin: 3.5rem 0 0;
+  padding: 0;
+}
+/* 링크는 머리 전체를 덮고, prism.js가 저마다 자기 결의 모양으로 오린다. 글자는 결을 따라 휘어지게
+   .fold-lines(SVG)에 따로 그리므로 여기서는 감춘다 */
+.js:not(.no-prism) .fold-link { position: absolute; inset: 0; z-index: 2; clip-path: inset(100%); color: transparent; outline: 0; -webkit-tap-highlight-color: transparent; }
+.js:not(.no-prism) .fold-link > * { position: absolute; opacity: 0; }
+/* d도 전환되는 속성이다: 움직임을 줄인 설정의 0.01ms 전환이 걸리면 글자가 옛 곡선에 남는다 */
+.fold-lines path { transition: none !important; }
+.fold-lines { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; fill: var(--ink); }
+.fold-name { font-weight: 800; letter-spacing: -.03em; }
+.fold-day { font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; fill-opacity: .82; }
+.fold-note { font-weight: 500; letter-spacing: -.02em; }
+.folds:has(a:focus-visible) ~ .fold-lines .is-focus { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .16em; }
+.fold-leaf {
+  --fit: 1;
   position: absolute;
   top: 0;
-  left: 0;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  left: var(--edge);
+  z-index: 3;
+  max-width: min(46rem, 100% - 2 * var(--edge));
+  color: var(--ink);
+  visibility: hidden;
   opacity: 0;
-  transition: opacity .5s ease;
-  will-change: transform;
 }
-.wall-lens .wall-ink { inset: auto; top: 0; left: 0; will-change: transform; }
-.wall-ring .wall-text, .wall-ink .wall-text { color: var(--heading-col); }
-.wall-ring .w-sep, .wall-ink .w-sep { color: var(--mid-col); }
-.wall-ring .k-a .w-run, .wall-ink .k-a .w-run { color: var(--kind-a); }
-.wall-ring .k-b .w-run, .wall-ink .k-b .w-run { color: var(--kind-b); }
-.wall-ink .w-group .is-hot { color: var(--accent); }
-.has-lens .wall-lens { opacity: 1; }
+.fold-leaf .prism-title { font-size: calc(clamp(1.9rem, 4.4vw, 4rem) * var(--fit)); }
+:is(.fold-leaf, .prism-intro) time { display: block; margin-top: calc(.8rem * var(--fit, 1)); font-weight: 600; font-variant-numeric: tabular-nums; }
+:is(.fold-leaf, .prism-intro) p {
+  max-width: 36em;
+  margin: calc(.9rem * var(--fit, 1)) 0 calc(1.3rem * var(--fit, 1));
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.6;
+}
+/* 펼친 결은 아래로 끌어 닫는다. 위로 미는 손짓은 (되는 브라우저에서) 페이지 스크롤로 남겨 둔다 */
+.poster.is-open { cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: none; touch-action: pan-down; }
+/* 결 위에서 파란 표시는 부딪친다: 현재 메뉴는 렌즈로만 알린다 */
+body:has(.poster) .navbar-custom .navbar-nav .nav-link[aria-current] {
+  color: var(--heading-col);
+  background: color-mix(in srgb, var(--heading-col) 9%, transparent);
+}
+@media (max-width: 767px) {
+  .intro-header.poster { --name: 24vw; --gap: 4.75rem; --fold-room: 0px; padding-top: 5.4rem; }
+  .folds { margin-top: 3.25rem; }
+}
 
-/* the space around the line and the wordmark passes the pointer to the wall; the two themselves
-   take it, so the keywords faded out behind them can't be clicked unseen */
-.hero-inner {
-  position: relative;
-  padding: 0 var(--hero-pad);
-  pointer-events: none;
+/* 그릴 수 없을 때: 같은 링크를 목록으로 */
+html:not(.js) .folds,
+.no-prism .folds { height: auto; margin-top: 2rem; }
+html:not(.js) .fold-link,
+.no-prism .fold-link { display: block; padding: 1rem 1.25rem; border-radius: var(--r-sm); margin-bottom: .4rem; font-size: 1.25rem; font-weight: 700; color: var(--ink); background: var(--pearl, linear-gradient(100deg, #EFF0F2, #D8DAE1 60%, #E7DEE7)); }
+:is(html:not(.js), .no-prism) .fold-date { margin-right: .6rem; font-size: .8em; font-weight: 600; }
+
+/* 포스터 아래 본문도 포스터처럼 화면 끝까지 쓴다 (레이아웃 열이 이미 15px을 갖고 있다) */
+.wide {
+  max-width: 120rem;
+  margin: 0 auto;
+  padding: 0 calc(var(--edge) - 15px);
 }
-.hero-sub, .hero-title { pointer-events: auto; cursor: default; }
+@media (max-width: 767px) { .wide { padding: 0; } }
+
+/* 홈: 워드마크의 끝이 결 뒤로 들어가고, 최신 글은 알림처럼 쌓인다 */
+.intro-header.hero-header { margin: 0; }
+.hero {
+  position: relative;
+  height: clamp(36rem, 100svh, 62rem);
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  padding: clamp(5.5rem, 13svh, 8.5rem) var(--edge) 0;
+  overflow: clip;
+  container-type: inline-size;
+  text-align: center;
+  color: var(--heading-col);
+}
 .hero-sub {
-  display: inline-block;
-  margin: 0 0 clamp(.4rem, 1.2cqw, 1.1rem) -.55rem;
-  padding: .3rem .55rem;
-  border-radius: .55rem;
-  font-size: clamp(1.1rem, 1.5cqw + .45rem, 1.9rem);
+  position: relative;
+  margin: 0 0 .9rem;
+  font-size: clamp(1.05rem, 1.6vw, 1.45rem);
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.02em;
-  color: var(--heading-col);
-  background: var(--page-col);
 }
-/* the wordmark fills the width: in Pretendard Black at this tracking it is about 6.62em wide */
+/* Pretendard Black에서 이 자간의 워드마크는 폭이 약 6.62em이다 */
 .hero-title {
-  margin: 0;
-  /* the tight line height leaves the descender of "p" about .14em below the line: room for it, so
-     it never meets the bottom of the screen */
-  padding-bottom: .14em;
-  font-size: calc((100cqw - 2 * var(--hero-pad)) / 6.7);
+  position: relative;
+  width: max-content;
+  margin: 0 auto;
+  font-size: min(92cqw / 6.7, 33svh);
   font-weight: 900;
-  line-height: .84;
+  line-height: .98;
   letter-spacing: -0.058em;
-  color: var(--heading-col);
   white-space: nowrap;
+  color: inherit;
 }
-.hero-title .wordmark-word {
-  display: inline-block;
-  transform: translateX(calc(var(--split, 0) * var(--dir, 0) * 14cqw));
-}
-.hero-title .wordmark-word:first-child { --dir: -1; }
-.hero-title .wordmark-word:last-child { --dir: 1; }
-.hero-title .wordmark-space { pointer-events: auto; cursor: pointer; transform-origin: bottom; }
-/* scrolling stretches the ␣ across the gap the words leave */
-.hero-title .wordmark-space::after {
-  left: calc(.08em - var(--split, 0) * 14cqw);
-  right: calc(.08em - var(--split, 0) * 14cqw);
-  border-width: .07em;
-  transform-origin: bottom;
-}
-/* the space bar: the ␣ goes down like a key (on the span, so the caret blink is left alone) */
+.hero-title .wordmark-space { cursor: pointer; transform-origin: bottom; }
+.hero-title .wordmark-space::after { border-width: .07em; transform-origin: bottom; }
+/* 스페이스 바: ␣이 키처럼 내려간다 (깜박임은 ::after에 있어 건드리지 않는다) */
 .hero.is-pressed .wordmark-space { animation: key-press .38s var(--spring); }
 @keyframes key-press { 28% { transform: translateY(.05em) scaleY(.45); } }
+
+.notes { list-style: none; margin: 2.5rem auto 0; padding: 0; text-align: left; }
+.note a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 4.875rem;
+  padding: 0 1.25rem;
+  border-radius: 1.5rem;
+  color: var(--heading-col);
+  background: var(--lg-note);
+  -webkit-backdrop-filter: var(--lg-pop-filter);
+  backdrop-filter: var(--lg-pop-filter);
+  box-shadow: var(--lg-inner), 0 0 0 .5px rgba(0, 0, 0, .06), 0 10px 26px -12px rgba(0, 0, 0, .32);
+  text-decoration: none;
+}
+.note-title {
+  display: -webkit-box;
+  flex: 1;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: .98rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.note time { flex: none; font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mid-col); }
+.js:not(.no-prism) .notes {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.5rem, 5svh, 3rem);
+  width: min(27rem, 100% - 1.75rem);
+  height: 6.1rem;
+  margin: 0;
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.js:not(.no-prism) .note { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
+/* 떠 있는 탭 바 위에 */
 @media (max-width: 767px) {
-  /* the whole first screen, the wordmark just above the tab bar (4.625rem from the bottom): the next
-     section starts below the fold instead of showing through between the tab bar and search */
-  .hero {
-    min-height: max(30rem, 100svh);
-    padding-top: 6rem;
-    padding-bottom: calc(4.625rem + env(safe-area-inset-bottom) + 1rem);
-  }
-  /* a narrow column justifies into gaps: ragged right instead */
-  .wall-text { padding-top: 4.6rem; text-align: left; }
+  .hero { padding-top: 5.6rem; }
+  .js:not(.no-prism) .notes { bottom: calc(4.625rem + env(safe-area-inset-bottom) + .9rem); }
+  /* 한 줄이면 워드마크 높이가 45px뿐이다: "Generic␣"이 폭을 채우는 두 줄로 */
+  .hero-title { font-size: calc(96cqw / 4.02); line-height: .9; text-align: left; }
+  .hero-title .wordmark { display: block; white-space: normal; }
+  .hero-title .wordmark-word:last-child { display: block; width: max-content; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero-wall .wall-text { animation: none !important; }
-  .hero-title .wordmark-word { transform: none; }
+html:not(.js) .hero,
+.no-prism .hero { height: auto; padding-bottom: 2rem; }
+:is(html:not(.js), .no-prism) .note { max-width: 27rem; margin: 0 auto .5rem; }
+
+/* 준비되기 전에는 비워 둔다: 휘지 않은 글자가 먼저 비치지 않게 */
+.js:not(.no-prism):not(.prism-ready) .notes { visibility: hidden; }
+
+/* 알림이 커져 되는 카드 */
+.prism-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: color-mix(in srgb, var(--page-col) 62%, transparent);
+  -webkit-backdrop-filter: var(--lg-pop-filter);
+  backdrop-filter: var(--lg-pop-filter);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s ease, visibility 0s .3s;
+  touch-action: none;
 }
-:root[data-perf="lite"] .hero-wall .wall-text { animation: none; }
+.prism-dim.is-open { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+.prism-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1201;
+  visibility: hidden;
+  overflow: hidden;
+  color: var(--ink);
+  background: #EFF0F4;
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .5);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.prism-card.is-open { visibility: visible; }
+.prism-card canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.prism-intro { position: absolute; top: 0; left: 0; padding: clamp(1.75rem, 4vw, 3.25rem) clamp(4.25rem, 6vw, 5.25rem) 1.5rem clamp(1.75rem, 4vw, 3.25rem); }
+.prism-intro .prism-title { font-size: clamp(1.9rem, 3.8vw, 3.25rem); }
+.prism-close {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(118, 118, 128, .2);
+}
+.prism-close::before,
+.prism-close::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 30%;
+  width: 40%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+.prism-close::after { transform: rotate(-45deg); }
+@media (max-width: 767px) {
+  .prism-intro { padding-top: 4.5rem; }
+}
 
 /* --- Home: own writing in the wide column, the daily newsletter beside it ----- */
 
@@ -677,7 +835,16 @@ body::after {
   /* 뉴스레터 열은 왼쪽 두 섹션보다 짧다: 스크롤해도 옆에 붙어 있어 아래가 비어 보이지 않게 */
   .home-side { position: sticky; top: 5.5rem; }
 }
-.home-section { margin: 0 0 2.75rem; }
+.home-section { margin: 0 0 3.5rem; }
+/* 섹션 이름은 크게, 낮은 채도의 섹션 색으로 */
+.home .section-head { margin-bottom: .9rem; }
+.home .section-title {
+  font-size: clamp(2.75rem, 2.6vw + 1.6rem, 4.25rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--k-ink);
+}
 
 .section-head {
   display: flex;
@@ -792,8 +959,6 @@ body::after {
 .related-list li:last-child a,
 .not-found-recent .tag-post-list li:last-child a { border-bottom: .3rem solid transparent; }
 .archive-list li:last-child a { border-bottom: .35rem solid transparent; }
-/* a numbered row (the BDAI series) adds a column in front */
-.post-row-link.has-num { grid-template-columns: auto minmax(0, 1fr) auto; }
 .post-row-main { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
 .post-row-title {
   font-weight: 600;
@@ -818,23 +983,143 @@ body::after {
   white-space: nowrap;
   color: var(--mid-col);
 }
-/* the week in front of a series row ("3주차"); the newest one in the accent */
-.post-row-num {
-  min-width: 2.9rem;
-  font-size: .85rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--mid-col);
-}
-.post-rows-series .post-row:last-child .post-row-num { color: var(--link-col); }
 @media (max-width: 575px) {
   .post-row-link { grid-template-columns: minmax(0, 1fr); padding: .85rem var(--inset); }
-  .post-row-link.has-num { grid-template-columns: auto minmax(0, 1fr); }
-  .post-row-link.has-num .post-row-date { grid-column: 2; }
   .post-row-desc { -webkit-line-clamp: 2; }
 }
 
-/* The one larger item on a list page (the latest article on 아티클) */
+/* --- 제목이 곧 포스터인 목록 (아티클, BDAI): 최신 글이 가장 크다 --------------------------- */
+
+.bill { list-style: none; margin-top: 0; margin-bottom: 3rem; }
+.sec-a > .bill { padding: 0; }
+.bill-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 19rem);
+  align-items: end;
+  gap: .6rem 3rem;
+  padding: clamp(.8rem, 1.5vw, 1.4rem) 0;
+  color: var(--heading-col);
+}
+.bill-title {
+  font-size: clamp(1.75rem, 3.9vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  word-break: keep-all;
+  text-wrap: balance;
+  transition: color .15s ease;
+}
+.bill:not(.bill-even) .bill-row:first-child .bill-title {
+  font-size: clamp(2.9rem, 8.4vw, 10rem);
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -0.06em;
+  color: var(--k-ink);
+}
+.bill:not(.bill-even) .bill-row:first-child .bill-link { grid-template-columns: minmax(0, 1fr); row-gap: clamp(1rem, 2vw, 2rem); padding-top: .5rem; padding-bottom: clamp(1.5rem, 3vw, 3rem); }
+.bill-side { display: grid; gap: .3rem; padding-bottom: .35em; font-size: .95rem; line-height: 1.5; color: var(--mid-col); }
+.bill-desc { word-break: keep-all; color: var(--text-col); }
+.bill-meta { display: flex; gap: .9rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.bill-link:hover, .bill-link:focus-visible { text-decoration: none; color: var(--k-ink); }
+@media (max-width: 991px) {
+  .bill-link { grid-template-columns: minmax(0, 1fr); padding: .9rem 0; }
+  .bill-title { font-size: clamp(1.75rem, 5.2vw, 3rem); line-height: 1.14; }
+}
+
+/* --- 논문리뷰: 리뷰 속 그림으로 만든 벽 ------------------------------------------------------
+   최신은 전체 폭, 나머지는 두 칸 줄과 세 칸 줄이 번갈아 나온다. --w(paper-tile.html)는 논문 이름에서
+   가장 긴 단어의 글자 수라, 이름을 칸에 들어가는 만큼 크게 쓸 수 있다. */
+
+.tiles {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3vw, 3.25rem) clamp(.75rem, 1.2vw, 1.25rem);
+  margin-bottom: 3.5rem;
+}
+.tile { grid-column: span 4; --plate: clamp(12rem, 19vw, 24rem); min-width: 0; }
+.tile-link { display: block; height: 100%; color: var(--text-col); }
+.tile-link:hover, .tile-link:focus-visible { text-decoration: none; color: var(--text-col); }
+/* 그림은 흰 바탕에 그려진 것이라 다크에서도 흰 판 위에 놓는다 */
+.tile-figs {
+  position: relative;
+  display: block;
+  height: var(--plate);
+  border-radius: var(--r-sm);
+  background: #fff;
+  overflow: hidden;
+}
+.tile-figs img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: .75rem;
+  object-fit: contain;
+  visibility: hidden;
+}
+.tile-figs img.is-on { visibility: visible; }
+/* 포인터가 올라오면 몇 번째 그림인지 보여 주는 눈금 */
+.tile-ticks { position: absolute; left: .75rem; right: .75rem; bottom: .5rem; display: flex; gap: 4px; opacity: 0; transition: opacity .2s ease; }
+.tile-ticks i { flex: 1; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, .18); }
+.tile-ticks i.is-on { background: var(--ink); }
+.tile-link:hover .tile-ticks { opacity: 1; }
+@media (hover: none) { .tile-ticks { display: none; } }
+.tile-blank {
+  display: flex;
+  align-items: flex-end;
+  padding: 1rem;
+  font-size: min(5rem, 15vw);
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -0.06em;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--pearl);
+}
+.tile-text { display: block; padding-top: .9rem; container-type: inline-size; }
+.tile-text > * { display: block; }
+.tile-name {
+  font-size: clamp(1.5rem, calc(150cqw / var(--w)), var(--name-max, 3.1rem));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+  color: var(--k-ink);
+}
+.tile-rest { margin-top: .4rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; color: var(--heading-col); }
+.tile-desc { margin-top: .4rem; font-size: .92rem; line-height: 1.55; word-break: keep-all; color: var(--mid-col); }
+.tile-date { margin-top: .35rem; font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--mid-col); }
+
+@media (min-width: 992px) {
+  /* 두 칸 줄(7:5와 5:7이 번갈아)과 세 칸 줄 */
+  .tile:nth-child(10n+2), .tile:nth-child(10n+8) { grid-column: span 7; }
+  .tile:nth-child(10n+3), .tile:nth-child(10n+7) { grid-column: span 5; }
+  .tile:nth-child(5n+2), .tile:nth-child(5n+3) { --plate: clamp(16rem, 28vw, 34rem); --name-max: 4.5rem; }
+  /* 마지막 줄에 남은 타일은 줄을 채운다 */
+  .tile:last-child:nth-child(5n+2), .tile:last-child:nth-child(5n+4) { grid-column: 1 / -1; }
+  .tile:nth-last-child(2):nth-child(5n+4), .tile:last-child:nth-child(5n+5) { grid-column: span 6; }
+}
+/* 최신: 그림을 가장 크게, 이름은 그 옆에 */
+.tile:first-child { grid-column: 1 / -1; --name-max: 14rem; }
+@media (min-width: 992px) {
+  .tile:first-child { --plate: clamp(22rem, 38vw, 48rem); }
+  .tile:first-child .tile-link { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.75rem; }
+  .tile:first-child .tile-text { padding-top: 0; }
+  .tile:first-child .tile-rest { font-size: 1.75rem; line-height: 1.25; letter-spacing: -0.025em; }
+  .tile:first-child .tile-desc { font-size: 1.05rem; }
+}
+@media (max-width: 991px) {
+  .tile { grid-column: span 6; }
+  .tile:first-child { --plate: 56vw; }
+  .tile:last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+@media (max-width: 575px) {
+  .tile { grid-column: 1 / -1; --plate: 58vw; }
+}
+
+/* --- 글 카드 (테마의 home 레이아웃) --------------------------------------------- */
+
 .posts-list { display: flex; flex-direction: column; gap: 1rem; margin: 0 0 1rem; padding: 0; }
 .posts-list .post-preview {
   position: relative;
@@ -1550,7 +1835,35 @@ details.callout[open] .callout-fold { transform: rotate(180deg); }
 .tag-pill:hover { text-decoration: none; color: var(--link-col); }
 .tag-count { font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mid-col); }
 
-.tag-groups { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 2rem; }
+/* 태그 벽: 글이 많은 태그일수록 크다 */
+.tag-wall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .1rem clamp(.8rem, 2vw, 2rem);
+  margin: 0 0 clamp(2rem, 4vw, 4rem);
+  container-type: inline-size;
+}
+.tag-wall a {
+  font-size: calc(1.35rem + var(--n) / var(--max) * max(12cqw, 4rem));
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  color: var(--heading-col);
+  transition: color .15s ease;
+}
+.tag-wall a:hover, .tag-wall a:focus-visible { text-decoration: none; color: var(--accent); }
+.tag-wall .tag-count { margin-left: .3em; font-size: max(.8rem, .16em); letter-spacing: 0; vertical-align: .1em; }
+
+.tag-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+.tag-group:target { grid-column: 1 / -1; }
 .tag-group {
   padding: 1rem 0 .4rem;
   border-radius: var(--r-md);
@@ -1614,7 +1927,7 @@ details.callout[open] .callout-fold { transform: rotate(180deg); }
   background: var(--surface);
 }
 .heat-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
-.heat-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--heading-col); }
+.heat-title { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--heading-col); }
 /* the year in one sentence instead of stat tiles */
 .heat-summary { margin: 0 0 1rem; font-size: .95rem; line-height: 1.6; color: var(--text-col); word-break: keep-all; }
 .heat-summary strong { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--heading-col); }
@@ -1663,13 +1976,13 @@ details.callout[open] .callout-fold { transform: rotate(180deg); }
   grid-template-columns: repeat(var(--weeks), var(--cell));
   gap: var(--gap);
   margin-left: calc(1.4rem + var(--gap));
-  height: 1.2rem;
-  font-size: .7rem;
+  height: 1.4rem;
+  font-size: .8rem;
   color: var(--mid-col);
 }
 .heat-months span { white-space: nowrap; }
 .heat-body { display: flex; gap: var(--gap); }
-.heat-weekdays { display: grid; grid-template-rows: repeat(7, var(--cell)); gap: var(--gap); width: 1.4rem; flex-shrink: 0; font-size: .65rem; line-height: var(--cell); color: var(--mid-col); }
+.heat-weekdays { display: grid; grid-template-rows: repeat(7, var(--cell)); gap: var(--gap); width: 1.4rem; flex-shrink: 0; font-size: .75rem; line-height: var(--cell); color: var(--mid-col); }
 .heat-grid {
   display: grid;
   grid-auto-flow: column;
@@ -1678,36 +1991,21 @@ details.callout[open] .callout-fold { transform: rotate(180deg); }
   gap: var(--gap);
 }
 .cell {
-  --k: var(--kind-n);
   display: block;
   width: var(--cell);
   height: var(--cell);
-  border-radius: 3px;
+  border-radius: min(.5rem, 22%);
   background: var(--cell-empty);
   transition: transform .2s var(--ease-out);
 }
 .cell.is-out { visibility: hidden; }
 .cell.is-future { opacity: .4; }
-.cell.kind-a { --k: var(--kind-a); }
-.cell.kind-b { --k: var(--kind-b); }
-.cell.kind-p { --k: var(--kind-p); }
-.cell.lv-1 { background: color-mix(in srgb, var(--k) 50%, var(--surface)); }
-.cell.lv-2 { background: color-mix(in srgb, var(--k) 75%, var(--surface)); }
-.cell.lv-3, .cell.lv-4 { background: var(--k); }
 .cell.is-today { outline: 2px solid var(--heading-col); outline-offset: 1px; }
-a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; position: relative; }
+a.cell:hover, a.cell:focus-visible { transform: scale(1.14); z-index: 1; position: relative; }
 
-.heat-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; margin-top: .75rem; font-size: .75rem; color: var(--mid-col); }
+.heat-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; margin-top: .75rem; font-size: .82rem; color: var(--mid-col); }
 .heat-kinds { display: flex; gap: .9rem; }
 .heat-kinds span { display: inline-flex; align-items: center; gap: .35rem; }
-.heat-legend { display: inline-flex; align-items: center; gap: 3px; }
-.heat-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; --k: var(--kind-n); }
-.heat-legend .lv-0 { background: var(--cell-empty); }
-.heat-legend .lv-1 { background: color-mix(in srgb, var(--k) 40%, var(--surface)); }
-.heat-legend .lv-2 { background: color-mix(in srgb, var(--k) 60%, var(--surface)); }
-.heat-legend .lv-3 { background: color-mix(in srgb, var(--k) 80%, var(--surface)); }
-.heat-legend .lv-4 { background: var(--k); }
-
 .kind-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; flex-shrink: 0; background: var(--kind-n); }
 .kind-dot.kind-a { background: var(--kind-a); }
 .kind-dot.kind-b { background: var(--kind-b); }
@@ -1741,15 +2039,15 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
 .archive-year-title {
   display: flex;
   align-items: baseline;
-  gap: .5rem;
-  margin: 0 0 .75rem;
-  padding: 0 var(--inset);
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  gap: .75rem;
+  margin: 0 0 1rem;
+  font-size: clamp(4rem, 9vw, 9rem);
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -0.06em;
   color: var(--heading-col);
 }
-.archive-year-title .tag-count { font-size: .9rem; }
+.archive-year-title .tag-count { font-size: 1.1rem; letter-spacing: 0; }
 .archive-month {
   margin: 0 0 .9rem;
   padding: .9rem 0 0;
@@ -1778,6 +2076,10 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
   padding: .5rem var(--inset);
   color: var(--text-col);
 }
+@media (min-width: 1100px) {
+  .archive-list { columns: 2; column-gap: 0; }
+  .archive-list li { break-inside: avoid; }
+}
 .archive-list a:hover { text-decoration: none; color: var(--text-col); background: var(--surface-2); }
 .archive-list li:last-child a { border-radius: 0 0 var(--r-md) var(--r-md); }
 .archive-list time { font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--mid-col); }
@@ -1805,7 +2107,7 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
 
 /* --- Newsletters: view switch + calendar ----------------------------------------------- */
 
-.nl-switch { position: relative; display: flex; width: max-content; gap: .2rem; padding: 3px; margin: 0 0 1.25rem var(--inset); border-radius: 999px; background: var(--track); }
+.nl-switch { position: relative; display: flex; width: max-content; gap: .2rem; padding: 3px; margin: 0 0 1.25rem; border-radius: 999px; background: var(--track); }
 .nl-switch[hidden], .cal[hidden] { display: none; }
 /* The page picks the calendar view before first paint, but custom.js draws it: hold a month's
    height meanwhile so the footer doesn't jump when it appears */
@@ -1820,13 +2122,14 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
   flex: 1;
   margin: 0;
   text-align: center;
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: -.02em;
+  font-size: clamp(1.4rem, 3vw, 3rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.05em;
   font-variant-numeric: tabular-nums;
   color: var(--heading-col);
 }
-.cal-count { margin-left: .35rem; font-size: .8rem; font-weight: 600; color: var(--mid-col); vertical-align: .15em; }
+.cal-count { margin-left: .5rem; font-size: .95rem; font-weight: 600; letter-spacing: 0; color: var(--mid-col); vertical-align: .15em; }
 .cal-nav, .cal-today {
   display: inline-grid;
   place-items: center;
@@ -1856,8 +2159,8 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
   display: flex;
   flex-direction: column;
   gap: .3rem;
-  min-height: 6rem;
-  padding: .5rem .55rem;
+  min-height: clamp(6rem, 11vw, 13rem);
+  padding: .6rem .65rem .7rem;
   border-radius: .75rem;
   font-size: .8rem;
   color: var(--mid-col);
@@ -1867,7 +2170,7 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
 .cal-day.is-out { background: none; }
 /* days still to come: no fill, numbers as they are (dimming them fails contrast) */
 .cal-day.is-future { background: none; box-shadow: inset 0 0 0 1px var(--border); }
-.cal-num { font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.cal-num { font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
 .cal-day.has-post {
   color: var(--heading-col);
   text-decoration: none;
@@ -1877,6 +2180,11 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
 .cal-day.has-post:hover, .cal-day.has-post:focus-visible { background: color-mix(in srgb, var(--accent-1) 17%, var(--surface)); }
 :root[data-theme="dark"] .cal-day.has-post { background: color-mix(in srgb, var(--accent-1) 22%, var(--surface)); }
 :root[data-theme="dark"] .cal-day.has-post:hover { background: color-mix(in srgb, var(--accent-1) 32%, var(--surface)); }
+/* 최신 호는 진주색으로 채우고 먹색 테를 두른다 */
+.cal-day.has-post.is-latest,
+.cal-day.has-post.is-latest:hover,
+:root[data-theme="dark"] .cal-day.has-post.is-latest,
+:root[data-theme="dark"] .cal-day.has-post.is-latest:hover { color: var(--ink); background: var(--pearl); box-shadow: inset 0 0 0 2px var(--ink); }
 /* the tint says there is a post; the number stays plain, so blue only ever means Saturday */
 .cal-day.has-post .cal-num { color: var(--heading-col); }
 /* Korean calendars: Sunday red, Saturday blue, with or without a post */
@@ -1894,16 +2202,28 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
   color: #fff;
   background: var(--accent-solid);
 }
+.cal-day.has-post.is-latest .cal-num { color: var(--ink); background: none; }
+.cal-day.has-post.is-latest.is-today .cal-num { color: #fff; background: var(--ink); }
+/* 그날의 키워드를 칸 폭에 맞춘 크기로 (--w는 custom.js가 잰 글자 폭, em) */
+.cal-words { display: block; width: 100%; container-type: inline-size; }
+.cal-words > span {
+  display: block;
+  font-size: clamp(.68rem, calc(96cqw / var(--w)), 2.1rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 .cal-post {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: .72rem;
+  font-size: .85rem;
   font-weight: 600;
   line-height: 1.35;
   word-break: keep-all;
-  color: var(--text-col);
 }
 .cal-more { margin-top: auto; font-size: .7rem; font-weight: 700; color: var(--link-col); }
 
@@ -1934,8 +2254,7 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.35); z-index: 1; positio
   .cal { padding: .9rem .7rem 1rem; }
   .cal-week, .cal-grid { gap: .28rem; }
   .cal-day { min-height: 3rem; padding: .4rem; align-items: center; border-radius: .6rem; }
-  .cal-post, .cal-more { display: none; }
-  .cal-title { font-size: 1.1rem; }
+  .cal-words, .cal-post, .cal-more { display: none; }
   .cal-today { display: none; }
 }
 
