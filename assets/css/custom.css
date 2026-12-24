@@ -1584,6 +1584,18 @@ html.lightbox-lock { overflow: hidden; }
 .blog-tags a:hover { text-decoration: none; color: var(--link-col); }
 
 #social-share-section { display: flex; gap: .5rem; margin-top: 1.5rem; padding: 0 var(--inset); }
+.profile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--heading-col);
+  background: var(--surface);
+}
+.profile-icon:hover,
+.profile-icon:focus { text-decoration: none; color: var(--link-col); }
 
 .post-nav {
   display: grid;
@@ -2856,12 +2868,12 @@ footer .footer-links a:focus { color: var(--heading-col); text-decoration: none;
 }
 
 /* Press: controls give a little under a finger */
-.btn-solid:active, .btn-ghost:active, .tag-pill:active, .profile-link:active,
+.btn-solid:active, .btn-ghost:active, .tag-pill:active, .profile-link:active, .profile-icon:active,
 .pagination .page-item .page-link:active, .palette-swatch:active, .nl-switch-btn:active, .heat-range:active,
 .theme-seg-btn:active, .tab:active, .tab-search:active, .code-copy:active {
   transform: scale(.96);
 }
-.btn-solid, .btn-ghost, .tag-pill, .profile-link, .pagination .page-item .page-link,
+.btn-solid, .btn-ghost, .tag-pill, .profile-link, .profile-icon, .pagination .page-item .page-link,
 .palette-swatch, .tab, .code-copy {
   transition-property: transform, color, background-color, box-shadow, opacity;
   transition-duration: .35s, .2s, .2s, .2s, .2s;
