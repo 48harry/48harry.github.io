@@ -1,8 +1,9 @@
 {%- comment -%}
   홈의 첫 화면(잠금 화면): 워드마크의 끝이 프리즘의 결 뒤로 들어가고, 최신 글 네 편이 알림처럼 쌓인다.
   그림과 움직임은 assets/js/prism.js가 얹는다. 여기 있는 것은 전부 진짜 링크라, 자바스크립트가 없으면
-  워드마크와 최신 글 목록으로 보인다. data-desc는 알림을 눌렀을 때 카드에 쓰는 소개이고, note-desc는 같은
-  소개를 알림에 올렸을 때 그 자리에서 보여 준다.
+  워드마크와 최신 글 목록으로 보인다. data-desc는 알림을 눌렀을 때 카드에 쓰는 소개이고, note-desc는
+  알림에 올렸을 때 그 자리에서 보여 주는 소개. 뉴스레터는 긴 제목 대신 섹션 이름과 그날의 키워드를 쓰고,
+  제목은 소개 자리에 둔다.
   prism.js를 못 받으면 onerror가 목록으로 되돌리고 바의 워드마크도 켠다 (.hero-passed를 기다린다).
 {%- endcomment -%}
 <div class="hero" id="hero">
@@ -12,8 +13,9 @@
   {%- include hero-posts.html -%}
   {%- for post in hero_posts -%}
     {%- include post-section.html post=post -%}
-    {%- capture _desc -%}{% include excerpt.html post=post length=160 %}{%- endcapture %}
-    <li class="note sec-{{ section.kind }}"><a href="{{ post.url | relative_url }}" data-kind="{{ section.kind }}" data-title="{{ post.title | strip_html | strip | escape_once }}" data-date="{{ post.date | date: "%Y.%m.%d" }}" data-desc="{{ _desc | escape }}"><span class="note-title">{{ post.title | strip_html | strip | escape_once }}</span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}</time><span class="note-desc" aria-hidden="true"><span>{{ _desc | escape }}</span></span></a></li>
+    {%- capture _desc -%}{% include excerpt.html post=post length=160 %}{%- endcapture -%}
+    {%- capture _title -%}{{ post.title | strip_html | strip | escape_once }}{%- endcapture %}
+    <li class="note sec-{{ section.kind }}"><a href="{{ post.url | relative_url }}" data-kind="{{ section.kind }}" data-title="{{ _title }}" data-date="{{ post.date | date: "%Y.%m.%d" }}" data-desc="{{ _desc | escape }}">{% if section_key == "news" %}<span class="note-title is-news">{{ section.name }} <span class="note-keys">{% include news-keys.html post=post %}</span></span>{% else %}<span class="note-title">{{ _title }}</span>{% endif %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}</time><span class="note-desc" aria-hidden="true"><span>{% if section_key == "news" and post.keywords.size > 0 %}{{ _title }}{% else %}{{ _desc | escape }}{% endif %}</span></span></a></li>
   {%- endfor %}
   </ol>
 </div>

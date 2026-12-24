@@ -10,8 +10,9 @@ full-width: true
   Own writing first, in the wide column: the latest articles (BDAI is a sub-category of
   articles and only shows on the articles page), then the latest paper reviews. The automated
   daily newsletter is the narrow dated feed beside them (below them on phones).
-  The posts on the first screen (hero-posts.html) are the newest of all, so they are also the first of
-  their sections: each list skips as many as are up there and goes on with the next one.
+  Each newsletter is one line, its date and first two keywords.
+  The posts on the first screen (hero-posts.html) are the newest of their sections: each list skips as
+  many as are up there and goes on with the next one.
 {%- endcomment -%}
 {%- assign sections = site.data.sections -%}
 {%- assign news_posts = site.categories.News -%}
@@ -68,12 +69,11 @@ full-width: true
       <a class="section-more" href="{{ sections.news.url | relative_url }}">전체 {{ news_posts.size }}편</a>
     </div>
     <ol class="feed">
-      {% for post in news_posts offset: news_skip limit: 6 %}
-        {%- assign wd = post.date | date: "%w" | plus: 0 -%}
+      {% for post in news_posts offset: news_skip limit: 8 %}
         <li>
           <a class="feed-item" href="{{ post.url | relative_url }}">
-            <time class="feed-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}<span>{{ "일월화수목금토" | slice: wd }}요일</span></time>
-            <span class="feed-title">{{ post.title | strip_html | strip | escape_once }}</span>
+            <time class="feed-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}</time>
+            <span class="feed-title">{% include news-keys.html post=post limit=2 %}</span>
           </a>
         </li>
       {% endfor %}
