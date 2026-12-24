@@ -23,6 +23,7 @@
   Element.prototype.setPointerCapture = function (id) { try { cap.call(this, id); } catch (e) {} };
 
   // 매 프레임: 보이는 글자가 자기 알림의 아래 끝이나 앞 알림에 잘렸는지 잰다
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("main, footer").forEach(e => { e.style.display = "none"; }));
   const log = {}; let phase = "처음", frames = 0;
   const op = (el, end) => { let o = 1; for (; el && el !== end; el = el.parentElement) { const s = getComputedStyle(el); if (s.visibility === "hidden") return 0; o *= +s.opacity; } return o; };
   function note(name, o, px, text) {
@@ -62,6 +63,7 @@
   async function play() {
     const box = document.getElementById("hero"), notes = box.querySelector(".notes"), cards = Array.from(notes.querySelectorAll(".note a"));
     const over = el => fire(el, "pointermove", 1, 1, "mouse", { buttons: 0 }), esc = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    const press = el => el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
     await wait(1200);
     phase = "접힌 채"; await wait(400);
     phase = "올려서 펼치기"; over(cards[0]); await wait(1100);
@@ -71,7 +73,7 @@
     phase = "손가락으로 끌기"; await drag(cards[0], "touch", [-40, -90, -150, -200, -300, -120, 20, 60], 200); await wait(1200);
     esc(); await wait(1000);
     phase = "키보드 초점"; for (let i = 0; i < 4; i++) { cards[i].focus({ focusVisible: true }); await wait(500); } cards[3].blur(); esc(); await wait(1200);
-    phase = "카드 열기"; cards[0].click(); await wait(900); cards[1].click(); await wait(1100);
+    phase = "카드 열기"; press(cards[0]); await wait(900); press(cards[1]); await wait(1100);
     const sheet = document.querySelector(".prism-card");
     phase = "카드 끌기"; await drag(sheet, "touch", [60, 120], 200); await wait(700);
     phase = "카드 닫기"; esc(); await wait(1300);
