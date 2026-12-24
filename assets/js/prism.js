@@ -385,7 +385,7 @@
       if (below) {
         const range = document.createRange(), left = box.getBoundingClientRect().left;
         range.selectNodeContents(below);
-        words.push([range.getBoundingClientRect().right - left, below.offsetTop + below.offsetHeight]);
+        words.push([range.getBoundingClientRect().right - left, below.offsetTop + below.offsetHeight + (sub ? 0 : 14)]);
       }
       return words.reduce(function (m, w) {
         const right = w[0] / W;
@@ -594,7 +594,9 @@
             b += at + (py + more).toFixed(1);
           }
           r.title.path.setAttribute("d", a);
-          r.title.text.style.opacity = Math.max(0, 1 - o * 2.4);
+          // 아래에서 올라오는 동안에는 글자가 머리의 아래 끝에 잘리지 않을 만큼 올라온 뒤에 나온다
+          const risen = Math.min(1, Math.max(0, (H - edge(0, i) - under - 12) / 20));
+          r.title.text.style.opacity = Math.max(0, 1 - o * 2.4) * risen;
           if (!r.desc) return;
           r.desc.path.setAttribute("d", b);
           r.desc.text.style.opacity = Math.max(0, lift[i].x * 1.6 - .6) * Math.max(0, 1 - o * 3);

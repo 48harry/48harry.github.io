@@ -2345,7 +2345,6 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.14); z-index: 1; positio
 .about-section { margin: 0 0 clamp(2.5rem, 4vw, 4.5rem); scroll-margin-top: 6rem; }
 .about .section-title {
   margin-bottom: 1rem;
-  padding: 0 var(--inset);
   font-size: clamp(2.5rem, 4.6vw, 5.5rem);
   font-weight: 900;
   line-height: 1;
@@ -2357,7 +2356,6 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.14); z-index: 1; positio
 .about-sheet ul { list-style: none; margin: 0; padding: 0; }
 @media (min-width: 992px) {
   .about-section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: start; gap: 2rem; }
-  .about .section-title { padding: 0; }
   .about-sheet { padding: 1.9rem 2rem; }
 }
 
@@ -2407,12 +2405,13 @@ a.cell:hover, a.cell:focus-visible { transform: scale(1.14); z-index: 1; positio
 
 @media (max-width: 767px) {
   /* 두 줄: 이름의 두 낱말 */
-  .intro-header.poster:has(.poster-lead) { --name: 17.2vw; }
+  .intro-header.poster:has(.poster-lead) { --name: 16.2vw; }
   .poster-title:has(+ .poster-lead) { width: min-content; line-height: .95; white-space: normal; }
   .poster-lead { grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem 1rem; width: auto; }
   .profile-photo { grid-row: auto; width: 5.5rem; height: 5.5rem; }
   .profile-text { align-self: center; }
   .profile-links { grid-column: 1 / -1; }
+  .about { margin-top: 1.25rem; }
   .cert-list li { grid-template-columns: 1fr auto; }
   .cert-org { grid-column: 1; grid-row: 2; }
   .year-badge { grid-row: 1; grid-column: 2; }
