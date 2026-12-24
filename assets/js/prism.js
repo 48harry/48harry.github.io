@@ -821,7 +821,7 @@
     close.type = "button";
     close.setAttribute("aria-label", "닫기");
     const s = { x: new Spring(0, .46, .84), y: new Spring(0, .46, .84), w: new Spring(0, .46, .88), h: new Spring(0, .46, .88), r: new Spring(24, .46), o: new Spring(0, .4) };
-    let from = null, post = null, index = 0;
+    let from = null, post = null, index = 0, need = 0;
 
     function target() {
       const vw = window.innerWidth, vh = window.innerHeight;
@@ -847,6 +847,7 @@
       if (!from || s.o.t !== 1) return;
       const t = target();
       intro.style.width = t.w + "px";
+      need = Math.min(intro.offsetHeight, t.h);
       Object.keys(t).forEach(function (k) { s[k].to(t[k]); });
       drawArt(t);
     }
@@ -930,7 +931,8 @@
         sheet.style.height = Math.max(1, s.h.x) + "px";
         sheet.style.borderRadius = Math.max(0, s.r.x) + "px";
         sheet.style.transform = "translate(" + s.x.x + "px," + s.y.x + "px)";
-        intro.style.opacity = close.style.opacity = Math.max(0, (o - .5) / .5);
+        // 카드가 소개를 다 담을 만큼 커야 글자가 보인다 (24px은 .prism-intro의 아래 여백)
+        intro.style.opacity = close.style.opacity = Math.max(0, Math.min((o - .35) / .65, 1 - (need - s.h.x) / 24));
       }
     };
   }
