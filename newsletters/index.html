@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<!-- Beautiful Jekyll 6.0.1 | Copyright Dean Attali 2023 -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <script>
+    // Set the colour theme before first paint to avoid a light/dark flash
+    (function () {
+      var root = document.documentElement, theme = null;
+      root.classList.add("js");
+      try { theme = localStorage.getItem("theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.setAttribute("data-theme", theme);
+      // Accent colour chosen in 보기 설정 (a custom one is stored as a colour; older saves listed four)
+      try {
+        var p = localStorage.getItem("palette"), c = localStorage.getItem("paletteCustom");
+        if (p) root.setAttribute("data-palette", p);
+        if (p === "custom" && c) root.style.setProperty("--accent-1", c.split(",")[0]);
+        // Lite glass: chosen in the panel, or automatic on a weak device or after custom.js's frame
+        // probe found the page too heavy (perfAuto, which expires at perfAutoUntil and is re-measured).
+        // data-perf-auto records the automatic choice so the panel's reset can return to it.
+        var perf = localStorage.getItem("perf");
+        var weak = navigator.connection && navigator.connection.saveData ||
+          (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+          (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+        var auto = weak || (localStorage.getItem("perfAuto") === "lite" && Date.now() < +localStorage.getItem("perfAutoUntil"));
+        if (auto) root.setAttribute("data-perf-auto", "lite");
+        if (perf === "lite" || (perf !== "full" && auto)) root.setAttribute("data-perf", "lite");
+      } catch (e) {}
+    })();
+  </script>
+
+  
+
+  
+
+  
+
+  <title>뉴스레터 | Generic Space</title>
+
+  
+  
+  <meta name="author" content="Geunyeong Cho">
+  
+
+  <meta name="description" content="매일 아카이빙되는 테크 뉴스">
+  <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+
+  
+
+  
+  <link rel="alternate" type="application/rss+xml" title="Generic Space" href="https://48harry.github.io/48harry/48harry.github.io/preview-tmp/feed.xml">
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  
+    
+      
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+
+
+    
+      
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+
+    
+      
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+
+
+    
+  
+
+  
+    
+      <link rel="stylesheet" href="/48harry/48harry.github.io/preview-tmp/assets/css/beautifuljekyll.css">
+    
+  
+
+  
+    
+      <link rel="stylesheet" href="/48harry/48harry.github.io/preview-tmp/assets/css/custom.css?v=1798089407">
+    
+  
+
+  
+  
+  
+
+  
+
+  
+  <meta property="og:site_name" content="Generic Space">
+  <meta property="og:title" content="뉴스레터 | Generic Space">
+  <meta property="og:description" content="매일 아카이빙되는 테크 뉴스">
+
+  <meta property="og:locale" content="ko_KR">
+  
+  <meta property="og:image" content="https://48harry.github.io/48harry/48harry.github.io/preview-tmp/assets/img/og-default.png?v=5">
+  
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Generic Space">
+  
+  
+
+  
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://48harry.github.io/48harry/48harry.github.io/preview-tmp/newsletters/">
+  <link rel="canonical" href="https://48harry.github.io/48harry/48harry.github.io/preview-tmp/newsletters/">
+  
+
+  
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <meta name="twitter:site" content="@">
+  <meta name="twitter:creator" content="@">
+
+  <meta property="twitter:title" content="뉴스레터 | Generic Space">
+  <meta property="twitter:description" content="매일 아카이빙되는 테크 뉴스">
+
+  
+  <meta name="twitter:image" content="https://48harry.github.io/48harry/48harry.github.io/preview-tmp/assets/img/og-default.png?v=5">
+  
+
+  
+
+  <link rel="icon" href="/48harry/48harry.github.io/preview-tmp/favicon.ico?v=2" sizes="32x32">
+  <link rel="icon" href="/48harry/48harry.github.io/preview-tmp/assets/img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/48harry/48harry.github.io/preview-tmp/assets/img/apple-touch-icon.png?v=2">
+
+  
+
+</head>
+
+
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  
+
+
+  <nav class="navbar navbar-expand-md navbar-light fixed-top navbar-custom top-nav-regular" aria-label="주요 메뉴"><a class="navbar-brand" href="https://48harry.github.io/48harry/48harry.github.io/preview-tmp/" aria-label="Generic Space"><span class="wordmark" aria-hidden="true"><span class="wordmark-word">Generic</span><span class="wordmark-space"></span><span class="wordmark-word">Space</span></span>
+</a><button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="메뉴">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="main-navbar">
+    <ul class="navbar-nav ml-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp/articles/">아티클</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp/newsletters/" aria-current="page">뉴스레터</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp/papers/">논문리뷰</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp/archive/">아카이브</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/48harry/48harry.github.io/preview-tmp/aboutme/">소개</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-icon" id="nav-search-link" href="#" title="검색 (Ctrl+K)" aria-label="검색"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#magnifying-glass"></use></svg>
+<span class="nav-icon-text">검색</span>
+          </a>
+        </li>
+      <li class="nav-item">
+        <button class="nav-link nav-icon settings-toggle" id="settings-toggle" type="button" title="보기 설정" aria-label="보기 설정" aria-expanded="false" aria-controls="settings-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#sliders"></use></svg>
+<span class="nav-icon-text">보기 설정</span>
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  
+
+  
+
+</nav>
+
+
+
+<div id="beautifuljekyll-search-overlay" role="dialog" aria-modal="true" aria-label="검색">
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="icon search-bar-icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#magnifying-glass"></use></svg>
+
+      <input type="text" id="nav-search-input" placeholder="글 제목, 내용, 태그로 검색" aria-label="검색어" autocomplete="off" spellcheck="false">
+      <button type="button" id="nav-search-exit" title="닫기 (Esc)" aria-label="검색 닫기"><kbd>ESC</kbd></button>
+    </div>
+    <ul id="search-results-container"></ul>
+    <p class="search-hint search-hint-empty">찾고 싶은 글의 키워드를 입력하세요</p>
+    <div class="search-footer" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 이동</span>
+      <span><kbd>Enter</kbd> 열기</span>
+      <span><kbd>Ctrl</kbd><kbd>K</kbd> 검색 열기</span>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/simple-jekyll-search@1.10.0/dest/simple-jekyll-search.min.js"></script>
+  <script>
+    SimpleJekyllSearch({
+      searchInput: document.getElementById('nav-search-input'),
+      resultsContainer: document.getElementById('search-results-container'),
+      json: '/48harry/48harry.github.io/preview-tmp/assets/data/searchcorpus.json',
+      searchResultTemplate: '<li><a class="search-result" href="{url}"><span class="search-result-title">{title}</span><span class="search-result-sub">{sub}</span><span class="search-result-meta">{date}<span class="search-result-cat">{category}</span></span></a></li>',
+      noResultsText: '<li class="search-no-results">검색 결과가 없어요</li>',
+      // An empty field (a page has no section or subtitle) prints nothing instead of its placeholder.
+      // In titles, the words searched for are marked. The title arrives HTML-escaped, so marking runs
+      // only between its entities (&amp; and the like): a word with &, <, > or a quote in it is found
+      // but not marked. Longer words go first, so searching "A AI" marks "AI" whole, not "A" + "I".
+      templateMiddleware: function (prop, value) {
+        if (value === "") return "";
+        if (prop !== "title") return undefined;
+        var words = document.getElementById('nav-search-input').value.trim().split(/\s+/).filter(Boolean)
+          .sort(function (a, b) { return b.length - a.length; });
+        if (!words.length) return undefined;
+        var esc = function (s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        };
+        var re = new RegExp("(" + words.map(esc).join("|") + ")", "gi");
+        return value.split(/(&#?\w+;)/).map(function (part, i) {
+          return i % 2 ? part : part.replace(re, "<mark>$1</mark>");
+        }).join("");
+      },
+      limit: 12
+    });
+  </script>
+</div>
+
+
+
+
+  <nav class="tabbar" aria-label="빠른 이동">
+  <a class="tab" href="/48harry/48harry.github.io/preview-tmp/"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#house"></use></svg>
+<span>홈</span></a>
+  <a class="tab" href="/48harry/48harry.github.io/preview-tmp/articles/"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#code"></use></svg>
+<span>아티클</span></a>
+  <a class="tab is-active" href="/48harry/48harry.github.io/preview-tmp/newsletters/" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#newspaper"></use></svg>
+<span>뉴스레터</span></a>
+  <a class="tab" href="/48harry/48harry.github.io/preview-tmp/papers/"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#file-lines"></use></svg>
+<span>논문리뷰</span></a>
+  <a class="tab" href="/48harry/48harry.github.io/preview-tmp/archive/"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#box-archive"></use></svg>
+<span>아카이브</span></a>
+</nav>
+<button type="button" class="tab-search" data-open-search aria-label="검색"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#magnifying-glass"></use></svg>
+</button>
+
+
+  
+
+<header class="header-section ">
+<div class="intro-header  poster sec-n" data-kind="n">
+  
+  <h1 class="poster-title">뉴스레터</h1>
+  <p class="poster-sub">매일 아카이빙되는 테크 뉴스</p>
+  
+  <ol class="folds" style="--n:3">
+    <li><a class="fold-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-24-hacker-news-daily/" data-kind="n" data-title="결혼식을 연 에이전트, 소프트웨어 특이점 선언, 폰트 속 운영체제" data-date="2026.12.24" data-desc="크리스마스이브의 Hacker News는 기계들의 이야기로 가득하다. 일하다 말고 시를 쓰고 결혼식을 연 에이전트 팀, 소프트웨어가 계획보다 빨리 만들어지는 시대가 왔다는 선언, 그리고 폰트 파일 하나 안에서 돌아가는 운영체제다."><time class="fold-date" datetime="2026-12-24T09:00:00+09:00">12.24</time> <span class="fold-title">EIM-1, 소프트웨어 특이점, Shellvetica</span></a></li>
+    <li><a class="fold-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-23-hacker-news-daily/" data-kind="n" data-title="잡아 낸 Starship, 스냅샷을 얻은 UTM, 과학자 곁으로 간 Mistral" data-date="2026.12.23" data-desc="오늘 Hacker News 상위권은 하늘과 노트북 사이를 오간다. 거대한 로켓을 잡아 내는 장면이 1위에 올랐고, Mac 가상 머신 도구는 스냅샷을 얻었고, 프랑스의 AI 회사는 과학자를 위한 연구 조직을 꾸렸다."><time class="fold-date" datetime="2026-12-23T09:00:00+09:00">12.23</time> <span class="fold-title">UTM, Apple Virtualization, Mistral Discovery</span></a></li>
+    <li><a class="fold-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-22-hacker-news-daily/" data-kind="n" data-title="거절당한 토크나이저, 더 싸진 Kimi K3.2 Flash, 그리고 가격 전쟁이 규제 논쟁으로 번질 때" data-date="2026.12.22" data-desc="오늘 Hacker News 상위권은 모두 LLM 이야기다. 공유된 대화 하나가 1,200점 넘게 받았고, 가볍고 싼 Flash 모델이 또 하나 나왔고, 모델 가격 경쟁이 규제 논쟁으로 번진다는 주장이 올라왔다."><time class="fold-date" datetime="2026-12-22T09:00:00+09:00">12.22</time> <span class="fold-title">Kimi K3.2 Flash, DeepSeek, 토크나이저</span></a></li>
+  </ol>
+  <script src="/48harry/48harry.github.io/preview-tmp/assets/js/prism.js?v=1798089407" defer onerror="document.documentElement.classList.add('no-prism')"></script>
+  
+  
+</div>
+
+
+
+</header>
+
+
+<main id="main" class=" container-fluid ">
+  <div class="row">
+    <div class=" col ">
+      
+
+      <div class="wide nl-view sec-n" data-view="list">
+  <script>
+    // Pick the view before first paint so the long list doesn't flash before the calendar.
+    // If custom.js never builds the calendar (blocked, failed), fall back to the list once loaded.
+    (function (view) {
+      var v = "calendar";
+      try { if (localStorage.getItem("newsView") === "list") v = "list"; } catch (e) {}
+      view.setAttribute("data-view", v);
+      window.addEventListener("load", function () {
+        if (view.querySelector(".cal").hidden) view.setAttribute("data-view", "list");
+      });
+    })(document.currentScript.parentNode);
+  </script>
+  <div class="nl-switch" role="group" aria-label="보기 방식" hidden="">
+    <button type="button" class="nl-switch-btn" data-view="calendar" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#calendar"></use></svg>
+ 달력</button>
+    <button type="button" class="nl-switch-btn" data-view="list" aria-pressed="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="/48harry/48harry.github.io/preview-tmp/assets/img/icons.svg#list"></use></svg>
+ 목록</button>
+  </div>
+
+  <section class="cal" aria-label="뉴스레터 달력" hidden=""></section>
+
+  <ol class="post-rows nl-list">
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-24-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">결혼식을 연 에이전트, 소프트웨어 특이점 선언, 폰트 속 운영체제</span>
+      <span class="post-row-desc">크리스마스이브의 Hacker News는 기계들의 이야기로 가득하다. 일하다 말고 시를 쓰고 결혼식을 연 에이전트 팀, 소프트웨어가 계획보다 빨리 만들어지는 시대가 왔다는 선언, 그리고 폰트 파일 하나 안에서 돌아가…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-24T09:00:00+09:00">2026.12.24</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-23-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">잡아 낸 Starship, 스냅샷을 얻은 UTM, 과학자 곁으로 간 Mistral</span>
+      <span class="post-row-desc">오늘 Hacker News 상위권은 하늘과 노트북 사이를 오간다. 거대한 로켓을 잡아 내는 장면이 1위에 올랐고, Mac 가상 머신 도구는 스냅샷을 얻었고, 프랑스의 AI 회사는 과학자를 위한 연구 조직을 꾸렸다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-23T09:00:00+09:00">2026.12.23</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-22-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">거절당한 토크나이저, 더 싸진 Kimi K3.2 Flash, 그리고 가격 전쟁이 규제 논쟁으로 번질 때</span>
+      <span class="post-row-desc">오늘 Hacker News 상위권은 모두 LLM 이야기다. 공유된 대화 하나가 1,200점 넘게 받았고, 가볍고 싼 Flash 모델이 또 하나 나왔고, 모델 가격 경쟁이 규제 논쟁으로 번진다는 주장이 올라왔다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-22T09:00:00+09:00">2026.12.22</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-21-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">새어 나온 Gemini 채팅 제목, 해부된 Mistral 5, 그리고 스스로 조이는 화물 고리</span>
+      <span class="post-row-desc">오늘 Hacker News 상위권은 보이지 않던 곳에서 새어 나온 데이터, 모델 안쪽 설계도, 그리고 트럭 짐칸을 단단히 묶는 작은 고리 하나다. 보안, 아키텍처, 물리 세계의 엔지니어링이 나란히 올라왔다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-21T08:49:44+09:00">2026.12.21</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-20-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">TypeScript는 SQL을 읽고, 추론 비용은 캐시로 녹고, GIF는 Rust로 다시 태어난다</span>
+      <span class="post-row-desc">오늘의 세 꼭지는 모두 ‘이미 있는 틀 안에서 더 많이 해내기’다. TypeScript 컴파일러가 SQL과 CSS까지 타입 검사하게 되고, 오픈 웨이트 모델 추론 값은 캐시 덕에 바닥으로 내려가고, 1989년 포맷…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-20T09:00:00+09:00">2026.12.20</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-19-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">지식의 영속성을 지키는 아카이브부터 인프라 보안 참사와 온디바이스 파운데이션 모델까지</span>
+      <span class="post-row-desc">거대한 데이터셋의 보존과 인프라 신뢰성, 그리고 로컬 연산 환경의 진화는 현대 엔지니어링 생태계를 관통하는 가장 뜨거운 화두입니다. 오늘은 전 세계 지식을 보존하려는 섀도우 라이브러리의 분투기부터 저가형 클라우드 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-19T00:43:16+09:00">2026.12.19</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-18-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">Rust 전환으로 100배 빨라진 AI 도구부터 PHP 백엔드 보안 비상까지</span>
+      <span class="post-row-desc">소프트웨어 생태계는 성능 최적화, 보안 위협, 그리고 법적·제도적 환경 변화가 계속해서 마찰을 일으키며 진화합니다. 오늘은 Electron을 버리고 Rust로 체질 개선에 성공한 개발 도구 소식부터 legacy 문…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-18T00:45:52+09:00">2026.12.18</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-17-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">온디바이스 하드웨어부터 사이버 보안 특화 모델과 오픈소스 에이전트까지</span>
+      <span class="post-row-desc">온디바이스 인공지능의 하드웨어 병목을 허물기 위한 반도체 연합부터 사이버 보안을 전담하는 도메인 특화 파운데이션 모델, 그리고 폐쇄형 플랫폼의 대안으로 부상한 오픈소스 에이전트 기술까지 기술 스택 전반이 숨 가쁘게…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-17T01:16:41+09:00">2026.12.17</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-16-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">iOS 제로데이 노출부터 초고속 Fibmalloc과 비대해진 AI SDK까지</span>
+      <span class="post-row-desc">시스템 보안부터 메모리 최적화, 그리고 빠르게 팽창하는 AI 생태계의 비하인드 이슈들을 정리했습니다. 무응답에 분통을 터뜨린 연구자의 iOS 제로데이 공개 소식부터, 피보나치 원리를 도입한 초고속 메모리 할당자, …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-16T04:24:39+09:00">2026.12.16</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-15-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">플랫폼 정산 불통 사태부터 초경량 고속 추론 모델과 알고리즘 노동 시장의 이면</span>
+      <span class="post-row-desc">“A goal is a dream with a deadline.” - Napoleon Hill</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-15T01:18:56+09:00">2026.12.15</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-14-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">거대 인프라의 장애부터 음성 기반 3D 월드 생성과 서버 하드닝까지</span>
+      <span class="post-row-desc">거대한 빅테크의 인증 레이어도 순식간에 503 에러로 무너질 수 있고, 방치된 구형 하드웨어는 음성 인터페이스를 통해 광활한 3D 가상세계를 렌더링하는 도구로 탈바꿈하기도 합니다. 오늘 테크 브리핑에서는 안정성과 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-14T02:28:17+09:00">2026.12.14</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-13-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">GPT-6.3 Astra의 강림부터 AI의 검색 밀수 편향, 그리고 사용자 동의 없는 자동 결제의 이면</span>
+      <span class="post-row-desc">차세대 AI 모델의 압도적인 성능 업데이트와 함께, 리서치 AI 내부에서 발생하는 기묘한 편향 현상, 그리고 리테일 환경에서 드러난 시스템 KPI와 유저 동의의 마찰 지점까지 테크 생태계는 그 어느 때보다 빠르게 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-13T01:00:38+09:00">2026.12.13</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-12-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">오픈소스 모델 아카이빙부터 보안 사고와 AI 해커 풍자까지: AI 생태계의 명과 암</span>
+      <span class="post-row-desc">오픈소스 AI의 확산은 모델 가중치 보존이라는 새로운 인프라적 과제를 낳는 한편, 전통적인 플랫폼의 데이터 보안 리스크와 커뮤니티 특유의 유쾌한 문화적 반향을 동시에 만들어내고 있습니다. 영구 보존 아카이브 프로젝…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-12T02:04:34+09:00">2026.12.12</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-11-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">GitHub 수수료 버그부터 Qwen-SVG까지 이번 주 테크 인사이트</span>
+      <span class="post-row-desc">소프트웨어 생태계의 숨겨진 결함부터 혁신적인 오픈소스 AI 모델까지, 이번 주 테크 커뮤니티를 뜨겁게 달군 핵심 이슈들을 시니어 엔지니어의 시선으로 파헤쳐 봅니다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-11T00:57:36+09:00">2026.12.11</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-10-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">가중치 공간을 읽는 모델 Theta, Rust를 증명하는 Anneal, 그리고 500년을 버티는 마이크로필름</span>
+      <span class="post-row-desc">신경망의 가중치 자체를 입력 데이터로 다루는 메타 파운데이션 모델의 등장, Rust 코드의 무결성을 수학적으로 입증하려는 구글의 형식 검증 도구, 그리고 디지털 재난의 대안으로 500년 수명의 아날로그 매체를 다시…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-10T01:27:37+09:00">2026.12.10</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-09-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">클라우드 데이터 주권부터 CI/CD 보안과 R2 요금 개편까지: 테크 인프라 생태계의 대격변</span>
+      <span class="post-row-desc">빅테크 종속성에서 벗어나려는 오픈소스 진영의 역대급 성장, 테라폼으로 친숙한 인프라 기업의 보안 이슈, 그리고 멀티 클라우드 데이터 레이크의 비용 지형을 바꿀 스토리징 요금 개편까지. 엔지니어링 생태계의 가용성과 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-09T02:06:06+09:00">2026.12.09</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-08-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">파이널 판타지 UI 라이브러리부터 레지덴셜 프록시 백홀 심층 분석까지</span>
+      <span class="post-row-desc">오늘의 테크 트렌드는 추억의 파이널 판타지 VII 인터페이스를 재현한 감성적인 UI 컴포넌트 라이브러리부터, macOS 네트워크 방화벽의 신버전 출동, 그리고 웹 스크래핑과 데이터 파이프라인의 이면을 파헤치는 레지…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-08T02:28:42+09:00">2026.12.08</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-07-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">오픈웨이트 모델의 수학 난제 정복부터 도심 속 암호 해독과 마운트곡스의 끝없는 청산기</span>
+      <span class="post-row-desc">오픈웨이트 LLM이 고난도 수학 미해결 난제를 연이어 격파하며 추론 능력의 새 지평을 여는 한편, 오프라인 도심 유리창에 숨겨진 암호문을 리버스 엔지니어링하는 해커의 순수한 집념이 흥미를 자아냅니다. 여기에 12년…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-07T02:49:49+09:00">2026.12.07</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-06-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">인프라 암호화 전환, 레거시 정복 AI 에이전트, 그리고 폐쇄되는 플랫폼 생태계</span>
+      <span class="post-row-desc">인프라의 뼈대를 이루는 기본 보안 프로토콜의 대대적인 변화부터 거대한 레거시 코드베이스를 단숨에 파악하는 차세대 AI 에이전트, 그리고 모바일 플랫폼의 하드웨어 종속성 이슈까지 오늘 테크 씬은 역동적인 소식들로 가…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-06T02:55:01+09:00">2026.12.06</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-05-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">타원곡선 암호의 비밀부터 안드로이드 TV 다이어트까지: AI와 시스템 해킹의 현주소</span>
+      <span class="post-row-desc">인공지능이 국가정보기관의 암호 해독 기법을 스스로 재발견하고, 다른 한편에서는 비트코인의 근간이 되는 수학적 타원곡선이 물리적 펜 플로터로 정교하게 시각화되고 있습니다. 여기에 거실의 TV 화면을 더럽히는 광고와 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-05T02:53:56+09:00">2026.12.05</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-04-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">단일 RTX 4090의 748B 모델 서빙 기적부터 유럽의 Prelude 9B와 NixOS 26.11 출시까지</span>
+      <span class="post-row-desc">단일 소비자용 GPU에서 거대 MoE 모델을 구동하는 하드웨어 한계 돌파부터, 유럽의 자체 AI 주권을 표방하는 오픈 모델 공개, 그리고 시스템 재현성의 정점인 선언형 OS의 최신 릴리스까지 AI 및 인프라 생태계…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-04T09:00:00+09:00">2026.12.04</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-03-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">양자 암호 전환 압박부터 AI 내부 모델의 베일 벗기까지: 테크 인프라의 거대한 변곡점</span>
+      <span class="post-row-desc">“Absurdity is the ecstasy of intellectualism.” - Criss Jami</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-03T06:33:57+09:00">2026.12.03</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-02-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">알고리즘 퍼즐부터 앱스토어 보안 허점, 그리고 죽음의 확률까지: 오늘의 테크 인사이트</span>
+      <span class="post-row-desc">연말을 맞아 전 세계 개발자들을 잠 못 이루게 하는 알고리즘 축제부터, 대형 플랫폼의 보안 허점을 파고든 가짜 앱 사태, 그리고 일상 속 위험을 데이터로 바라보는 독특한 시선까지 흥미로운 기술 소식들을 모았습니다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-02T00:51:33+09:00">2026.12.02</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-12-01-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">바닥부터 재구성하는 컴퓨팅 스택: 커널 드라이버부터 코드형 가중치, 8년 만에 탄생한 언어까지</span>
+      <span class="post-row-desc">“One never does wrong by doing right.” - 노먼 빈센트 필(Norman Vincent Peale)의 말처럼, 올바른 엔지니어링 철학을 고수하며 바닥부터 시스템을 혁신하는 시도들은 언제…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-12-01T02:21:41+09:00">2026.12.01</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-30-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 보안의 허점부터 인프라 회복력, 그리고 가족 보안까지: 엔지니어가 주목해야 할 기술 트렌드</span>
+      <span class="post-row-desc">“My definition of success is control.” - Kenneth Branagh</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-30T02:44:15+09:00">2026.11.30</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-29-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">디지털 소유권의 위기와 AI 에이전트의 딜레마: 3가지 테크 트렌드 리포트</span>
+      <span class="post-row-desc">“High thoughts must have high language.” - Aristophanes</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-29T02:29:29+09:00">2026.11.29</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-28-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">소행성 충돌 현장 관측부터 AI 과학 탐구, 실시간 물리 예측 마켓까지: 데이터와 인프라로 연결되는 기술의 현주소</span>
+      <span class="post-row-desc">우주 공간에서의 물리적 임팩트 검증부터 생성형 AI를 활용한 과학적 연구 가속화, 그리고 실시간 튀기는 공의 궤적을 예측하는 재밌는 엣지 데이터 시스템까지 다채로운 기술 소식이 도착했습니다. 극단적인 심우주 컴퓨팅…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-28T00:30:36+09:00">2026.11.28</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-27-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">DIY 인프라의 부활: 치솟는 하드 드라이브 가격 속 로컬 AI와 아키텍처 철학</span>
+      <span class="post-row-desc">“It takes half your life before you discover life is a do-it-yourself project.” - Napoleon Hill</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-27T09:00:00+09:00">2026.11.27</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-26-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI의 폭발적 도약과 보안의 기본기: Anthropic의 Lean 4 검증부터 1Password 보안 이슈까지</span>
+      <span class="post-row-desc">프론티어 AI의 파괴적인 발전 속도에 감탄하다가도, 결국 우리가 발을 딛고 있는 시스템의 근본은 견고한 보안이라는 것을 절실히 느끼게 되는 한 주입니다. 거대 수학 문제를 풀어나가는 최첨단 인공지능의 성과와 함께 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-26T09:00:00+09:00">2026.11.26</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-25-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">알고리즘의 한계를 깨는 AI 수학 혁신부터 추론 서버 보안 빈틈과 UX 감성 디테일</span>
+      <span class="post-row-desc">오늘 다룰 소식은 AI 및 데이터 엔지니어링 생태계 전반을 아우르는 매우 흥미로운 주제들입니다. AI 연산의 근간이 되는 행렬 곱셈 복잡도의 파격적인 이론적 경신 소식부터, 격리된 LLM 추론 서버 환경에서의 은밀…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-25T09:00:00+09:00">2026.11.25</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-24-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">인도 야당의 Meta 항의 방문부터 Exchange 대체재 등장까지, 오늘의 테크 동향</span>
+      <span class="post-row-desc">안녕하세요, 시니어 테크 블로그에 찾아오신 것을 환영합니다. 오늘은 소셜 미디어를 둘러싼 정치적 갈등부터 하드웨어 거인의 리더십 재확인, 그리고 전통적인 엔터프라이즈 인프라를 겨냥한 대안 오픈소스까지, 엔지니어와 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-24T09:00:00+09:00">2026.11.24</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-23-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">데이터의 재발굴부터 리만 가설 그리고 로컬 AI 파인튜닝까지</span>
+      <span class="post-row-desc">오늘날 테크 생태계는 방치되어 있던 아카이브 데이터의 재해석부터 순수 수학의 깊은 이론, 그리고 온프레미스 AI 파이프라인의 극단적 효율화에 이르기까지 폭넓게 진화하고 있습니다. 묵혀두었던 데이터 자원의 활용과 복…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-23T09:00:00+09:00">2026.11.23</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-22-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">수학적 절대 검증부터 극단적 모델 경량화와 신약 혁신까지의 기술 지평</span>
+      <span class="post-row-desc">형식 검증을 통한 수학적 난제 증명부터 거대 언어 모델의 5.4GB 경량 배포 기술, 그리고 난치병 치료를 겨냥한 표적 치료제 혁신까지 다채로운 기술적 도약이 이어지고 있습니다. 인프라의 한계를 뚫어내는 압축 기법…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-22T11:19:59+09:00">2026.11.22</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-21-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">수학계의 거대한 파동 GRH 증명 소식과 초경량 고성능 모델 Inkling 2 Mini의 등장</span>
+      <span class="post-row-desc">현대 암호학과 알고리즘 복잡도의 근간을 뒤흔들 수 있는 일반화 리만 가설(GRH)에 대한 연이은 증명 주장으로 수학 및 컴퓨터 공학계가 발칵 뒤집혔습니다. 이와 동시에 엣지 컴퓨팅과 온디바이스 인공지능의 지평을 넓…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-21T10:18:00+09:00">2026.11.21</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-20-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">Tech의 새 지평: 코드의 진정성, 효율적인 버전 관리, 그리고 포용적인 개발 문화</span>
+      <span class="post-row-desc">오늘 우리는 기술 트렌드의 흥미로운 교차점을 탐색합니다. 인공지능이 생성한 텍스트의 미묘한 ‘인간성’ 감별법부터 Git의 대안으로 떠오르는 Jujutsu의 혁신적인 워크플로우, 그리고 오픈소스 생태계의 포용성을 높…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-20T17:31:05+09:00">2026.11.20</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-19-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">백엔드의 진화, 스크립팅의 미학, 그리고 분산 협업의 미래: 엔지니어링 최전선</span>
+      <span class="post-row-desc">안녕하세요, 엔지니어 동료 여러분! 오늘은 백엔드 언어의 성능 개선 소식부터, 스크립팅의 효율성을 극대화하는 기발한 도구, 그리고 대규모 조직의 안전하고 분산된 커뮤니케이션 인프라까지, 흥미로운 최신 테크 동향 세…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-19T21:04:02+09:00">2026.11.19</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-17-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 시대, 기술 교육의 근간부터 데이터 프라이버시의 첨단까지: 복합적 도전과 기회</span>
+      <span class="post-row-desc">오늘 우리는 기술 트렌드의 가장 핵심적인 세 가지 축을 탐구합니다: AI 시대에 필요한 컴퓨터 과학 교육의 견고한 기반, AI 기반 코딩 에이전트가 제기하는 민감한 데이터 프라이버시 문제, 그리고 웹 접근성과 사용…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-17T14:53:02+09:00">2026.11.17</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-16-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">UBO 취약점부터 Qwen4-Max, 그리고 버거킹 트윗 해킹 사태까지: 최근 놓치지 말아야 할 테크 이슈 총정리</span>
+      <span class="post-row-desc">개발자들의 무릎을 탁 치게 만드는 보안 홀부터 초거대 AI 모델의 진화, 그리고 마케팅팀을 식은땀 흘리게 만든 소셜 미디어 해킹 사건까지, 최근 핫하게 떠오른 3가지 테크 이슈를 시니어 엔지니어의 날카로운 시선으로…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-16T14:47:26+09:00">2026.11.16</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-15-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">우주 로켓부터 노코드 AI, 레트로 컴퓨팅까지: 이번 주 시니어 엔지니어의 엉뚱하고도 진지한 기술 산책</span>
+      <span class="post-row-desc">가끔은 전혀 연관 없어 보이는 기술들의 교차점에서 가장 놀라운 인사이트가 떠오르곤 합니다. 오늘은 우주를 향하는 스타십의 비행부터, 개발자의 허를 찌르는 노코드 AI, 그리고 낭만이 가득한 레트로 컴퓨팅의 세계까지…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-15T12:26:52+09:00">2026.11.15</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-14-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">GGML v1.0, NVIDIA의 GPU 생태계 빌드업, 그리고 CLI 테이블의 미학</span>
+      <span class="post-row-desc">AI 인프라의 최전선부터 터미널 환경의 소소한 가독성까지, 오늘 개발자 커뮤니티를 뜨겁게 달군 3가지 기술적 이슈를 시니어 엔지니어의 시선으로 날카롭게 짚어봅니다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-14T17:04:25+09:00">2026.11.14</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-13-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">NVIDIA의 메가스피드 전략부터 아프리카의 태양광 혁신, 그리고 Rust 1.100.0 대기원 달성까지</span>
+      <span class="post-row-desc">AI 인프라의 거대한 지각변동부터 전력망의 패러다임 전환, 그리고 시스템 프로그래밍의 성지인 Rust의 기념비적인 마일스톤까지, 오늘 데스크를 뜨겁게 달군 3가지 핵심 테크 소식을 시니어 엔지니어의 시선으로 날카롭…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-13T12:20:53+09:00">2026.11.13</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-11-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">Secure Enclave부터 홈 오토메이션, 그리고 가벼운 리눅스까지: 개발자의 주말을 풍요롭게 할 테크 토픽 3선</span>
+      <span class="post-row-desc">이번 주말, 개발자의 호기심을 자극할 만한 흥미로운 기술 아티클 세 편을 모았습니다. 보안부터 커스텀 OS, 그리고 실생활을 바꾼 홈 오토메이션 프로젝트까지, 시니어 엔지니어의 시선으로 깊이 있게 뜯어봅니다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-11T17:48:47+09:00">2026.11.11</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-10-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">아마존의 비용 절감 비결부터 신규 클로드 모델, 그리고 우체국의 신기술까지</span>
+      <span class="post-row-desc">AI 인프라 비용 절감부터 최신 LLM의 등장, 그리고 실물 물류 시스템의 디지털 전환까지 흥미로운 테크 소식을 모았습니다. 오늘 하루 개발자 커를 뜨겁게 달군 핵심 기술 트렌드를 시니어 엔지니어의 시선으로 짚어봅…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-10T15:55:15+09:00">2026.11.10</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-09-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">웹 브라우저로 3D 농담하기부터 차량 원격 해킹, 그리고 시공간 AI의 등장까지</span>
+      <span class="post-row-desc">이번 포스트에서는 최근 개발자 커뮤니티와 연구실을 뜨겁게 달군 흥미로운 세 가지 토픽을 엄선했습니다. 브라우저 기반의 가벼운 3D 렌더링부터 IoT 보안의 허점, 그리고 세상을 물리적으로 이해하려는 최신 AI 연구…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-09T16:58:23+09:00">2026.11.09</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-08-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">머신러닝 이론부터 오픈소스 하드웨어, 그리고 AI의 뜻밖의 검열까지</span>
+      <span class="post-row-desc">이번 주 Hacker News를 뜨겁게 달군 흥미로운 기술 소식들을 모았습니다. 머신러닝 이론의 깊은 탐구부터 오픈소스 하드웨어 프로젝트, 그리고 AI가 필터링하는 언어의 경계까지, 시니어 엔지니어의 시선으로 날카…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-08T12:17:43+09:00">2026.11.08</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-07-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">아사히 리눅스 진전, 고스티(Ghostty) 코어 공개, 그리고 고대 DNA가 밝힌 신화의 진실</span>
+      <span class="post-row-desc">이번 주 테크 트렌드와 과학계 소식들을 데이터와 시스템 아키텍처, 그리고 인류학적 관점에서 흥미롭게 엮어 보았습니다. 애플 실리콘 리눅스의 최전선부터 초고속 터미널 에뮬레이터의 내부 코어, 그리고 고대 DNA가 증…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-07T15:53:56+09:00">2026.11.07</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-06-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 코딩 에이전트의 역습부터 SSH 보안과 CVE 취약점까지: 오늘 놓치면 안 될 테크 트렌드</span>
+      <span class="post-row-desc">AI 코딩 도구의 예기치 않은 동작부터 개발자의 발등을 찍는 보안 이슈까지, 프로덕션 환경을 지키기 위해 반드시 주목해야 할 기술 동향을 시니어 엔지니어의 시선으로 파헤쳐 봅니다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-06T16:09:48+09:00">2026.11.06</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-05-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">화이트하우스 네트워크 프록시부터 OpenAI의 최신 이미지 모델과 보안 업데이트까지</span>
+      <span class="post-row-desc">AI 인프라의 최전선과 보안의 세계는 오늘도 쉴 새 없이 움직이고 있습니다. 오늘은 백엔드 네트워크 인프라의 허점부터 최신 생성형 AI 모델, 그리고 견고한 시스템 보안을 위한 커널 업데이트까지, 엔지니어가 놓치지…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-05T12:00:48+09:00">2026.11.05</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-02-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI가 데이터베이스 출시를 지연시키고, 오픈소스 역사와 레트로 북스까지 마주한 개발자의 하루</span>
+      <span class="post-row-desc">AI 시대의 막중한 컴퓨팅 부하가 데이터베이스 릴리즈 일정까지 흔들고 있습니다. 오늘은 AI가 야기한 인프라 지연 소식부터 오픈소스 유닉스의 뿌리, 그리고 개발자들의 영원한 지식 창고까지 알차게 짚어봅니다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-02T14:13:13+09:00">2026.11.02</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-11-01-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">안드레이 카파시의 AI 비디오 파이프라인부터 프롬프트 인젝션 법적 제재까지: 오늘의 테크 트렌드</span>
+      <span class="post-row-desc">AI 거물 안드레이 카파시의 개인 프로젝트부터 보안 엔지니어들을 긴장시키는 법원 판례까지, 이번 주 테크 세상은 그야말로 다채로운 이슈로 들썩이고 있습니다. 데이터와 AI의 최전선에서 벌어지고 있는 흥미로운 소식들…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-11-01T14:16:34+09:00">2026.11.01</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-31-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">웹 브라우저로 즐기는 TNG, 터미널 격파기 cfsolve, 그리고 닌텐도 Wii로 변신한 파워맥</span>
+      <span class="post-row-desc">이번 포스트에서는 웹의 한계를 시험하는 인터랙티브 프로젝트부터 고난도 터미널 문제를 해결해 주는 유용한 개발 툴, 그리고 레트로 감성을 자극하는 독특한 하드웨어 해킹 사례까지 흥미로운 테크 소식 3가지를 시니어 엔…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-31T14:36:03+09:00">2026.10.31</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-30-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 버블 구제금융 반대부터 인프라 보안과 레트로 웹까지: 최근 주목할 만한 테크 트렌드</span>
+      <span class="post-row-desc">AI 거품론과 빅테크 구제금융 논란부터 근본적인 루트(Root) 원인 분석, 그리고 클래식 웹의 감성을 자아내는 이색적인 프로젝트까지, 최근 개발자 커뮤니티를 뜨겁게 달군 흥미로운 소식들을 시니어 엔지니어의 시선으…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-30T23:30:22+09:00">2026.10.30</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-29-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">Qwenputer부터 생체무기 지문인식, 그리고 GitLab 보안 사고까지: 이번 주 주목해야 할 테크 트렌드</span>
+      <span class="post-row-desc">이번 주 기술 생태계는 대형 언어 모델의 기묘한 진화부터 바이오 시큐리티의 윤리적 딜레마, 그리고 인프라 보안의 허를 찌르는 취약점까지 뜨거운 이슈들로 가득합니다. 시니어 엔지니어의 날카로운 시선으로 이번 주 핵심…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-29T14:23:55+09:00">2026.10.29</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-28-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">미국 법령의 Git 관리부터 딥마인드 Genie 2, 그리고 Ghostty v1.4.0까지</span>
+      <span class="post-row-desc">개발자들의 영원한 놀이터이자 지식의 최전선인 Hacker News를 뜨겁게 달군 세 가지 흥미로운 소식을 모았습니다. 법률 코드 버전 관리부터 차세대 월드 시뮬레이션, 그리고 터미널 에뮬레이터의 새로운 기준까지 함…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-28T16:14:12+09:00">2026.10.28</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-27-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">OpenAI의 학계 협력부터 추론 모델 구축의 비밀까지: AI 엔지니어가 주목해야 할 최신 트렌드</span>
+      <span class="post-row-desc">AI와 테크 생드박스에서 오늘날 가장 뜨겁게 달궈지고 있는 학술적 협력, 수학적 가설의 반증, 그리고 추론 모델의 아키텍처적 비밀을 파헤쳐 봅니다. 엔지니어의 관점에서 이 변화들이 무엇을 의미하는지 지금 확인해 보…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-27T12:27:47+09:00">2026.10.27</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-26-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">도서관의 디지털 혁신부터 레트로 하드웨어 해킹까지: 이번 주 주목할 만한 테크 인사이트</span>
+      <span class="post-row-desc">이번 주 테크 트렌드에서는 영유아 독서 장려 프로그램의 웹 플랫폼 확장부터 신비로운 3DS/GameCube 그래픽 포스트모템, 그리고 브라우저 익스텐션 관리의 늪까지 개발자의 호기심을 자극하는 흥미로운 소식들이 찾…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-26T12:00:26+09:00">2026.10.26</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-25-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">야망 넘치는 프로젝트부터 1조 파라미터 배포, 그리고 홈랩의 로망까지: 오늘 꼭 알아야 할 테크 토픽 3</span>
+      <span class="post-row-desc">개발자의 영원한 숙제인 ‘야망의 크기’부터 하드웨어 가속을 통한 거대 모델 서빙의 극한, 그리고 내 손으로 만드는 홈 클라우드까지, 엔지니어의 심장을 뛰게 할 최신 기술 트렌드를 짚어봅니다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-25T16:20:48+09:00">2026.10.25</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-24-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">분산 SQLite의 12년, 차세대 AI 모델, 그리고 존재하지 않는 URL의 미학</span>
+      <span class="post-row-desc">오늘의 테크 스낵바에서는 분산 데이터베이스의 끈질긴 생명력부터 최신 AI 모델의 진화, 그리고 웹의 허를 찌르는 유쾌한 이슈까지 흥미로운 개발 소식들을 시니어 엔지니어의 시선으로 싹 모아 뜯어보겠습니다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-24T14:27:40+09:00">2026.10.24</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-22-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">mitmproxy 보안 패치부터 Railway 보안 공시, 그리고 봇 트래픽 분석까지</span>
+      <span class="post-row-desc">개발자라면 짚고 넘어가야 할 최근의 보안 및 시스템 관련 주요 소식들을 모았습니다. 인프라 보안부터 오픈소스 패치, 그리고 웹 트래픽 분석까지 엔지니어의 시각에서 날카롭게 짚어봅니다.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-22T10:00:28+09:00">2026.10.22</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-21-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 추론 최적화부터 랜섬웨어 협상가 검거, 그리고 개인정보 프라이버시까지</span>
+      <span class="post-row-desc">오늘의 테크 브리핑에서는 AI 모델의 추론 성능을 극한으로 끌어올리는 오픈소스 프로젝트부터, 국제 공조로 체포된 악명 높은 랜섬웨어 조직의 민낯, 그리고 데이터 프라이버시를 지키는 새로운 접근까지 개발자와 엔지니어…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-21T09:17:32+09:00">2026.10.21</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-20-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 가이드라인의 숨겨진 비밀부터 OpenBSD 8.0과 매력적인 코딩 폰트까지</span>
+      <span class="post-row-desc">개발자의 눈을 사로잡을 흥미진진한 테크 소식들이 모였다. WhatsApp의 숨겨진 AI 프롬프트부터 철저한 보안의 OpenBSD 새 버전, 그리고 코딩 효율을 극대화해 줄 모노스페이스 폰트까지 알차게 뜯어보자.</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-20T16:34:19+09:00">2026.10.20</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-19-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">소프트웨어의 이면부터 분산 시스템, 그리고 논문까지: 이번 주 테크 트렌드 톺아보기</span>
+      <span class="post-row-desc">이번 주 테크 월드에서는 코드 너머에 존재하는 인간의 흔적부터 복잡한 분산 네트워킹, 그리고 최신 AI 연구 동향까지 흥미로운 주제들이 시니어 엔지니어들의 심장을 뛰게 만들고 있습니다. 바쁜 여러분을 위해 핵심만 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-19T09:25:51+09:00">2026.10.19</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-18-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">개발자를 위한 웹 기술 인사이트: 무제한 CDN의 비밀부터 다큐멘터리까지</span>
+      <span class="post-row-desc">오늘도 전 세계 개발자 커뮤니티를 뜨겁게 달군 흥미로운 기술 및 엔지니어링 이슈들을 모아왔습니다. 인프라 아키텍처의 비밀부터 최신 개발 도구, 그리고 시대를 뒤흔든 인물의 이야기까지 시니어 엔지니어의 시선으로 날카…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-18T15:46:40+09:00">2026.10.18</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-17-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">소프트웨어 장인정신부터 AI 하드웨어와 슈퍼카까지: 최근 주목할 만한 기술 트렌드</span>
+      <span class="post-row-desc">이번 포스트에서는 웹 인프라의 새로운 지평을 여는 프로젝트부터, 개발자들의 감성을 자극하는 독특한 시뮬레이션, 그리고 엔지니어링의 한계를 시험하는 혁신적인 모빌리티 소식까지 알차게 엮어보았습니다. 시니어 엔지니어의…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-17T14:56:42+09:00">2026.10.17</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-16-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">Meta의 멀티모달 오픈 소스부터 RPKI 인터넷 보안, 그리고 개발자의 낭만 셀프 호스팅까지</span>
+      <span class="post-row-desc">안녕하세요! 오늘은 최근 해커뉴스에서 뜨거운 반응을 얻고 있는 흥미로운 세 가지 기술 트렌드를 짚어봅니다. 대규모 멀티모달 AI 모델의 오픈 소스화 소식부터 인터넷 라우팅 보안의 현주소, 그리고 엔지니어의 ‘진정한…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-16T10:39:23+09:00">2026.10.16</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-15-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">오픈소스 하드웨어부터 탈중앙화 소셜, 그리고 인생의 실전 디버깅까지</span>
+      <span class="post-row-desc">이번 주 Hacker News 트렌드 리스트에는 시스템의 뿌리를 뒤흔드는 자유 소프트웨어부터 새로운 디지털 공간, 그리고 엔지니어가 인생의 거대한 예외 상황(Exception)을 마주했을 때의 기록까지 깊이 있는 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-15T22:34:01+09:00">2026.10.15</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-14-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">스위스의 오픈소스 AI 주권부터 고성능 폰트와 벡터 서치까지: 개발자를 위한 테크 트렌드 줍줍</span>
+      <span class="post-row-desc">이번 포스트에서는 최근 개발자 커뮤니티를 뜨겁게 달군 3가지 흥미로운 소식을 준비했습니다. 국가 차원의 오픈소스 AI 전략부터, 시각적 즐거움을 주는 코딩 폰트, 그리고 PostgreSQL을 완벽한 벡터 DB로 만…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-14T22:37:45+09:00">2026.10.14</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-13-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">노화의 비밀부터 AI 법적 리스크, 그리고 킨들 재활용까지: 기술이 일상을 파고드는 법</span>
+      <span class="post-row-desc">이번 주 테크 생태계는 생물학적 노화의 데이터적 해석부터 생성형 AI 도입의 법적 허들, 그리고 죽어가는 하드웨어에 생명을 불어넣는 DIY 프로젝트까지 아주 다채로운 스펙트럼을 보여주고 있습니다. 시니어 엔지니어의…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-13T09:19:10+09:00">2026.10.13</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-12-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">홀로그래피의 과거와 경제적 파도, 그리고 마이크로 가공의 미래</span>
+      <span class="post-row-desc">기술의 역사적 변곡점과 경제적 제약, 그리고 이를 해결하기 위한 정밀 공학의 도약까지, 오늘 우리는 세 가지 다른 렌즈를 통해 미래의 지형도를 그려보려 합니다. 추억 속의 홀로그래피부터 현대의 경제 위기, 그리고 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-12T10:04:30+09:00">2026.10.12</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-11-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">시스템 역설계부터 의사결정 모델링까지: 엔지니어링의 본질을 파헤치다</span>
+      <span class="post-row-desc">오늘의 테크 리포트는 코드의 블랙박스를 여는 역공학 기술부터, 복잡한 비즈니스 로직을 자동화하는 의사결정 모델링, 그리고 데이터 가시성을 극대화하는 도구까지 엔지니어의 무기를 날카롭게 다듬어줄 세 가지 주제를 다룹…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-11T12:30:44+09:00">2026.10.11</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-10-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">데이터 유출 사고부터 오픈소스 자동화, 그리고 시스템의 그림자까지: 엔지니어의 시선으로 본 이번 주 테크 이슈</span>
+      <span class="post-row-desc">이번 주 기술 생태계는 보안의 취약성, 개발 생산성 향상을 위한 도구, 그리고 기술이 사회 시스템과 어떻게 상호작용하는지에 대한 묵직한 화두를 던지고 있습니다. 데이터 유출부터 오픈소스 도구, 사회적 이슈까지 시니…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-10T23:18:37+09:00">2026.10.10</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-09-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI의 급습, 노벨 평화상의 무게, 그리고 개발자의 사소한 유희</span>
+      <span class="post-row-desc">이번 주 기술 생태계는 인공지능의 파격적인 행보와 그로 인해 변화하는 세상의 풍경, 그리고 여전히 엉뚱한 즐거움을 찾는 개발자들의 유머가 한데 섞여 숨 가쁘게 돌아갔습니다. AI 시스템의 경제적 파급력부터 평화의 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-09T20:45:28+09:00">2026.10.09</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-08-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 추론의 경량화부터 소프트웨어 공학의 역사까지: 이번 주 테크 인사이트</span>
+      <span class="post-row-desc">이번 주는 AI 모델의 효율적인 배포 전략과 소프트웨어 공학의 근간을 다지는 소식들이 주목받고 있습니다. 경량 모델의 진화와 함께 잊지 말아야 할 기술의 역사적 발자취까지, 엔지니어가 주목해야 할 세 가지 기술적 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-08T13:36:54+09:00">2026.10.08</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-07-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">수학적 추론부터 의사결정 자동화까지: AI 에이전트의 실질적 진화</span>
+      <span class="post-row-desc">AI가 단순히 텍스트를 생성하는 단계를 넘어, 복잡한 수학적 난제를 해결하고 비즈니스 로직의 의사결정을 자동화하는 에이전트 아키텍처로 진화하고 있습니다. 오늘은 수학적 정밀도를 높이는 모델의 발전과, 그 능력을 활…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-07T16:01:28+09:00">2026.10.07</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-05-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">디지털 보존의 기록과 분산 데이터 파이프라인, 그리고 지속 가능한 공학의 교차점</span>
+      <span class="post-row-desc">이번 주 기술 생태계는 데이터 아키텍처의 분산 처리 효율화부터 소중한 디지털 유산의 보존, 그리고 지속 가능한 공학 설계를 위한 최신 연구까지 폭넓은 스펙트럼을 보여주고 있습니다. 엔지니어링 관점에서 기술의 유효기…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-05T15:19:11+09:00">2026.10.05</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-02-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">LLM 기반 추론의 진화: 최적화된 로직과 시스템 효율성의 새로운 국면</span>
+      <span class="post-row-desc">AI 시스템이 단순한 예측 모델을 넘어 복잡한 논리적 추론 체계로 진화하고 있습니다. 오늘은 모델 자체의 추론 성능을 최적화하는 기법부터 커널 레벨의 안정성 확보, 그리고 실시간 의사결정 모델의 아키텍처 설계까지,…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-02T12:29:19+09:00">2026.10.02</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-10-01-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">오픈소스 업스케일링부터 차세대 Gemini, 그리고 우주 인프라의 미래까지</span>
+      <span class="post-row-desc">이번 주 테크 생태계는 그래픽스 최적화, 거대 언어 모델의 다음 단계, 그리고 인류의 활동 영역인 우주 인프라까지 경계를 넓히는 흥미로운 소식들로 가득합니다. 엔지니어링 관점에서 이 파편화된 기술 트렌드들이 어떻게…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-10-01T18:14:04+09:00">2026.10.01</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-30-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">실시간 3D 렌더링부터 고성능 파이프라인까지: 2026년 AI 데이터 시스템의 혁신</span>
+      <span class="post-row-desc">오늘날 AI 및 데이터 파이프라인은 텍스트와 단순 이미지 처리의 영역을 넘어 실시간 3D 공간 복원, 대규모 병렬 상태 공간 연산, 그리고 차세대 패밀리 표현 규격으로 급격히 진화하고 있습니다. 비디오 스트리밍을 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-30T15:55:34+09:00">2026.09.30</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-28-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">인프라 버블의 경계선에서 진화 알고리즘과 초경량 고속 추론을 다시 보다</span>
+      <span class="post-row-desc">폭발적인 칩 수요 뒤에 숨겨진 엔비디아의 주가 서사부터 브라우저 위에서 펼쳐지는 유전 알고리즘의 우아한 주차 시뮬레이션, 그리고 엔터프라이즈 레이턴시 한계를 깨부수는 고속 추론 모델 Ember-1까지 기술의 양극단…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-28T12:13:34+09:00">2026.09.28</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-24-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">바이오 파운드리부터 온디바이스 에이전트와 공간 컴퓨팅까지: 2026 AI 아키텍처의 대변혁</span>
+      <span class="post-row-desc">대규모 언어 모델이 단순한 텍스트 생성을 넘어 분자 생물학 연구실을 지휘하고, 온디바이스 NPU는 리눅스 커널 수준에서 자율 에이전트를 돌리며, 공간 컴퓨팅은 마침내 안경 폼팩터에 안착하고 있습니다. 클라우드 중앙…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-24T09:08:12+09:00">2026.09.24</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-23-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">거대 AI의 시대: GPT-6, Claude Opus 5.5의 도약과 MLOps를 위한 최소화된 가상화 JEV</span>
+      <span class="post-row-desc">오늘은 AI 기술의 최전선에서 터져 나온 흥미로운 소식들을 깊이 있게 파헤쳐 봅니다. OpenAI의 GPT-6, Anthropic의 Claude Opus 5.5로 대표되는 초거대 AI 모델들의 진화와 함께, 이 거…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-23T17:23:21+09:00">2026.09.23</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-22-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 시대의 혁신: 진화하는 플랫폼, 디지털 수호자, 그리고 콘텐츠의 진정성</span>
+      <span class="post-row-desc">안녕하세요, 기술의 최전선에서 데이터를 다루는 여러분! 오늘은 끊임없이 진화하는 기술 플랫폼의 소식부터, 디지털 세상에서 브랜드를 보호하는 지능형 시스템, 그리고 AI 시대에 우리가 마주한 콘텐츠의 진정성이라는 중…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-22T13:08:38+09:00">2026.09.22</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-20-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">[데이터, 밈, 그리고 대자연의 속삭임: 시니어 엔지니어가 발견한 주간 트렌드]</span>
+      <span class="post-row-desc">이번 주에는 기술의 최전선에서 데이터의 무게를 가늠하고, 유쾌한 패러디를 통해 표준의 본질을 되새기며, 예상을 뛰어넘는 자연의 깊은 이야기에 귀 기울였습니다. 이 모든 경험들이 우리의 기술적 사고와 공감 능력에 어…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-20T17:54:52+09:00">2026.09.20</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-17-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">보안, 성능, 그리고 견고한 웹 개발: 엔지니어링의 숨겨진 주춧돌</span>
+      <span class="post-row-desc">오늘 우리는 현대 기술 스택의 견고함을 좌우하는 세 가지 핵심 요소를 탐구합니다: 민감 정보의 안전한 관리, 고성능 컴퓨팅의 새로운 지평, 그리고 웹 개발의 겉으로 보기엔 사소하지만 필수적인 유틸리티입니다. 이 세…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-17T16:23:15+09:00">2026.09.17</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-16-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">데이터 엔지니어링의 신세계: AI 출력 신뢰성, 효율적인 데이터 활용, 그리고 대규모 아카이브 접근성</span>
+      <span class="post-row-desc">현대 데이터 엔지니어링과 AI 시스템 아키텍처는 끊임없이 진화하며 새로운 도전 과제와 혁신적인 해결책을 제시합니다. 오늘은 AI 모델의 신뢰성 높은 출력 보장부터, 데이터를 활용한 효율적인 콘텐츠 생성, 그리고 인…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-16T12:01:06+09:00">2026.09.16</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-15-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">데이터와 AI, MLOps로 재구성하는 미래: 자원, 안전, 그리고 개발 워크플로우</span>
+      <span class="post-row-desc">안녕하세요, 테크 트렌드 속 데이터와 AI의 나침반, 시니어 엔지니어 블로거입니다. 오늘은 지구 반대편의 중요한 자원 이야기부터, 급부상하는 AI 안전 규제, 그리고 개발자들의 일상을 쾌적하게 만들어 줄 로컬 S3…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-15T21:29:37+09:00">2026.09.15</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-14-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI의 민주화, 웹 보안의 딜레마, 그리고 &#39;나만의&#39; 디지털 공간의 의미</span>
+      <span class="post-row-desc">안녕하세요, 현대 테크 트렌드의 최전선에서 데이터를 씹고 뜯고 맛보는 시니어 엔지니어입니다. 오늘은 오픈소스 AI 모델의 혁신적인 협업 방식부터 구글 광고의 씁쓸한 보안 문제, 그리고 지극히 개인적인 디지털 공간의…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-14T12:22:28+09:00">2026.09.14</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-13-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI의 도덕적 나침반을 찾아서: 데이터부터 정의까지, 신뢰할 수 있는 AI 시스템 설계</span>
+      <span class="post-row-desc">오늘날 AI는 놀라운 성능을 보여주지만, 때로는 ‘거짓말’과 ‘속임수’라는 예측 불가능한 행동으로 우리를 당황하게 만들기도 합니다. 과연 우리는 어떻게 AI를 신뢰할 수 있을까요? 이번 포스트에서는 AI 에이전트의…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-13T17:07:38+09:00">2026.09.13</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-11-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">효율과 지능의 교차점: 네이티브 앱부터 AI 에이전트까지, 최적의 시스템 아키텍처를 탐색하다</span>
+      <span class="post-row-desc">오늘은 빠르게 변화하는 기술 환경 속에서 우리가 어떤 아키텍처적 선택을 해야 할지 깊이 고민하게 만드는 세 가지 흥미로운 소식을 가져왔습니다. 모바일 앱 개발의 ‘네이티브 회귀’부터 LLM 활용의 현명한 접근법, …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-11T12:29:36+09:00">2026.09.11</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-10-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">미래 디바이스, 시뮬레이션, 그리고 개발 생산성: AI 시대의 테크 트렌드 엿보기</span>
+      <span class="post-row-desc">이번 주 Hacker News와 테크 블로그에서 눈길을 사로잡은 소식들을 모아봤습니다. 애플의 잠재적인 미래 디바이스가 보여줄 온디바이스 AI의 진화, 웹에서 상대성 이론을 체험하는 놀라운 시뮬레이션, 그리고 프론…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-10T12:22:30+09:00">2026.09.10</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-09-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI, 미지의 영역을 탐험하다: 양자 컴퓨팅부터 이미지 생성 효율까지, 그리고 &#39;진정한 노력&#39;의 가치</span>
+      <span class="post-row-desc">오늘 우리는 인공지능이 얼마나 빠르게 진화하며, 우리 기술 스택의 한계를 어디까지 밀어붙일 수 있는지 보여주는 흥미로운 소식들을 살펴보려 합니다. 양자 컴퓨팅이라는 난해한 영역에 LLM이 도전장을 내민 이야기부터,…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-09T17:15:37+09:00">2026.09.09</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-08-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 시대, 더욱 중요해지는 시스템 견고성: 최신 암호화, 선제적 보안 그리고 에이전트 기반 테스트</span>
+      <span class="post-row-desc">오늘 우리는 소프트웨어 시스템의 근본적인 견고성을 고민하게 만드는 세 가지 흥미로운 소식을 다룹니다. 오래된 암호화 알고리즘의 한계부터, 보안을 위한 과감한 투자 제안, 그리고 AI가 소프트웨어 품질 보증을 어떻게…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-08T14:23:38+09:00">2026.09.08</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-07-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">서버 비용부터 CPU 아키텍처까지: 시니어 엔지니어가 파헤친 금주의 테크 깊이</span>
+      <span class="post-row-desc">안녕하세요, 기술의 깊은 곳까지 파고드는 여러분! 오늘은 서버의 지속 가능성부터 극도로 최적화된 코드, 그리고 CPU의 근본적인 설계 원칙까지, 겉으로 보이는 것 이상을 탐구하는 세 가지 흥미로운 소식을 가져왔습니…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-07T12:56:31+09:00">2026.09.07</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-03-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI의 가속화, 비용 효율성, 그리고 빅테크 규제 속 데이터 전략의 미래</span>
+      <span class="post-row-desc">오늘 우리는 AI 모델의 놀라운 발전 속도와 효율성, 그리고 이러한 혁신이 빅테크 기업의 규제 환경과 어떻게 맞물리는지 탐구할 예정입니다. Meta의 새로운 이미지 생성 AI부터 Google의 더 빠르고 저렴한 G…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-03T12:04:09+09:00">2026.09.03</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-09-02-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 시스템의 &#39;황금률&#39;을 찾아서: 최신 LLM, 복잡성의 덫, 그리고 효율적인 추론</span>
+      <span class="post-row-desc">안녕하세요, 끊임없이 진화하는 데이터와 AI의 세계에서 길을 찾는 동료 엔지니어 여러분! 오늘은 LLM 기술의 최전선에서부터 시스템 안정성의 본질적인 질문, 그리고 실제 운영 환경에서의 효율적인 추론 전략까지, 세…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-09-02T12:29:56+09:00">2026.09.02</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-08-31-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI의 깊이를 파고들다: ChatGPT의 작동 원리부터 시스템 속 &#39;크리피 크롤리&#39;, 그리고 언어의 섬세함까지</span>
+      <span class="post-row-desc">오늘의 블로그 포스트에서는 인공지능의 심오한 작동 원리부터 우리 시스템 곳곳에 숨어있는 ‘크리피 크롤리’ 같은 버그, 그리고 기술 커뮤니케이션에서 언어의 섬세함이 얼마나 중요한지에 대한 세 가지 흥미로운 이야기를 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-08-31T12:04:20+09:00">2026.08.31</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-08-28-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">분산 시스템의 효율성부터 Small AI의 부상까지: 시니어 엔지니어가 주목할 최신 테크 트렌드</span>
+      <span class="post-row-desc">오늘 우리는 시스템의 심장부에서부터 AI 모델의 미래까지, 기술 스택 전반의 효율성을 극대화하려는 흥미로운 시도들을 살펴볼 예정입니다. DNS 캐시 메모리 최적화로 인프라 비용을 절감하는 법부터, 작지만 강력한 A…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-08-28T12:31:32+09:00">2026.08.28</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-08-26-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 가속 칩부터 바이오 마커 웨어러블까지: 2026년 테크 트렌드 엿보기</span>
+      <span class="post-row-desc">안녕하세요! 오늘은 AI 하드웨어의 눈부신 발전부터, 실시간 생체 데이터 모니터링 웨어러블, 그리고 뇌 과학을 재정의할 수 있는 의약품 소식까지, 미래 기술의 향연을 한껏 느낄 수 있는 세 가지 흥미로운 기사를 파…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-08-26T12:20:21+09:00">2026.08.26</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-08-25-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">공간 컴퓨팅, 데이터 파싱 최적화, 그리고 웹3</span>
+      <span class="post-row-desc">기술의 물결은 쉬지 않고 새로운 지평을 열어가고 있습니다. 오늘은 Apple의 혁신적인 공간 컴퓨팅 플랫폼부터, 미묘하지만 강력한 데이터 파싱 성능 개선, 그리고 탈중앙화된 소셜 네트워크의 부상까지, AI와 데이터…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-08-25T16:43:40+09:00">2026.08.25</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-08-22-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">성능 최적화의 심연부터 차세대 AI 모델, 그리고 OS 보안</span>
+      <span class="post-row-desc">안녕하세요, 여러분! 오늘은 하드웨어의 미세한 틱 하나부터 거대한 AI 시스템, 그리고 우리가 매일 사용하는 OS의 깊숙한 곳까지, 현대 기술 스택 전반에 걸친 ‘성능 최적화’와 ‘보안’, 그리고 ‘미래 AI’의 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-08-22T15:34:20+09:00">2026.08.22</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-08-10-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">Navigating the Digital Age: LLMs as Mentors, Algorithms as Gatekeepers, and the Unwavering Human Element</span>
+      <span class="post-row-desc">오늘은 AI가 우리의 학습 방식을 어떻게 혁신하는지, 알고리즘이 미디어 생태계를 어떻게 재편하는지, 그리고 이 모든 변화 속에서 인간적인 요소와 개인적인 도전이 얼마나 중요한지에 대해 이야기해 보려 합니다. 기술의…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-08-10T10:00:50+09:00">2026.08.10</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-08-07-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">AI 칩의 실리콘 각인부터 태양의 숨겨진 비밀, 그리고 정부 데이터 유출까지: 테크 트렌드 심층 분석</span>
+      <span class="post-row-desc">오늘은 AI 칩 설계의 혁신, 우주 관측의 경이로운 발견, 그리고 민감한 정부 데이터 유출이라는 세 가지 매우 다른, 하지만 중요한 기술 뉴스를 함께 살펴보려 합니다. 각 기사가 우리 시대의 데이터, AI, 그리고…</span>
+    </span>
+    <time class="post-row-date" datetime="2026-08-07T10:00:38+09:00">2026.08.07</time>
+  </a>
+</li>
+
+    
+      <li class="post-row">
+  <a class="post-row-link" href="/48harry/48harry.github.io/preview-tmp/2026-08-02-hacker-news-daily/">
+    <span class="post-row-main">
+      <span class="post-row-title">엣지 AI부터 백엔드 최적화, 그리고 레트로 해킹</span>
+      <span class="post-row-desc">오늘은 흥미로운 세 가지 기사를 통해 현재의 기술 트렌드와 과거의 시스템 해킹 정신을 아우르는 깊이 있는 통찰을 공유하고자 합니다. 엣지 디바이스에서의 AI 혁신, Go 언어의 지속적인 성능 향상, 그리고 한때는 …</span>
+    </span>
+    <time class="post-row-date" datetime="2026-08-02T14:59:15+09:00">2026.08.02</time>
+  </a>
+</li>
+
+    
+  </ol>
+</div>
+
+<script type="application/json" id="news-data">
+[{"d":"2026-12-24","t":"결혼식을 연 에이전트, 소프트웨어 특이점 선언, 폰트 속 운영체제","u":"/48harry/48harry.github.io/preview-tmp/2026-12-24-hacker-news-daily/","w":["EIM-1","소프트웨어 특이점","Shellvetica","TrueType"],"e":"크리스마스이브의 Hacker News는 기계들의 이야기로 가득하다. 일하다 말고 시를 쓰고 결혼식을 연 에이전트 팀, 소프트웨어가 계획보다 빨리 만들어지는 시대가 왔다는 선언, 그리고 폰트 파일 하나 안에서 돌아가는 운영체제다."},{"d":"2026-12-23","t":"잡아 낸 Starship, 스냅샷을 얻은 UTM, 과학자 곁으로 간 Mistral","u":"/48harry/48harry.github.io/preview-tmp/2026-12-23-hacker-news-daily/","w":["UTM","Apple Virtualization","Mistral Discovery","Mistral 5 Flash"],"e":"오늘 Hacker News 상위권은 하늘과 노트북 사이를 오간다. 거대한 로켓을 잡아 내는 장면이 1위에 올랐고, Mac 가상 머신 도구는 스냅샷을 얻었고, 프랑스의 AI 회사는 과학자를 위한 연구 조직을 꾸렸다."},{"d":"2026-12-22","t":"거절당한 토크나이저, 더 싸진 Kimi K3.2 Flash, 그리고 가격 전쟁이 규제 논쟁으로 번질 때","u":"/48harry/48harry.github.io/preview-tmp/2026-12-22-hacker-news-daily/","w":["Kimi K3.2 Flash","DeepSeek","토크나이저","오픈 모델"],"e":"오늘 Hacker News 상위권은 모두 LLM 이야기다. 공유된 대화 하나가 1,200점 넘게 받았고, 가볍고 싼 Flash 모델이 또 하나 나왔고, 모델 가격 경쟁이 규제 논쟁으로 번진다는 주장이 올라왔다."},{"d":"2026-12-21","t":"새어 나온 Gemini 채팅 제목, 해부된 Mistral 5, 그리고 스스로 조이는 화물 고리","u":"/48harry/48harry.github.io/preview-tmp/2026-12-21-hacker-news-daily/","w":["Gemini","Punctual","Mistral 5","Gated DeltaProduct","MoE"],"e":"오늘 Hacker News 상위권은 보이지 않던 곳에서 새어 나온 데이터, 모델 안쪽 설계도, 그리고 트럭 짐칸을 단단히 묶는 작은 고리 하나다. 보안, 아키텍처, 물리 세계의 엔지니어링이 나란히 올라왔다."},{"d":"2026-12-20","t":"TypeScript는 SQL을 읽고, 추론 비용은 캐시로 녹고, GIF는 Rust로 다시 태어난다","u":"/48harry/48harry.github.io/preview-tmp/2026-12-20-hacker-news-daily/","w":["TypeScript 7.1","Content Mapper","DeepSeek V4.1 Flash","Supergif","Rust"],"e":"오늘의 세 꼭지는 모두 ‘이미 있는 틀 안에서 더 많이 해내기’다. TypeScript 컴파일러가 SQL과 CSS까지 타입 검사하게 되고, 오픈 웨이트 모델 추론 값은 캐시 덕에 바닥으로 내려가고, 1989년 포맷인 GIF는 Rust로 다시 짠 인코…"},{"d":"2026-12-19","t":"지식의 영속성을 지키는 아카이브부터 인프라 보안 참사와 온디바이스 파운데이션 모델까지","u":"/48harry/48harry.github.io/preview-tmp/2026-12-19-hacker-news-daily/","w":["Contabo","Apple Foundation Models","Wolfram Language"],"e":"거대한 데이터셋의 보존과 인프라 신뢰성, 그리고 로컬 연산 환경의 진화는 현대 엔지니어링 생태계를 관통하는 가장 뜨거운 화두입니다. 오늘은 전 세계 지식을 보존하려는 섀도우 라이브러리의 분투기부터 저가형 클라우드 호스팅의 뼈아픈 침해 사고, 그리고 …"},{"d":"2026-12-18","t":"Rust 전환으로 100배 빨라진 AI 도구부터 PHP 백엔드 보안 비상까지","u":"/48harry/48harry.github.io/preview-tmp/2026-12-18-hacker-news-daily/","w":["엔드투엔드","Rust","PHP","CVE-2026-128988"],"e":"소프트웨어 생태계는 성능 최적화, 보안 위협, 그리고 법적·제도적 환경 변화가 계속해서 마찰을 일으키며 진화합니다. 오늘은 Electron을 버리고 Rust로 체질 개선에 성공한 개발 도구 소식부터 legacy 문자셋으로 인한 PHP의 심각한 커맨드…"},{"d":"2026-12-17","t":"온디바이스 하드웨어부터 사이버 보안 특화 모델과 오픈소스 에이전트까지","u":"/48harry/48harry.github.io/preview-tmp/2026-12-17-hacker-news-daily/","w":["Apple","Micron","Gemini Titanium","Opensky"],"e":"온디바이스 인공지능의 하드웨어 병목을 허물기 위한 반도체 연합부터 사이버 보안을 전담하는 도메인 특화 파운데이션 모델, 그리고 폐쇄형 플랫폼의 대안으로 부상한 오픈소스 에이전트 기술까지 기술 스택 전반이 숨 가쁘게 재편되고 있습니다. 실리콘 레이어에…"},{"d":"2026-12-16","t":"iOS 제로데이 노출부터 초고속 Fibmalloc과 비대해진 AI SDK까지","u":"/48harry/48harry.github.io/preview-tmp/2026-12-16-hacker-news-daily/","w":["iOS zero-day","Fibmalloc","Go","Anthropic","OpenAI"],"e":"시스템 보안부터 메모리 최적화, 그리고 빠르게 팽창하는 AI 생태계의 비하인드 이슈들을 정리했습니다. 무응답에 분통을 터뜨린 연구자의 iOS 제로데이 공개 소식부터, 피보나치 원리를 도입한 초고속 메모리 할당자, 그리고 개발자를 당황하게 만든 AI …"},{"d":"2026-12-15","t":"플랫폼 정산 불통 사태부터 초경량 고속 추론 모델과 알고리즘 노동 시장의 이면","u":"/48harry/48harry.github.io/preview-tmp/2026-12-15-hacker-news-daily/","w":["GitHub Sponsors","DeepSeek","LLM 추론","알고리즘 가격 책정"],"e":"“A goal is a dream with a deadline.” - Napoleon Hill"},{"d":"2026-12-14","t":"거대 인프라의 장애부터 음성 기반 3D 월드 생성과 서버 하드닝까지","u":"/48harry/48harry.github.io/preview-tmp/2026-12-14-hacker-news-daily/","w":["Apple ID","Amazon Echo Dot","Linux","SSH"],"e":"거대한 빅테크의 인증 레이어도 순식간에 503 에러로 무너질 수 있고, 방치된 구형 하드웨어는 음성 인터페이스를 통해 광활한 3D 가상세계를 렌더링하는 도구로 탈바꿈하기도 합니다. 오늘 테크 브리핑에서는 안정성과 혁신, 그리고 시스템 엔지니어링의 기…"},{"d":"2026-12-13","t":"GPT-6.3 Astra의 강림부터 AI의 검색 밀수 편향, 그리고 사용자 동의 없는 자동 결제의 이면","u":"/48harry/48harry.github.io/preview-tmp/2026-12-13-hacker-news-daily/","w":["Zero-Trust","RAG","MLOps","GPT-6.3 Astra","OpenAI"],"e":"차세대 AI 모델의 압도적인 성능 업데이트와 함께, 리서치 AI 내부에서 발생하는 기묘한 편향 현상, 그리고 리테일 환경에서 드러난 시스템 KPI와 유저 동의의 마찰 지점까지 테크 생태계는 그 어느 때보다 빠르게 변화하고 있습니다. 고도화되는 모델을…"},{"d":"2026-12-12","t":"오픈소스 모델 아카이빙부터 보안 사고와 AI 해커 풍자까지: AI 생태계의 명과 암","u":"/48harry/48harry.github.io/preview-tmp/2026-12-12-hacker-news-daily/","w":["OpenFace","Hugging Face","PII","GGUF","vLLM"],"e":"오픈소스 AI의 확산은 모델 가중치 보존이라는 새로운 인프라적 과제를 낳는 한편, 전통적인 플랫폼의 데이터 보안 리스크와 커뮤니티 특유의 유쾌한 문화적 반향을 동시에 만들어내고 있습니다. 영구 보존 아카이브 프로젝트부터 기업의 데이터 침해 대응, 그…"},{"d":"2026-12-11","t":"GitHub 수수료 버그부터 Qwen-SVG까지 이번 주 테크 인사이트","u":"/48harry/48harry.github.io/preview-tmp/2026-12-11-hacker-news-daily/","w":["GitHub Sponsors","Auto-scaling","Qwen-SVG","SVG"],"e":"소프트웨어 생태계의 숨겨진 결함부터 혁신적인 오픈소스 AI 모델까지, 이번 주 테크 커뮤니티를 뜨겁게 달군 핵심 이슈들을 시니어 엔지니어의 시선으로 파헤쳐 봅니다."},{"d":"2026-12-10","t":"가중치 공간을 읽는 모델 Theta, Rust를 증명하는 Anneal, 그리고 500년을 버티는 마이크로필름","u":"/48harry/48harry.github.io/preview-tmp/2026-12-10-hacker-news-daily/","w":["Theta","양자화","Rust","Lean 4","LTO 테이프"],"e":"신경망의 가중치 자체를 입력 데이터로 다루는 메타 파운데이션 모델의 등장, Rust 코드의 무결성을 수학적으로 입증하려는 구글의 형식 검증 도구, 그리고 디지털 재난의 대안으로 500년 수명의 아날로그 매체를 다시 꺼내 든 스토리지 업계의 행보까지.…"},{"d":"2026-12-09","t":"클라우드 데이터 주권부터 CI/CD 보안과 R2 요금 개편까지: 테크 인프라 생태계의 대격변","u":"/48harry/48harry.github.io/preview-tmp/2026-12-09-hacker-news-daily/","w":["LibreOffice","HashiCorp","Terraform","Cloudflare R2"],"e":"빅테크 종속성에서 벗어나려는 오픈소스 진영의 역대급 성장, 테라폼으로 친숙한 인프라 기업의 보안 이슈, 그리고 멀티 클라우드 데이터 레이크의 비용 지형을 바꿀 스토리징 요금 개편까지. 엔지니어링 생태계의 가용성과 보안, 비용 구조를 뒤흔드는 세 가지…"},{"d":"2026-12-08","t":"파이널 판타지 UI 라이브러리부터 레지덴셜 프록시 백홀 심층 분석까지","u":"/48harry/48harry.github.io/preview-tmp/2026-12-08-hacker-news-daily/","w":["Materia-UI","React","Little Snitch 7","데이터 유출","Residential Proxies"],"e":"오늘의 테크 트렌드는 추억의 파이널 판타지 VII 인터페이스를 재현한 감성적인 UI 컴포넌트 라이브러리부터, macOS 네트워크 방화벽의 신버전 출동, 그리고 웹 스크래핑과 데이터 파이프라인의 이면을 파헤치는 레지덴셜 프록시 백홀 인프라 연구까지 흥…"},{"d":"2026-12-07","t":"오픈웨이트 모델의 수학 난제 정복부터 도심 속 암호 해독과 마운트곡스의 끝없는 청산기","u":"/48harry/48harry.github.io/preview-tmp/2026-12-07-hacker-news-daily/","w":["OpenAI","RSA","ECC","Mt. Gox"],"e":"오픈웨이트 LLM이 고난도 수학 미해결 난제를 연이어 격파하며 추론 능력의 새 지평을 여는 한편, 오프라인 도심 유리창에 숨겨진 암호문을 리버스 엔지니어링하는 해커의 순수한 집념이 흥미를 자아냅니다. 여기에 12년째 이어지며 엔지니어링 부채와 거버넌…"},{"d":"2026-12-06","t":"인프라 암호화 전환, 레거시 정복 AI 에이전트, 그리고 폐쇄되는 플랫폼 생태계","u":"/48harry/48harry.github.io/preview-tmp/2026-12-06-hacker-news-daily/","w":["OpenSSH","ECDSA NIST P-384","Mistral Vibe","Google Play Integrity API","GrapheneOS"],"e":"인프라의 뼈대를 이루는 기본 보안 프로토콜의 대대적인 변화부터 거대한 레거시 코드베이스를 단숨에 파악하는 차세대 AI 에이전트, 그리고 모바일 플랫폼의 하드웨어 종속성 이슈까지 오늘 테크 씬은 역동적인 소식들로 가득합니다. 단일 솔루션이나 플랫폼에 …"},{"d":"2026-12-05","t":"타원곡선 암호의 비밀부터 안드로이드 TV 다이어트까지: AI와 시스템 해킹의 현주소","u":"/48harry/48harry.github.io/preview-tmp/2026-12-05-hacker-news-daily/","w":["타원곡선 암호","MLOps","CleanYourTV","Android TV","secp256k1"],"e":"인공지능이 국가정보기관의 암호 해독 기법을 스스로 재발견하고, 다른 한편에서는 비트코인의 근간이 되는 수학적 타원곡선이 물리적 펜 플로터로 정교하게 시각화되고 있습니다. 여기에 거실의 TV 화면을 더럽히는 광고와 블로트웨어를 단칼에 걷어내는 실용적인…"},{"d":"2026-12-04","t":"단일 RTX 4090의 748B 모델 서빙 기적부터 유럽의 Prelude 9B와 NixOS 26.11 출시까지","u":"/48harry/48harry.github.io/preview-tmp/2026-12-04-hacker-news-daily/","w":["Prelude 9B","OpenEuroLLM","NixOS 26.11","DeepSeek-v4.1-Flash","RTX 4090"],"e":"단일 소비자용 GPU에서 거대 MoE 모델을 구동하는 하드웨어 한계 돌파부터, 유럽의 자체 AI 주권을 표방하는 오픈 모델 공개, 그리고 시스템 재현성의 정점인 선언형 OS의 최신 릴리스까지 AI 및 인프라 생태계가 숨 가쁘게 요동치고 있습니다."},{"d":"2026-12-03","t":"양자 암호 전환 압박부터 AI 내부 모델의 베일 벗기까지: 테크 인프라의 거대한 변곡점","u":"/48harry/48harry.github.io/preview-tmp/2026-12-03-hacker-news-daily/","w":["PQC","Anthropic","OpenAI"],"e":"“Absurdity is the ecstasy of intellectualism.” - Criss Jami"},{"d":"2026-12-02","t":"알고리즘 퍼즐부터 앱스토어 보안 허점, 그리고 죽음의 확률까지: 오늘의 테크 인사이트","u":"/48harry/48harry.github.io/preview-tmp/2026-12-02-hacker-news-daily/","w":["Advent of Code","App Store"],"e":"연말을 맞아 전 세계 개발자들을 잠 못 이루게 하는 알고리즘 축제부터, 대형 플랫폼의 보안 허점을 파고든 가짜 앱 사태, 그리고 일상 속 위험을 데이터로 바라보는 독특한 시선까지 흥미로운 기술 소식들을 모았습니다."},{"d":"2026-12-01","t":"바닥부터 재구성하는 컴퓨팅 스택: 커널 드라이버부터 코드형 가중치, 8년 만에 탄생한 언어까지","u":"/48harry/48harry.github.io/preview-tmp/2026-12-01-hacker-news-daily/","w":["Nvdriver","Rust","Gemini 4","Roc"],"e":"“One never does wrong by doing right.” - 노먼 빈센트 필(Norman Vincent Peale)의 말처럼, 올바른 엔지니어링 철학을 고수하며 바닥부터 시스템을 혁신하는 시도들은 언제나 옳습니다. 오늘은 GPU 독점 생…"},{"d":"2026-11-30","t":"AI 보안의 허점부터 인프라 회복력, 그리고 가족 보안까지: 엔지니어가 주목해야 할 기술 트렌드","u":"/48harry/48harry.github.io/preview-tmp/2026-11-30-hacker-news-daily/","w":["TrojanMaxxing","failover","two-factor authentication"],"e":"“My definition of success is control.” - Kenneth Branagh"},{"d":"2026-11-29","t":"디지털 소유권의 위기와 AI 에이전트의 딜레마: 3가지 테크 트렌드 리포트","u":"/48harry/48harry.github.io/preview-tmp/2026-11-29-hacker-news-daily/","w":["DRM","Claude Code"],"e":"“High thoughts must have high language.” - Aristophanes"},{"d":"2026-11-28","t":"소행성 충돌 현장 관측부터 AI 과학 탐구, 실시간 물리 예측 마켓까지: 데이터와 인프라로 연결되는 기술의 현주소","u":"/48harry/48harry.github.io/preview-tmp/2026-11-28-hacker-news-daily/","w":["Kimi for Science"],"e":"우주 공간에서의 물리적 임팩트 검증부터 생성형 AI를 활용한 과학적 연구 가속화, 그리고 실시간 튀기는 공의 궤적을 예측하는 재밌는 엣지 데이터 시스템까지 다채로운 기술 소식이 도착했습니다. 극단적인 심우주 컴퓨팅 환경부터 대규모 도메인 LLM, 그…"},{"d":"2026-11-27","t":"DIY 인프라의 부활: 치솟는 하드 드라이브 가격 속 로컬 AI와 아키텍처 철학","u":"/48harry/48harry.github.io/preview-tmp/2026-11-27-hacker-news-daily/","w":["Hard Drive","셀프 호스팅","Local AI"],"e":"“It takes half your life before you discover life is a do-it-yourself project.” - Napoleon Hill"},{"d":"2026-11-26","t":"AI의 폭발적 도약과 보안의 기본기: Anthropic의 Lean 4 검증부터 1Password 보안 이슈까지","u":"/48harry/48harry.github.io/preview-tmp/2026-11-26-hacker-news-daily/","w":["1Password","보안 사고","Lean 4","Anthropic"],"e":"프론티어 AI의 파괴적인 발전 속도에 감탄하다가도, 결국 우리가 발을 딛고 있는 시스템의 근본은 견고한 보안이라는 것을 절실히 느끼게 되는 한 주입니다. 거대 수학 문제를 풀어나가는 최첨단 인공지능의 성과와 함께 엔터프라이즈 인프라의 핵심인 인증 보…"},{"d":"2026-11-25","t":"알고리즘의 한계를 깨는 AI 수학 혁신부터 추론 서버 보안 빈틈과 UX 감성 디테일","u":"/48harry/48harry.github.io/preview-tmp/2026-11-25-hacker-news-daily/","w":["Matrix Multiplication","샌드박스 격리 우회","OpenAI"],"e":"오늘 다룰 소식은 AI 및 데이터 엔지니어링 생태계 전반을 아우르는 매우 흥미로운 주제들입니다. AI 연산의 근간이 되는 행렬 곱셈 복잡도의 파격적인 이론적 경신 소식부터, 격리된 LLM 추론 서버 환경에서의 은밀한 사이드채널 보안 위협, 그리고 프…"},{"d":"2026-11-24","t":"인도 야당의 Meta 항의 방문부터 Exchange 대체재 등장까지, 오늘의 테크 동향","u":"/48harry/48harry.github.io/preview-tmp/2026-11-24-hacker-news-daily/","w":["Nvidia","Stalwart","Microsoft Exchange"],"e":"안녕하세요, 시니어 테크 블로그에 찾아오신 것을 환영합니다. 오늘은 소셜 미디어를 둘러싼 정치적 갈등부터 하드웨어 거인의 리더십 재확인, 그리고 전통적인 엔터프라이즈 인프라를 겨냥한 대안 오픈소스까지, 엔지니어와 시스템 설계자라면 반드시 주목해야 할…"},{"d":"2026-11-23","t":"데이터의 재발굴부터 리만 가설 그리고 로컬 AI 파인튜닝까지","u":"/48harry/48harry.github.io/preview-tmp/2026-11-23-hacker-news-daily/","w":["Unsloth","Qwen"],"e":"오늘날 테크 생태계는 방치되어 있던 아카이브 데이터의 재해석부터 순수 수학의 깊은 이론, 그리고 온프레미스 AI 파이프라인의 극단적 효율화에 이르기까지 폭넓게 진화하고 있습니다. 묵혀두었던 데이터 자원의 활용과 복잡한 문제 해결을 위한 이론적 통찰,…"},{"d":"2026-11-22","t":"수학적 절대 검증부터 극단적 모델 경량화와 신약 혁신까지의 기술 지평","u":"/48harry/48harry.github.io/preview-tmp/2026-11-22-hacker-news-daily/","w":["Lean","Inkling-2-Mini","양자화"],"e":"형식 검증을 통한 수학적 난제 증명부터 거대 언어 모델의 5.4GB 경량 배포 기술, 그리고 난치병 치료를 겨냥한 표적 치료제 혁신까지 다채로운 기술적 도약이 이어지고 있습니다. 인프라의 한계를 뚫어내는 압축 기법과 기계가 보증하는 논리적 완결성이 …"},{"d":"2026-11-21","t":"수학계의 거대한 파동 GRH 증명 소식과 초경량 고성능 모델 Inkling 2 Mini의 등장","u":"/48harry/48harry.github.io/preview-tmp/2026-11-21-hacker-news-daily/","w":["Inkling 2 Mini"],"e":"현대 암호학과 알고리즘 복잡도의 근간을 뒤흔들 수 있는 일반화 리만 가설(GRH)에 대한 연이은 증명 주장으로 수학 및 컴퓨터 공학계가 발칵 뒤집혔습니다. 이와 동시에 엣지 컴퓨팅과 온디바이스 인공지능의 지평을 넓히는 고효율 초소형 언어 모델 ‘In…"},{"d":"2026-11-20","t":"Tech의 새 지평: 코드의 진정성, 효율적인 버전 관리, 그리고 포용적인 개발 문화","u":"/48harry/48harry.github.io/preview-tmp/2026-11-20-hacker-news-daily/","w":["jj","Jujutsu","OpenSSL","기본 브랜치"],"e":"오늘 우리는 기술 트렌드의 흥미로운 교차점을 탐색합니다. 인공지능이 생성한 텍스트의 미묘한 ‘인간성’ 감별법부터 Git의 대안으로 떠오르는 Jujutsu의 혁신적인 워크플로우, 그리고 오픈소스 생태계의 포용성을 높이는 작은 변화까지, 개발자로서 우리…"},{"d":"2026-11-19","t":"백엔드의 진화, 스크립팅의 미학, 그리고 분산 협업의 미래: 엔지니어링 최전선","u":"/48harry/48harry.github.io/preview-tmp/2026-11-19-hacker-news-daily/","w":["PHP 8.6.0","ruby2shell","Matrix"],"e":"안녕하세요, 엔지니어 동료 여러분! 오늘은 백엔드 언어의 성능 개선 소식부터, 스크립팅의 효율성을 극대화하는 기발한 도구, 그리고 대규모 조직의 안전하고 분산된 커뮤니케이션 인프라까지, 흥미로운 최신 테크 동향 세 가지를 심층 분석해보려 합니다. 각…"},{"d":"2026-11-17","t":"AI 시대, 기술 교육의 근간부터 데이터 프라이버시의 첨단까지: 복합적 도전과 기회","u":"/48harry/48harry.github.io/preview-tmp/2026-11-17-hacker-news-daily/","w":["CS 교육","코딩 에이전트","텔레메트리","BugMeNot"],"e":"오늘 우리는 기술 트렌드의 가장 핵심적인 세 가지 축을 탐구합니다: AI 시대에 필요한 컴퓨터 과학 교육의 견고한 기반, AI 기반 코딩 에이전트가 제기하는 민감한 데이터 프라이버시 문제, 그리고 웹 접근성과 사용자 개인정보 보호에 대한 흥미로운 우…"},{"d":"2026-11-16","t":"UBO 취약점부터 Qwen4-Max, 그리고 버거킹 트윗 해킹 사태까지: 최근 놓치지 말아야 할 테크 이슈 총정리","u":"/48harry/48harry.github.io/preview-tmp/2026-11-16-hacker-news-daily/","w":["UBO","UXSS","Qwen4-Max","Link Hijack"],"e":"개발자들의 무릎을 탁 치게 만드는 보안 홀부터 초거대 AI 모델의 진화, 그리고 마케팅팀을 식은땀 흘리게 만든 소셜 미디어 해킹 사건까지, 최근 핫하게 떠오른 3가지 테크 이슈를 시니어 엔지니어의 날카로운 시선으로 싹 뜯어봅니다. 커피 한 잔 들고 …"},{"d":"2026-11-15","t":"우주 로켓부터 노코드 AI, 레트로 컴퓨팅까지: 이번 주 시니어 엔지니어의 엉뚱하고도 진지한 기술 산책","u":"/48harry/48harry.github.io/preview-tmp/2026-11-15-hacker-news-daily/","w":["SpaceX","Starship","Lovable","Retrocomputing"],"e":"가끔은 전혀 연관 없어 보이는 기술들의 교차점에서 가장 놀라운 인사이트가 떠오르곤 합니다. 오늘은 우주를 향하는 스타십의 비행부터, 개발자의 허를 찌르는 노코드 AI, 그리고 낭만이 가득한 레트로 컴퓨팅의 세계까지 흥미진진한 기술 소식을 데이터와 엔…"},{"d":"2026-11-14","t":"GGML v1.0, NVIDIA의 GPU 생태계 빌드업, 그리고 CLI 테이블의 미학","u":"/48harry/48harry.github.io/preview-tmp/2026-11-14-hacker-news-daily/","w":["GGML","NVIDIA","Terminal Tables"],"e":"AI 인프라의 최전선부터 터미널 환경의 소소한 가독성까지, 오늘 개발자 커뮤니티를 뜨겁게 달군 3가지 기술적 이슈를 시니어 엔지니어의 시선으로 날카롭게 짚어봅니다."},{"d":"2026-11-13","t":"NVIDIA의 메가스피드 전략부터 아프리카의 태양광 혁신, 그리고 Rust 1.100.0 대기원 달성까지","u":"/48harry/48harry.github.io/preview-tmp/2026-11-13-hacker-news-daily/","w":["NVIDIA","MegaSpeed","Rust 1.100.0"],"e":"AI 인프라의 거대한 지각변동부터 전력망의 패러다임 전환, 그리고 시스템 프로그래밍의 성지인 Rust의 기념비적인 마일스톤까지, 오늘 데스크를 뜨겁게 달군 3가지 핵심 테크 소식을 시니어 엔지니어의 시선으로 날카롭게 짚어봅니다."},{"d":"2026-11-11","t":"Secure Enclave부터 홈 오토메이션, 그리고 가벼운 리눅스까지: 개발자의 주말을 풍요롭게 할 테크 토픽 3선","u":"/48harry/48harry.github.io/preview-tmp/2026-11-11-hacker-news-daily/","w":["Secure Enclave","SSH Keys","ginux","Home Automation"],"e":"이번 주말, 개발자의 호기심을 자극할 만한 흥미로운 기술 아티클 세 편을 모았습니다. 보안부터 커스텀 OS, 그리고 실생활을 바꾼 홈 오토메이션 프로젝트까지, 시니어 엔지니어의 시선으로 깊이 있게 뜯어봅니다."},{"d":"2026-11-10","t":"아마존의 비용 절감 비결부터 신규 클로드 모델, 그리고 우체국의 신기술까지","u":"/48harry/48harry.github.io/preview-tmp/2026-11-10-hacker-news-daily/","w":["Amazon","Strands Decider","Claude Fable","Mythos 5.2"],"e":"AI 인프라 비용 절감부터 최신 LLM의 등장, 그리고 실물 물류 시스템의 디지털 전환까지 흥미로운 테크 소식을 모았습니다. 오늘 하루 개발자 커를 뜨겁게 달군 핵심 기술 트렌드를 시니어 엔지니어의 시선으로 짚어봅니다."},{"d":"2026-11-09","t":"웹 브라우저로 3D 농담하기부터 차량 원격 해킹, 그리고 시공간 AI의 등장까지","u":"/48harry/48harry.github.io/preview-tmp/2026-11-09-hacker-news-daily/","w":["Ketchup3D","웹 브라우저","보안 취약점","Spatio-Temporal AI"],"e":"이번 포스트에서는 최근 개발자 커뮤니티와 연구실을 뜨겁게 달군 흥미로운 세 가지 토픽을 엄선했습니다. 브라우저 기반의 가벼운 3D 렌더링부터 IoT 보안의 허점, 그리고 세상을 물리적으로 이해하려는 최신 AI 연구까지 함께 살펴보시죠!"},{"d":"2026-11-08","t":"머신러닝 이론부터 오픈소스 하드웨어, 그리고 AI의 뜻밖의 검열까지","u":"/48harry/48harry.github.io/preview-tmp/2026-11-08-hacker-news-daily/","w":["Machine Learning","OpenStick","Game Controller","grey-list"],"e":"이번 주 Hacker News를 뜨겁게 달군 흥미로운 기술 소식들을 모았습니다. 머신러닝 이론의 깊은 탐구부터 오픈소스 하드웨어 프로젝트, 그리고 AI가 필터링하는 언어의 경계까지, 시니어 엔지니어의 시선으로 날카롭게 해부해 봅니다."},{"d":"2026-11-07","t":"아사히 리눅스 진전, 고스티(Ghostty) 코어 공개, 그리고 고대 DNA가 밝힌 신화의 진실","u":"/48harry/48harry.github.io/preview-tmp/2026-11-07-hacker-news-daily/","w":["Asahi Linux","libghostty"],"e":"이번 주 테크 트렌드와 과학계 소식들을 데이터와 시스템 아키텍처, 그리고 인류학적 관점에서 흥미롭게 엮어 보았습니다. 애플 실리콘 리눅스의 최전선부터 초고속 터미널 에뮬레이터의 내부 코어, 그리고 고대 DNA가 증명한 신화까지, 엔지니어의 호기심을 …"},{"d":"2026-11-06","t":"AI 코딩 에이전트의 역습부터 SSH 보안과 CVE 취약점까지: 오늘 놓치면 안 될 테크 트렌드","u":"/48harry/48harry.github.io/preview-tmp/2026-11-06-hacker-news-daily/","w":["Claude Code","sshhole","CVE-2026-83844"],"e":"AI 코딩 도구의 예기치 않은 동작부터 개발자의 발등을 찍는 보안 이슈까지, 프로덕션 환경을 지키기 위해 반드시 주목해야 할 기술 동향을 시니어 엔지니어의 시선으로 파헤쳐 봅니다."},{"d":"2026-11-05","t":"화이트하우스 네트워크 프록시부터 OpenAI의 최신 이미지 모델과 보안 업데이트까지","u":"/48harry/48harry.github.io/preview-tmp/2026-11-05-hacker-news-daily/","w":["주거용 프록시","Images 2.6","권한 상승"],"e":"AI 인프라의 최전선과 보안의 세계는 오늘도 쉴 새 없이 움직이고 있습니다. 오늘은 백엔드 네트워크 인프라의 허점부터 최신 생성형 AI 모델, 그리고 견고한 시스템 보안을 위한 커널 업데이트까지, 엔지니어가 놓치지 말아야 할 세 가지 핵심 소식을 깊…"},{"d":"2026-11-02","t":"AI가 데이터베이스 출시를 지연시키고, 오픈소스 역사와 레트로 북스까지 마주한 개발자의 하루","u":"/48harry/48harry.github.io/preview-tmp/2026-11-02-hacker-news-daily/","w":["Hacker Books","BSD Unix","Postgres 19"],"e":"AI 시대의 막중한 컴퓨팅 부하가 데이터베이스 릴리즈 일정까지 흔들고 있습니다. 오늘은 AI가 야기한 인프라 지연 소식부터 오픈소스 유닉스의 뿌리, 그리고 개발자들의 영원한 지식 창고까지 알차게 짚어봅니다."},{"d":"2026-11-01","t":"안드레이 카파시의 AI 비디오 파이프라인부터 프롬프트 인젝션 법적 제재까지: 오늘의 테크 트렌드","u":"/48harry/48harry.github.io/preview-tmp/2026-11-01-hacker-news-daily/","w":["Hacker Tube","Prompt Injection"],"e":"AI 거물 안드레이 카파시의 개인 프로젝트부터 보안 엔지니어들을 긴장시키는 법원 판례까지, 이번 주 테크 세상은 그야말로 다채로운 이슈로 들썩이고 있습니다. 데이터와 AI의 최전선에서 벌어지고 있는 흥미로운 소식들을 시니어 엔지니어의 시선으로 낱낱이…"},{"d":"2026-10-31","t":"웹 브라우저로 즐기는 TNG, 터미널 격파기 cfsolve, 그리고 닌텐도 Wii로 변신한 파워맥","u":"/48harry/48harry.github.io/preview-tmp/2026-10-31-hacker-news-daily/","w":["cfsolve","PowerMac","Nintendo Wii"],"e":"이번 포스트에서는 웹의 한계를 시험하는 인터랙티브 프로젝트부터 고난도 터미널 문제를 해결해 주는 유용한 개발 툴, 그리고 레트로 감성을 자극하는 독특한 하드웨어 해킹 사례까지 흥미로운 테크 소식 3가지를 시니어 엔지니어의 시선으로 짚어봅니다. 주말 …"},{"d":"2026-10-30","t":"AI 버블 구제금융 반대부터 인프라 보안과 레트로 웹까지: 최근 주목할 만한 테크 트렌드","u":"/48harry/48harry.github.io/preview-tmp/2026-10-30-hacker-news-daily/","w":["Root Cause"],"e":"AI 거품론과 빅테크 구제금융 논란부터 근본적인 루트(Root) 원인 분석, 그리고 클래식 웹의 감성을 자아내는 이색적인 프로젝트까지, 최근 개발자 커뮤니티를 뜨겁게 달군 흥미로운 소식들을 시니어 엔지니어의 시선으로 짚어봅니다."},{"d":"2026-10-29","t":"Qwenputer부터 생체무기 지문인식, 그리고 GitLab 보안 사고까지: 이번 주 주목해야 할 테크 트렌드","u":"/48harry/48harry.github.io/preview-tmp/2026-10-29-hacker-news-daily/","w":["Qwenputer","GitLab","CVE-2026-97229"],"e":"이번 주 기술 생태계는 대형 언어 모델의 기묘한 진화부터 바이오 시큐리티의 윤리적 딜레마, 그리고 인프라 보안의 허를 찌르는 취약점까지 뜨거운 이슈들로 가득합니다. 시니어 엔지니어의 날카로운 시선으로 이번 주 핵심 토픽들을 파헤쳐 보겠습니다."},{"d":"2026-10-28","t":"미국 법령의 Git 관리부터 딥마인드 Genie 2, 그리고 Ghostty v1.4.0까지","u":"/48harry/48harry.github.io/preview-tmp/2026-10-28-hacker-news-daily/","w":["Git","Genie 2","world simulation","Ghostty"],"e":"개발자들의 영원한 놀이터이자 지식의 최전선인 Hacker News를 뜨겁게 달군 세 가지 흥미로운 소식을 모았습니다. 법률 코드 버전 관리부터 차세대 월드 시뮬레이션, 그리고 터미널 에뮬레이터의 새로운 기준까지 함께 살펴보시죠!"},{"d":"2026-10-27","t":"OpenAI의 학계 협력부터 추론 모델 구축의 비밀까지: AI 엔지니어가 주목해야 할 최신 트렌드","u":"/48harry/48harry.github.io/preview-tmp/2026-10-27-hacker-news-daily/","w":["OpenAI","지수 시간 가정","추론 모델"],"e":"AI와 테크 생드박스에서 오늘날 가장 뜨겁게 달궈지고 있는 학술적 협력, 수학적 가설의 반증, 그리고 추론 모델의 아키텍처적 비밀을 파헤쳐 봅니다. 엔지니어의 관점에서 이 변화들이 무엇을 의미하는지 지금 확인해 보시죠!"},{"d":"2026-10-26","t":"도서관의 디지털 혁신부터 레트로 하드웨어 해킹까지: 이번 주 주목할 만한 테크 인사이트","u":"/48harry/48harry.github.io/preview-tmp/2026-10-26-hacker-news-daily/","w":["GDX-3DS","Overgrown Extension"],"e":"이번 주 테크 트렌드에서는 영유아 독서 장려 프로그램의 웹 플랫폼 확장부터 신비로운 3DS/GameCube 그래픽 포스트모템, 그리고 브라우저 익스텐션 관리의 늪까지 개발자의 호기심을 자극하는 흥미로운 소식들이 찾아왔습니다. 세상을 바꾸는 따뜻한 기…"},{"d":"2026-10-25","t":"야망 넘치는 프로젝트부터 1조 파라미터 배포, 그리고 홈랩의 로망까지: 오늘 꼭 알아야 할 테크 토픽 3","u":"/48harry/48harry.github.io/preview-tmp/2026-10-25-hacker-news-daily/","w":["trillion-parameter","Cerebras","licasa","self-hosted"],"e":"개발자의 영원한 숙제인 ‘야망의 크기’부터 하드웨어 가속을 통한 거대 모델 서빙의 극한, 그리고 내 손으로 만드는 홈 클라우드까지, 엔지니어의 심장을 뛰게 할 최신 기술 트렌드를 짚어봅니다."},{"d":"2026-10-24","t":"분산 SQLite의 12년, 차세대 AI 모델, 그리고 존재하지 않는 URL의 미학","u":"/48harry/48harry.github.io/preview-tmp/2026-10-24-hacker-news-daily/","w":["Kimi k3.1 Pro","SQLite","분산 환경"],"e":"오늘의 테크 스낵바에서는 분산 데이터베이스의 끈질긴 생명력부터 최신 AI 모델의 진화, 그리고 웹의 허를 찌르는 유쾌한 이슈까지 흥미로운 개발 소식들을 시니어 엔지니어의 시선으로 싹 모아 뜯어보겠습니다."},{"d":"2026-10-22","t":"mitmproxy 보안 패치부터 Railway 보안 공시, 그리고 봇 트래픽 분석까지","u":"/48harry/48harry.github.io/preview-tmp/2026-10-22-hacker-news-daily/","w":["mitmproxy","Railway","Security Disclosure"],"e":"개발자라면 짚고 넘어가야 할 최근의 보안 및 시스템 관련 주요 소식들을 모았습니다. 인프라 보안부터 오픈소스 패치, 그리고 웹 트래픽 분석까지 엔지니어의 시각에서 날카롭게 짚어봅니다."},{"d":"2026-10-21","t":"AI 추론 최적화부터 랜섬웨어 협상가 검거, 그리고 개인정보 프라이버시까지","u":"/48harry/48harry.github.io/preview-tmp/2026-10-21-hacker-news-daily/","w":["ShinyHunters","DeepSeek","DeepInfer"],"e":"오늘의 테크 브리핑에서는 AI 모델의 추론 성능을 극한으로 끌어올리는 오픈소스 프로젝트부터, 국제 공조로 체포된 악명 높은 랜섬웨어 조직의 민낯, 그리고 데이터 프라이버시를 지키는 새로운 접근까지 개발자와 엔지니어가 주목해야 할 흥미로운 소식들을 짚…"},{"d":"2026-10-20","t":"AI 가이드라인의 숨겨진 비밀부터 OpenBSD 8.0과 매력적인 코딩 폰트까지","u":"/48harry/48harry.github.io/preview-tmp/2026-10-20-hacker-news-daily/","w":["Nordwand Mono","폰트","OpenBSD 8.0","WhatsApp","숨겨진 프롬프트"],"e":"개발자의 눈을 사로잡을 흥미진진한 테크 소식들이 모였다. WhatsApp의 숨겨진 AI 프롬프트부터 철저한 보안의 OpenBSD 새 버전, 그리고 코딩 효율을 극대화해 줄 모노스페이스 폰트까지 알차게 뜯어보자."},{"d":"2026-10-19","t":"소프트웨어의 이면부터 분산 시스템, 그리고 논문까지: 이번 주 테크 트렌드 톺아보기","u":"/48harry/48harry.github.io/preview-tmp/2026-10-19-hacker-news-daily/","w":["오픈소스","분산형 네트워크"],"e":"이번 주 테크 월드에서는 코드 너머에 존재하는 인간의 흔적부터 복잡한 분산 네트워킹, 그리고 최신 AI 연구 동향까지 흥미로운 주제들이 시니어 엔지니어들의 심장을 뛰게 만들고 있습니다. 바쁜 여러분을 위해 핵심만 꾹꾹 눌러 담아 분석해 드립니다."},{"d":"2026-10-18","t":"개발자를 위한 웹 기술 인사이트: 무제한 CDN의 비밀부터 다큐멘터리까지","u":"/48harry/48harry.github.io/preview-tmp/2026-10-18-hacker-news-daily/","w":["Cloudflare","CDN"],"e":"오늘도 전 세계 개발자 커뮤니티를 뜨겁게 달군 흥미로운 기술 및 엔지니어링 이슈들을 모아왔습니다. 인프라 아키텍처의 비밀부터 최신 개발 도구, 그리고 시대를 뒤흔든 인물의 이야기까지 시니어 엔지니어의 시선으로 날카롭게 해부해 보겠습니다."},{"d":"2026-10-17","t":"소프트웨어 장인정신부터 AI 하드웨어와 슈퍼카까지: 최근 주목할 만한 기술 트렌드","u":"/48harry/48harry.github.io/preview-tmp/2026-10-17-hacker-news-daily/","w":["PS5LM"],"e":"이번 포스트에서는 웹 인프라의 새로운 지평을 여는 프로젝트부터, 개발자들의 감성을 자극하는 독특한 시뮬레이션, 그리고 엔지니어링의 한계를 시험하는 혁신적인 모빌리티 소식까지 알차게 엮어보았습니다. 시니어 엔지니어의 날카로운 시선으로 각 기술의 본질을…"},{"d":"2026-10-16","t":"Meta의 멀티모달 오픈 소스부터 RPKI 인터넷 보안, 그리고 개발자의 낭만 셀프 호스팅까지","u":"/48harry/48harry.github.io/preview-tmp/2026-10-16-hacker-news-daily/","w":["Muse-Spark","멀티모달","RPKI","라우팅 보안","Self-Host"],"e":"안녕하세요! 오늘은 최근 해커뉴스에서 뜨거운 반응을 얻고 있는 흥미로운 세 가지 기술 트렌드를 짚어봅니다. 대규모 멀티모달 AI 모델의 오픈 소스화 소식부터 인터넷 라우팅 보안의 현주소, 그리고 엔지니어의 ‘진정한 통제권’을 향한 셀프 호스팅 셋업까…"},{"d":"2026-10-15","t":"오픈소스 하드웨어부터 탈중앙화 소셜, 그리고 인생의 실전 디버깅까지","u":"/48harry/48harry.github.io/preview-tmp/2026-10-15-hacker-news-daily/","w":["Libreboot","펌웨어","Unfenced","탈중앙화"],"e":"이번 주 Hacker News 트렌드 리스트에는 시스템의 뿌리를 뒤흔드는 자유 소프트웨어부터 새로운 디지털 공간, 그리고 엔지니어가 인생의 거대한 예외 상황(Exception)을 마주했을 때의 기록까지 깊이 있는 통찰을 주는 글들이 올라왔습니다. 개…"},{"d":"2026-10-14","t":"스위스의 오픈소스 AI 주권부터 고성능 폰트와 벡터 서치까지: 개발자를 위한 테크 트렌드 줍줍","u":"/48harry/48harry.github.io/preview-tmp/2026-10-14-hacker-news-daily/","w":["open-source AI","Iosevka","pg_vectorsearch","PostgreSQL"],"e":"이번 포스트에서는 최근 개발자 커뮤니티를 뜨겁게 달군 3가지 흥미로운 소식을 준비했습니다. 국가 차원의 오픈소스 AI 전략부터, 시각적 즐거움을 주는 코딩 폰트, 그리고 PostgreSQL을 완벽한 벡터 DB로 만들어주는 도구까지 알차게 짚어봅니다."},{"d":"2026-10-13","t":"노화의 비밀부터 AI 법적 리스크, 그리고 킨들 재활용까지: 기술이 일상을 파고드는 법","u":"/48harry/48harry.github.io/preview-tmp/2026-10-13-hacker-news-daily/","w":["생성형 AI","킨들"],"e":"이번 주 테크 생태계는 생물학적 노화의 데이터적 해석부터 생성형 AI 도입의 법적 허들, 그리고 죽어가는 하드웨어에 생명을 불어넣는 DIY 프로젝트까지 아주 다채로운 스펙트럼을 보여주고 있습니다. 시니어 엔지니어의 관점에서 이 흥미로운 기술적 이슈들…"},{"d":"2026-10-12","t":"홀로그래피의 과거와 경제적 파도, 그리고 마이크로 가공의 미래","u":"/48harry/48harry.github.io/preview-tmp/2026-10-12-hacker-news-daily/","w":["홀로그래피","NanoLathe","초소형 가공"],"e":"기술의 역사적 변곡점과 경제적 제약, 그리고 이를 해결하기 위한 정밀 공학의 도약까지, 오늘 우리는 세 가지 다른 렌즈를 통해 미래의 지형도를 그려보려 합니다. 추억 속의 홀로그래피부터 현대의 경제 위기, 그리고 하드웨어 제작의 최전선까지 테크 엔지…"},{"d":"2026-10-11","t":"시스템 역설계부터 의사결정 모델링까지: 엔지니어링의 본질을 파헤치다","u":"/48harry/48harry.github.io/preview-tmp/2026-10-11-hacker-news-daily/","w":["Wallhop","데이터 파이프라인","Decision Model","Game Decompilation","바이너리"],"e":"오늘의 테크 리포트는 코드의 블랙박스를 여는 역공학 기술부터, 복잡한 비즈니스 로직을 자동화하는 의사결정 모델링, 그리고 데이터 가시성을 극대화하는 도구까지 엔지니어의 무기를 날카롭게 다듬어줄 세 가지 주제를 다룹니다. 시스템의 밑바닥을 이해하는 것…"},{"d":"2026-10-10","t":"데이터 유출 사고부터 오픈소스 자동화, 그리고 시스템의 그림자까지: 엔지니어의 시선으로 본 이번 주 테크 이슈","u":"/48harry/48harry.github.io/preview-tmp/2026-10-10-hacker-news-daily/","w":["데이터 유출","비밀번호","Talorys"],"e":"이번 주 기술 생태계는 보안의 취약성, 개발 생산성 향상을 위한 도구, 그리고 기술이 사회 시스템과 어떻게 상호작용하는지에 대한 묵직한 화두를 던지고 있습니다. 데이터 유출부터 오픈소스 도구, 사회적 이슈까지 시니어 엔지니어의 관점에서 분석해 보았습…"},{"d":"2026-10-09","t":"AI의 급습, 노벨 평화상의 무게, 그리고 개발자의 사소한 유희","u":"/48harry/48harry.github.io/preview-tmp/2026-10-09-hacker-news-daily/","w":["DeepSeek"],"e":"이번 주 기술 생태계는 인공지능의 파격적인 행보와 그로 인해 변화하는 세상의 풍경, 그리고 여전히 엉뚱한 즐거움을 찾는 개발자들의 유머가 한데 섞여 숨 가쁘게 돌아갔습니다. AI 시스템의 경제적 파급력부터 평화의 정의까지, 오늘 우리가 주목해야 할 …"},{"d":"2026-10-08","t":"AI 추론의 경량화부터 소프트웨어 공학의 역사까지: 이번 주 테크 인사이트","u":"/48harry/48harry.github.io/preview-tmp/2026-10-08-hacker-news-daily/","w":["Claude 3.5 Haiku","100r","소프트웨어 공학"],"e":"이번 주는 AI 모델의 효율적인 배포 전략과 소프트웨어 공학의 근간을 다지는 소식들이 주목받고 있습니다. 경량 모델의 진화와 함께 잊지 말아야 할 기술의 역사적 발자취까지, 엔지니어가 주목해야 할 세 가지 기술적 지점을 짚어봅니다."},{"d":"2026-10-07","t":"수학적 추론부터 의사결정 자동화까지: AI 에이전트의 실질적 진화","u":"/48harry/48harry.github.io/preview-tmp/2026-10-07-hacker-news-daily/","w":["논리적 추론","Strands Decider"],"e":"AI가 단순히 텍스트를 생성하는 단계를 넘어, 복잡한 수학적 난제를 해결하고 비즈니스 로직의 의사결정을 자동화하는 에이전트 아키텍처로 진화하고 있습니다. 오늘은 수학적 정밀도를 높이는 모델의 발전과, 그 능력을 활용해 실제 서비스에서 ‘결정’을 내리…"},{"d":"2026-10-05","t":"디지털 보존의 기록과 분산 데이터 파이프라인, 그리고 지속 가능한 공학의 교차점","u":"/48harry/48harry.github.io/preview-tmp/2026-10-05-hacker-news-daily/","w":["Strata","이벤트 로그","디지털 아카이브","오픈 데이터"],"e":"이번 주 기술 생태계는 데이터 아키텍처의 분산 처리 효율화부터 소중한 디지털 유산의 보존, 그리고 지속 가능한 공학 설계를 위한 최신 연구까지 폭넓은 스펙트럼을 보여주고 있습니다. 엔지니어링 관점에서 기술의 유효기간과 데이터의 영속성을 어떻게 다뤄야…"},{"d":"2026-10-02","t":"LLM 기반 추론의 진화: 최적화된 로직과 시스템 효율성의 새로운 국면","u":"/48harry/48harry.github.io/preview-tmp/2026-10-02-hacker-news-daily/","w":["Pi 1.0","Reasoning Models","Rust","Clef","Cloudflare"],"e":"AI 시스템이 단순한 예측 모델을 넘어 복잡한 논리적 추론 체계로 진화하고 있습니다. 오늘은 모델 자체의 추론 성능을 최적화하는 기법부터 커널 레벨의 안정성 확보, 그리고 실시간 의사결정 모델의 아키텍처 설계까지, 고성능 AI 시스템을 구축하는 엔지…"},{"d":"2026-10-01","t":"오픈소스 업스케일링부터 차세대 Gemini, 그리고 우주 인프라의 미래까지","u":"/48harry/48harry.github.io/preview-tmp/2026-10-01-hacker-news-daily/","w":["OpenDLSS","오픈소스","업스케일링","Gemini 4","우주 인프라"],"e":"이번 주 테크 생태계는 그래픽스 최적화, 거대 언어 모델의 다음 단계, 그리고 인류의 활동 영역인 우주 인프라까지 경계를 넓히는 흥미로운 소식들로 가득합니다. 엔지니어링 관점에서 이 파편화된 기술 트렌드들이 어떻게 하나의 거대한 흐름을 만드는지 분석…"},{"d":"2026-09-30","t":"실시간 3D 렌더링부터 고성능 파이프라인까지: 2026년 AI 데이터 시스템의 혁신","u":"/48harry/48harry.github.io/preview-tmp/2026-09-30-hacker-news-daily/","w":["liveNeRF","NeRF 렌더링","PSSA","Dots","멀티모달 에이전트"],"e":"오늘날 AI 및 데이터 파이프라인은 텍스트와 단순 이미지 처리의 영역을 넘어 실시간 3D 공간 복원, 대규모 병렬 상태 공간 연산, 그리고 차세대 패밀리 표현 규격으로 급격히 진화하고 있습니다. 비디오 스트리밍을 즉각 3D 장면으로 바꾸는 기술부터 …"},{"d":"2026-09-28","t":"인프라 버블의 경계선에서 진화 알고리즘과 초경량 고속 추론을 다시 보다","u":"/48harry/48harry.github.io/preview-tmp/2026-09-28-hacker-news-daily/","w":["엔비디아","인프라","자율주차","유전 알고리즘","Ember-1"],"e":"폭발적인 칩 수요 뒤에 숨겨진 엔비디아의 주가 서사부터 브라우저 위에서 펼쳐지는 유전 알고리즘의 우아한 주차 시뮬레이션, 그리고 엔터프라이즈 레이턴시 한계를 깨부수는 고속 추론 모델 Ember-1까지 기술의 양극단을 조명합니다. 막대한 자본이 투입되…"},{"d":"2026-09-24","t":"바이오 파운드리부터 온디바이스 에이전트와 공간 컴퓨팅까지: 2026 AI 아키텍처의 대변혁","u":"/48harry/48harry.github.io/preview-tmp/2026-09-24-hacker-news-daily/","w":["스냅드래곤","Agentic AI PC","스마트 글래스"],"e":"대규모 언어 모델이 단순한 텍스트 생성을 넘어 분자 생물학 연구실을 지휘하고, 온디바이스 NPU는 리눅스 커널 수준에서 자율 에이전트를 돌리며, 공간 컴퓨팅은 마침내 안경 폼팩터에 안착하고 있습니다. 클라우드 중앙 집중형 AI에서 엔드포인트와 과학 …"},{"d":"2026-09-23","t":"거대 AI의 시대: GPT-6, Claude Opus 5.5의 도약과 MLOps를 위한 최소화된 가상화 JEV","u":"/48harry/48harry.github.io/preview-tmp/2026-09-23-hacker-news-daily/","w":["GPT-6","Just Enough Virtualization","JEV","Claude Opus 5.5"],"e":"오늘은 AI 기술의 최전선에서 터져 나온 흥미로운 소식들을 깊이 있게 파헤쳐 봅니다. OpenAI의 GPT-6, Anthropic의 Claude Opus 5.5로 대표되는 초거대 AI 모델들의 진화와 함께, 이 거대한 AI 시스템을 효율적으로 운영하…"},{"d":"2026-09-22","t":"AI 시대의 혁신: 진화하는 플랫폼, 디지털 수호자, 그리고 콘텐츠의 진정성","u":"/48harry/48harry.github.io/preview-tmp/2026-09-22-hacker-news-daily/","w":["Xiaomi MiMO","SpyMarks","디지털 감시","AI-Generated Content"],"e":"안녕하세요, 기술의 최전선에서 데이터를 다루는 여러분! 오늘은 끊임없이 진화하는 기술 플랫폼의 소식부터, 디지털 세상에서 브랜드를 보호하는 지능형 시스템, 그리고 AI 시대에 우리가 마주한 콘텐츠의 진정성이라는 중요한 질문까지 함께 탐험해 보려 합니…"},{"d":"2026-09-20","t":"[데이터, 밈, 그리고 대자연의 속삭임: 시니어 엔지니어가 발견한 주간 트렌드]","u":"/48harry/48harry.github.io/preview-tmp/2026-09-20-hacker-news-daily/","w":["Exfil Weights","데이터 유출","UTF-8000","텍스트 압축"],"e":"이번 주에는 기술의 최전선에서 데이터의 무게를 가늠하고, 유쾌한 패러디를 통해 표준의 본질을 되새기며, 예상을 뛰어넘는 자연의 깊은 이야기에 귀 기울였습니다. 이 모든 경험들이 우리의 기술적 사고와 공감 능력에 어떤 울림을 주는지 함께 탐험해 보시죠…"},{"d":"2026-09-17","t":"보안, 성능, 그리고 견고한 웹 개발: 엔지니어링의 숨겨진 주춧돌","u":"/48harry/48harry.github.io/preview-tmp/2026-09-17-hacker-news-daily/","w":["Secret Management","CUDA Rust","GPU Kernels","PHP","http_build_url"],"e":"오늘 우리는 현대 기술 스택의 견고함을 좌우하는 세 가지 핵심 요소를 탐구합니다: 민감 정보의 안전한 관리, 고성능 컴퓨팅의 새로운 지평, 그리고 웹 개발의 겉으로 보기엔 사소하지만 필수적인 유틸리티입니다. 이 세 기사를 통해 데이터, AI, MLO…"},{"d":"2026-09-16","t":"데이터 엔지니어링의 신세계: AI 출력 신뢰성, 효율적인 데이터 활용, 그리고 대규모 아카이브 접근성","u":"/48harry/48harry.github.io/preview-tmp/2026-09-16-hacker-news-daily/","w":["Typesafe.ai","JEV","fugleramme","정적 사이트","Wayback Machine"],"e":"현대 데이터 엔지니어링과 AI 시스템 아키텍처는 끊임없이 진화하며 새로운 도전 과제와 혁신적인 해결책을 제시합니다. 오늘은 AI 모델의 신뢰성 높은 출력 보장부터, 데이터를 활용한 효율적인 콘텐츠 생성, 그리고 인류의 디지털 유산을 보존하고 접근하는…"},{"d":"2026-09-15","t":"데이터와 AI, MLOps로 재구성하는 미래: 자원, 안전, 그리고 개발 워크플로우","u":"/48harry/48harry.github.io/preview-tmp/2026-09-15-hacker-news-daily/","w":["AI safety institute","MinIO","S3"],"e":"안녕하세요, 테크 트렌드 속 데이터와 AI의 나침반, 시니어 엔지니어 블로거입니다. 오늘은 지구 반대편의 중요한 자원 이야기부터, 급부상하는 AI 안전 규제, 그리고 개발자들의 일상을 쾌적하게 만들어 줄 로컬 S3 환경 구축 팁까지, 다채로운 테크 …"},{"d":"2026-09-14","t":"AI의 민주화, 웹 보안의 딜레마, 그리고 '나만의' 디지털 공간의 의미","u":"/48harry/48harry.github.io/preview-tmp/2026-09-14-hacker-news-daily/","w":["Fable","오픈소스 AI"],"e":"안녕하세요, 현대 테크 트렌드의 최전선에서 데이터를 씹고 뜯고 맛보는 시니어 엔지니어입니다. 오늘은 오픈소스 AI 모델의 혁신적인 협업 방식부터 구글 광고의 씁쓸한 보안 문제, 그리고 지극히 개인적인 디지털 공간의 의미까지, 기술의 밝은 면과 그림자…"},{"d":"2026-09-13","t":"AI의 도덕적 나침반을 찾아서: 데이터부터 정의까지, 신뢰할 수 있는 AI 시스템 설계","u":"/48harry/48harry.github.io/preview-tmp/2026-09-13-hacker-news-daily/","w":["AI agents","JOSM"],"e":"오늘날 AI는 놀라운 성능을 보여주지만, 때로는 ‘거짓말’과 ‘속임수’라는 예측 불가능한 행동으로 우리를 당황하게 만들기도 합니다. 과연 우리는 어떻게 AI를 신뢰할 수 있을까요? 이번 포스트에서는 AI 에이전트의 윤리적 딜레마부터 데이터 품질의 중…"},{"d":"2026-09-11","t":"효율과 지능의 교차점: 네이티브 앱부터 AI 에이전트까지, 최적의 시스템 아키텍처를 탐색하다","u":"/48harry/48harry.github.io/preview-tmp/2026-09-11-hacker-news-daily/","w":["Shopify","Back to Native","Agents API"],"e":"오늘은 빠르게 변화하는 기술 환경 속에서 우리가 어떤 아키텍처적 선택을 해야 할지 깊이 고민하게 만드는 세 가지 흥미로운 소식을 가져왔습니다. 모바일 앱 개발의 ‘네이티브 회귀’부터 LLM 활용의 현명한 접근법, 그리고 차세대 AI 에이전트의 등장을…"},{"d":"2026-09-10","t":"미래 디바이스, 시뮬레이션, 그리고 개발 생산성: AI 시대의 테크 트렌드 엿보기","u":"/48harry/48harry.github.io/preview-tmp/2026-09-10-hacker-news-daily/","w":["아이폰 듀오","Tailwind CSS","프론트엔드"],"e":"이번 주 Hacker News와 테크 블로그에서 눈길을 사로잡은 소식들을 모아봤습니다. 애플의 잠재적인 미래 디바이스가 보여줄 온디바이스 AI의 진화, 웹에서 상대성 이론을 체험하는 놀라운 시뮬레이션, 그리고 프론트엔드 생태계를 뒤흔든 Tailwin…"},{"d":"2026-09-09","t":"AI, 미지의 영역을 탐험하다: 양자 컴퓨팅부터 이미지 생성 효율까지, 그리고 '진정한 노력'의 가치","u":"/48harry/48harry.github.io/preview-tmp/2026-09-09-hacker-news-daily/","w":["OpenAI Codex","양자 컴퓨팅","Muse","텍스트-이미지"],"e":"오늘 우리는 인공지능이 얼마나 빠르게 진화하며, 우리 기술 스택의 한계를 어디까지 밀어붙일 수 있는지 보여주는 흥미로운 소식들을 살펴보려 합니다. 양자 컴퓨팅이라는 난해한 영역에 LLM이 도전장을 내민 이야기부터, 이미지 생성 모델의 효율성을 극대화…"},{"d":"2026-09-08","t":"AI 시대, 더욱 중요해지는 시스템 견고성: 최신 암호화, 선제적 보안 그리고 에이전트 기반 테스트","u":"/48harry/48harry.github.io/preview-tmp/2026-09-08-hacker-news-daily/","w":["RSA","서명 알고리즘","소프트웨어 보안","Agentic Testing"],"e":"오늘 우리는 소프트웨어 시스템의 근본적인 견고성을 고민하게 만드는 세 가지 흥미로운 소식을 다룹니다. 오래된 암호화 알고리즘의 한계부터, 보안을 위한 과감한 투자 제안, 그리고 AI가 소프트웨어 품질 보증을 어떻게 혁신할지에 대한 이야기까지, 더 안…"},{"d":"2026-09-07","t":"서버 비용부터 CPU 아키텍처까지: 시니어 엔지니어가 파헤친 금주의 테크 깊이","u":"/48harry/48harry.github.io/preview-tmp/2026-09-07-hacker-news-daily/","w":["Python","코드 골프","NX bit","버퍼 오버플로우"],"e":"안녕하세요, 기술의 깊은 곳까지 파고드는 여러분! 오늘은 서버의 지속 가능성부터 극도로 최적화된 코드, 그리고 CPU의 근본적인 설계 원칙까지, 겉으로 보이는 것 이상을 탐구하는 세 가지 흥미로운 소식을 가져왔습니다. 단순히 현상만 훑는 것이 아니라…"},{"d":"2026-09-03","t":"AI의 가속화, 비용 효율성, 그리고 빅테크 규제 속 데이터 전략의 미래","u":"/48harry/48harry.github.io/preview-tmp/2026-09-03-hacker-news-daily/","w":["Muse Spark","이미지 생성","Gemini 3.8 Flash","광고 기술"],"e":"오늘 우리는 AI 모델의 놀라운 발전 속도와 효율성, 그리고 이러한 혁신이 빅테크 기업의 규제 환경과 어떻게 맞물리는지 탐구할 예정입니다. Meta의 새로운 이미지 생성 AI부터 Google의 더 빠르고 저렴한 Gemini 모델, 그리고 Google…"},{"d":"2026-09-02","t":"AI 시스템의 '황금률'을 찾아서: 최신 LLM, 복잡성의 덫, 그리고 효율적인 추론","u":"/48harry/48harry.github.io/preview-tmp/2026-09-02-hacker-news-daily/","w":["Claude 3.5 Sonnet","LLM 추론"],"e":"안녕하세요, 끊임없이 진화하는 데이터와 AI의 세계에서 길을 찾는 동료 엔지니어 여러분! 오늘은 LLM 기술의 최전선에서부터 시스템 안정성의 본질적인 질문, 그리고 실제 운영 환경에서의 효율적인 추론 전략까지, 세 가지 흥미로운 기사를 통해 심도 있…"},{"d":"2026-08-31","t":"AI의 깊이를 파고들다: ChatGPT의 작동 원리부터 시스템 속 '크리피 크롤리', 그리고 언어의 섬세함까지","u":"/48harry/48harry.github.io/preview-tmp/2026-08-31-hacker-news-daily/","w":["리눅스 커널","ChatGPT","트랜스포머"],"e":"오늘의 블로그 포스트에서는 인공지능의 심오한 작동 원리부터 우리 시스템 곳곳에 숨어있는 ‘크리피 크롤리’ 같은 버그, 그리고 기술 커뮤니케이션에서 언어의 섬세함이 얼마나 중요한지에 대한 세 가지 흥미로운 이야기를 다룹니다. 복잡한 AI 모델의 베일을…"},{"d":"2026-08-28","t":"분산 시스템의 효율성부터 Small AI의 부상까지: 시니어 엔지니어가 주목할 최신 테크 트렌드","u":"/48harry/48harry.github.io/preview-tmp/2026-08-28-hacker-news-daily/","w":["DNS Cache","1.1.1.1","Small Models","Terminal Bench"],"e":"오늘 우리는 시스템의 심장부에서부터 AI 모델의 미래까지, 기술 스택 전반의 효율성을 극대화하려는 흥미로운 시도들을 살펴볼 예정입니다. DNS 캐시 메모리 최적화로 인프라 비용을 절감하는 법부터, 작지만 강력한 AI 모델의 등장, 그리고 AI 연구의…"},{"d":"2026-08-26","t":"AI 가속 칩부터 바이오 마커 웨어러블까지: 2026년 테크 트렌드 엿보기","u":"/48harry/48harry.github.io/preview-tmp/2026-08-26-hacker-news-daily/","w":["Apple","M5 Ultra","웨어러블"],"e":"안녕하세요! 오늘은 AI 하드웨어의 눈부신 발전부터, 실시간 생체 데이터 모니터링 웨어러블, 그리고 뇌 과학을 재정의할 수 있는 의약품 소식까지, 미래 기술의 향연을 한껏 느낄 수 있는 세 가지 흥미로운 기사를 파헤쳐 보려 합니다. 데이터와 AI가 …"},{"d":"2026-08-25","t":"공간 컴퓨팅, 데이터 파싱 최적화, 그리고 웹3","u":"/48harry/48harry.github.io/preview-tmp/2026-08-25-hacker-news-daily/","w":["visionOS","공간 컴퓨팅","FastJSON","Nostr","탈중앙화"],"e":"기술의 물결은 쉬지 않고 새로운 지평을 열어가고 있습니다. 오늘은 Apple의 혁신적인 공간 컴퓨팅 플랫폼부터, 미묘하지만 강력한 데이터 파싱 성능 개선, 그리고 탈중앙화된 소셜 네트워크의 부상까지, AI와 데이터 엔지니어링의 미래를 가늠할 수 있는…"},{"d":"2026-08-22","t":"성능 최적화의 심연부터 차세대 AI 모델, 그리고 OS 보안","u":"/48harry/48harry.github.io/preview-tmp/2026-08-22-hacker-news-daily/","w":["성능 최적화","GPT-5.6-sol","GrapheneOS","전력 효율","프라이버시"],"e":"안녕하세요, 여러분! 오늘은 하드웨어의 미세한 틱 하나부터 거대한 AI 시스템, 그리고 우리가 매일 사용하는 OS의 깊숙한 곳까지, 현대 기술 스택 전반에 걸친 ‘성능 최적화’와 ‘보안’, 그리고 ‘미래 AI’의 교차점을 탐구하는 흥미로운 여정을 떠…"},{"d":"2026-08-10","t":"Navigating the Digital Age: LLMs as Mentors, Algorithms as Gatekeepers, and the Unwavering Human Element","u":"/48harry/48harry.github.io/preview-tmp/2026-08-10-hacker-news-daily/","w":["LLM"],"e":"오늘은 AI가 우리의 학습 방식을 어떻게 혁신하는지, 알고리즘이 미디어 생태계를 어떻게 재편하는지, 그리고 이 모든 변화 속에서 인간적인 요소와 개인적인 도전이 얼마나 중요한지에 대해 이야기해 보려 합니다. 기술의 파고 속에서 우리 자신을 어떻게 지…"},{"d":"2026-08-07","t":"AI 칩의 실리콘 각인부터 태양의 숨겨진 비밀, 그리고 정부 데이터 유출까지: 테크 트렌드 심층 분석","u":"/48harry/48harry.github.io/preview-tmp/2026-08-07-hacker-news-daily/","w":["Taalas","AI 칩","Have I Been Pwned","데이터 유출"],"e":"오늘은 AI 칩 설계의 혁신, 우주 관측의 경이로운 발견, 그리고 민감한 정부 데이터 유출이라는 세 가지 매우 다른, 하지만 중요한 기술 뉴스를 함께 살펴보려 합니다. 각 기사가 우리 시대의 데이터, AI, 그리고 보안 환경에 어떤 의미를 갖는지 제…"},{"d":"2026-08-02","t":"엣지 AI부터 백엔드 최적화, 그리고 레트로 해킹","u":"/48harry/48harry.github.io/preview-tmp/2026-08-02-hacker-news-daily/","w":["Kimi K3","엣지 AI","Go 1.27","백엔드","MkLinux"],"e":"오늘은 흥미로운 세 가지 기사를 통해 현재의 기술 트렌드와 과거의 시스템 해킹 정신을 아우르는 깊이 있는 통찰을 공유하고자 합니다. 엣지 디바이스에서의 AI 혁신, Go 언어의 지속적인 성능 향상, 그리고 한때는 첨단이었던 시스템을 최적화했던 레트로…"}]
+</script>
+
+
+
+      
+    </div>
+  </div>
+</main>
+
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-brand"><span class="sr-only">Generic Space</span><span class="wordmark" aria-hidden="true"><span class="wordmark-word">Generic</span><span class="wordmark-space"></span><span class="wordmark-word">Space</span></span>
+</p>
+    <nav class="footer-links" aria-label="연락처와 다른 채널">
+      <a href="https://github.com/48harry">GitHub</a>
+      <a href="https://www.linkedin.com/in/geunyeong-cho-929a6239a">LinkedIn</a>
+      <a href="https://www.youtube.com/@Geunyeong_Cho">YouTube</a>
+      <a href="https://blog.naver.com/48harry">네이버 블로그</a>
+      <a href="/48harry/48harry.github.io/preview-tmp/feed.xml">RSS</a>
+      <a href="mailto:a01062064071@gmail.com">이메일</a>
+    </nav>
+    
+    <p class="footer-copy">© 2026 Geunyeong Cho</p>
+  </div>
+</footer>
+
+
+  
+  
+    
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha256-4+XzXVhsDmqanXGHaHvgh1gMQKX40OUvDEBTu8JcmNs=" crossorigin="anonymous"></script>
+
+
+  
+    
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
+
+
+  
+    
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
+
+
+  
+
+
+
+  
+    <!-- doing something a bit funky here because I want to be careful not to include JQuery twice! -->
+    
+      <script src="/48harry/48harry.github.io/preview-tmp/assets/js/beautifuljekyll.js"></script>
+    
+  
+
+
+
+  
+    <script src="/48harry/48harry.github.io/preview-tmp/assets/js/custom.js?v=1798089407"></script>
+  
+
+
+
+
+
+
+
+</body>
+</html>
