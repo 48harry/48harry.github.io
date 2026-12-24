@@ -633,11 +633,12 @@
     const title = box.querySelector(".hero-title"), words = title.querySelectorAll(".wordmark-word"), space = title.querySelector(".wordmark-space");
     const notes = box.querySelector(".notes"), items = Array.from(notes.querySelectorAll(".note")), n = items.length;
     const links = items.map(function (el) { return el.querySelector("a"); });
+    const descs = links.map(function (a) { return a.querySelector(".note-desc"); });
     const canvas = make("canvas", "prism-art");
     canvas.setAttribute("aria-hidden", "true");
     box.insertBefore(canvas, box.firstChild);
 
-    let W = 0, H = 0, scene = null, box0 = null, tall = 0, step = 0, rooms = [], held = 0;
+    let W = 0, H = 0, scene = null, box0 = null, tall = 0, step = 0, rooms = [], pads = [], held = 0;
     const rise = new Spring(calm() ? 1 : 0, 1.25), jolt = new Spring(0, .5, .5), fan = new Spring(0, .5, .84);
     if (!calm()) rise.t = 1;
     const lift = items.map(function () { return new Spring(0, .38, .95); });
@@ -686,10 +687,8 @@
       tall = items[0].offsetHeight;
       step = tall + 9;
       // 소개를 다 보이려면 알림이 더 커져야 하는 만큼 (아래 여백까지)
-      rooms = links.map(function (a) {
-        const desc = a.querySelector(".note-desc");
-        return desc.offsetTop + desc.offsetHeight + parseFloat(getComputedStyle(desc).marginBottom) - tall;
-      });
+      pads = descs.map(function (d) { return parseFloat(getComputedStyle(d).marginBottom); });
+      rooms = descs.map(function (d, i) { return d.offsetTop + d.offsetHeight + pads[i] - tall; });
       kick();
     }
 
@@ -799,6 +798,10 @@
           const grow = rooms[i] * Math.max(0, lift[i].x) * q;
           up += grow;
           links[i].style.height = tall + grow + "px";
+          // 반쯤 잘린 글자가 보이지 않게: 소개는 알림이 그 글자를 다 담을 만큼 커진 뒤에, 뒤에 겹친 알림의
+          // 제목은 앞 알림이 제목 위로 비켜난 뒤에 나온다
+          descs[i].style.opacity = Math.max(0, Math.min(1, (grow - rooms[i]) / pads[i] + 1));
+          links[i].style.setProperty("--clear", i ? Math.max(0, (q - .7) / .3) : 1);
           el.style.transform = "translateY(" + (shut + (wide - shut) * e - up) + "px) scale(" + (k + (1 - k) * q) + ")";
           el.style.opacity = i < 3 ? 1 : Math.max(0, Math.min(1, e * 2.5 - .3));
           el.style.zIndex = n - i;
@@ -818,7 +821,7 @@
     close.type = "button";
     close.setAttribute("aria-label", "닫기");
     const s = { x: new Spring(0, .46, .84), y: new Spring(0, .46, .84), w: new Spring(0, .46, .88), h: new Spring(0, .46, .88), r: new Spring(24, .46), o: new Spring(0, .4) };
-    let from = null, post = null, index = 0;
+    let from = null, post = null, index = 0, needW = 0, needH = 0;
 
     function target() {
       const vw = window.innerWidth, vh = window.innerHeight;
@@ -844,6 +847,8 @@
       if (!from || s.o.t !== 1) return;
       const t = target();
       intro.style.width = t.w + "px";
+      needW = t.w - parseFloat(getComputedStyle(intro).paddingRight) + 24;
+      needH = Math.min(intro.offsetHeight, t.h);
       Object.keys(t).forEach(function (k) { s[k].to(t[k]); });
       drawArt(t);
     }
@@ -927,7 +932,9 @@
         sheet.style.height = Math.max(1, s.h.x) + "px";
         sheet.style.borderRadius = Math.max(0, s.r.x) + "px";
         sheet.style.transform = "translate(" + s.x.x + "px," + s.y.x + "px)";
-        intro.style.opacity = close.style.opacity = Math.max(0, (o - .35) / .65);
+        // 카드가 소개를 다 담을 만큼 커야 글자가 보인다. 여백 24px 안에서 나타나고 사라진다
+        const fits = 1 - Math.max(needW - s.w.x, needH - s.h.x) / 24;
+        intro.style.opacity = close.style.opacity = Math.max(0, Math.min((o - .35) / .65, fits));
       }
     };
   }
