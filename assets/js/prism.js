@@ -349,7 +349,7 @@
   function foldsView(box) {
     const list = box.querySelector(".folds");
     const links = Array.from(list.querySelectorAll(".fold-link")), n = links.length;
-    const title = box.querySelector(".poster-title"), sub = box.querySelector(".poster-sub");
+    const title = box.querySelector(".poster-title"), sub = box.querySelector(".poster-sub"), below = sub || box.querySelector(".poster-lead");
     const nav = document.querySelector(".navbar-custom"), brand = nav.querySelector(".navbar-brand");
     const large = window.matchMedia("(min-width: 992px)");
     const posts = links.map(function (a) { return Object.assign(readPost(a), { short: a.querySelector(".fold-title").textContent, label: a.querySelector(".fold-date").textContent }); });
@@ -382,10 +382,10 @@
     // 첫 결이 제목과 부제를 덮지 않는 가장 큰 기울기: 다크 모드에서는 흰 글자라 밝은 결과 겹치면 안 보인다
     function clearSlope(most, top) {
       const words = [[title.offsetLeft + title.offsetWidth, title.offsetTop + title.offsetHeight * .93]];
-      if (sub) {
+      if (below) {
         const range = document.createRange(), left = box.getBoundingClientRect().left;
-        range.selectNodeContents(sub);
-        words.push([range.getBoundingClientRect().right - left, sub.offsetTop + sub.offsetHeight]);
+        range.selectNodeContents(below);
+        words.push([range.getBoundingClientRect().right - left, below.offsetTop + below.offsetHeight]);
       }
       return words.reduce(function (m, w) {
         const right = w[0] / W;
@@ -442,7 +442,9 @@
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
       svg.textContent = "";
       rows = posts.map(function (p, i) {
-        const width = W * (narrow ? .92 : .76) - start - size * 2.4;
+        // 앞의 이름표는 날짜보다 길 수 있다 (소개의 섹션 이름)
+        pen.font = "600 " + size * .62 + "px \"Pretendard Variable\", Pretendard, sans-serif";
+        const width = W * (narrow ? .92 : .76) - start - Math.max(size * 2.4, pen.measureText(p.label).width + size * .8);
         return {
           title: line("fold-t" + i, "fold-name", size, [
             { text: p.label, cls: "fold-day", size: size * .62 },

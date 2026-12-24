@@ -6,12 +6,29 @@
   const real = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind) {
     if (kind !== "webgl") return real.apply(this, arguments);
-    const c = this, pen = real.call(c, "2d"); let pal = null, vp = [1, 1], sky = 0;
+    const c = this, pen = real.call(c, "2d"); let pal = null, vp = [1, 1], sky = 0; const U = {};
     const f = { getProgramParameter: () => true, getUniformLocation: (p, n) => n, viewport: (x, y, w, h) => { vp = [w, h]; },
-      uniform1f: (n, v) => { if (n === "uSky") sky = v; }, uniform3fv: (n, v) => { if (n === "uPal[0]") pal = Array.from(v); },
-      drawArrays: () => { const g = pen.createLinearGradient(0, c.height - vp[1], vp[0], c.height);
+      uniform1f: (n, v) => { U[n] = v; if (n === "uSky") sky = v; }, uniform1fv: (n, v) => { U[n] = Array.from(v); }, uniform2f: (n, x, y) => { U[n] = [x, y]; }, uniform3fv: (n, v) => { U[n] = Array.from(v); if (n === "uPal[0]") pal = Array.from(v); },
+      drawArrays: () => { if (U.uBands) { bands(); return; } const g = pen.createLinearGradient(0, c.height - vp[1], vp[0], c.height);
         for (let i = 0; i < 4; i++) g.addColorStop(i / 3, "rgb(" + [0, 1, 2].map(k => Math.round(255 * Math.pow(pal ? pal[i * 3 + k] : 1, 1 / 2.2))) + ")");
         pen.fillStyle = g; pen.fillRect(0, 0, c.width, c.height); if (sky) { pen.fillStyle = "#000"; pen.beginPath(); pen.moveTo(0, 0); pen.lineTo(vp[0], 0); pen.lineTo(vp[0], c.height - vp[1] * .62); pen.lineTo(0, c.height - vp[1] * .55); pen.fill(); pen.fillStyle = "rgba(0,0,0,.22)"; pen.fillRect(0, 0, c.width, c.height); } } };
+    // 섹션의 결: 셰이더의 bands()와 같은 가장자리에 단순한 그라데이션
+    const css = (a, i) => "rgb(" + [0, 1, 2].map(k => Math.round(255 * Math.pow(a[i * 3 + k], 1 / 2.2))) + ")";
+    function bands() {
+      const [w, h] = vp, top = c.height - h, u = U.uUnit;
+      pen.fillStyle = css(U.uPage, 0); pen.fillRect(0, top, w, h);
+      for (let i = 0; i <= U.uCount; i++) {
+        pen.beginPath(); pen.moveTo(0, top + h);
+        for (let k = 0; k <= 60; k++) {
+          const x = k / 60, cy = U["uY[0]"][i] - U["uSlope[0]"][i] * x + .030 * Math.sin(x * 3.1 + i * .42 + U.uSeed + (U.uPoint[0] - .5) * .7) + .009 * Math.sin(x * 7.3 - i * .8 + U.uSeed * 2);
+          pen.lineTo(x * w, top + cy * u);
+        }
+        pen.lineTo(w, top + h);
+        if (i < U.uCount) { const g = pen.createLinearGradient(0, 0, w, 0); ["uDeep[0]", "uMid[0]", "uLight[0]", "uGlow[0]"].forEach((n, k) => g.addColorStop(k / 3, css(U[n], i))); pen.fillStyle = g; }
+        else pen.fillStyle = css(U.uPage, 0);
+        pen.shadowColor = "rgba(90,95,130,.35)"; pen.shadowBlur = 14; pen.shadowOffsetY = -3; pen.fill(); pen.shadowColor = "transparent";
+      }
+    }
     return new Proxy({}, { get: (t, k) => f[k] || (/^[A-Z_]+$/.test(k) ? 1 : () => ({})) });
   };
   if (slow !== 1) {
@@ -23,7 +40,7 @@
   Element.prototype.setPointerCapture = function (id) { try { cap.call(this, id); } catch (e) {} };
 
   // 매 프레임: 보이는 글자가 자기 알림의 아래 끝이나 앞 알림에 잘렸는지 잰다
-  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("main, footer").forEach(e => { e.style.display = "none"; }));
+  if (Q.has("play")) document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("main, footer").forEach(e => { e.style.display = "none"; }));
   const log = {}; let phase = "처음", frames = 0;
   const op = (el, end) => { let o = 1; for (; el && el !== end; el = el.parentElement) { const s = getComputedStyle(el); if (s.visibility === "hidden") return 0; o *= +s.opacity; } return o; };
   function note(name, o, px, text) {
