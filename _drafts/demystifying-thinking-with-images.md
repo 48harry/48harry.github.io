@@ -11,7 +11,7 @@ tags:
 date: 2026-12-24 16:01:11 +0900
 mathjax: true
 author: Geunyeong Cho
-published: false
+published: true
 ---
 
 논문 : [arXiv 2612.12272](https://arxiv.org/abs/2612.12272) · Bingyang Wang, Xinyan Velocity Yu, Yunjie Tian et al.
