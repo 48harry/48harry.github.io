@@ -11,7 +11,7 @@ tags:
 date: 2026-12-24 16:01:11 +0900
 mathjax: true
 author: Geunyeong Cho
-published: false
+published: true
 ---
 논문 : [arXiv 2612.34628](https://arxiv.org/abs/2612.34628) · Xinglang Zhang, Hang Li, Donglin Bai et al.
 
@@ -66,7 +66,7 @@ ProgramBench 결과다.
 ![Figure 3](/assets/img/papers/2612.34628/fig3.svg)
 *Figure 3. ProgramBench 프로그램별 비용 대비 통과율 (출처: 논문)*
 
-SWE-sweep에서는 SMAT 수정률 11.60%로 가장 강한 기준선인 Mini-swarm + compact(9.60%)보다 약 21% 높았다. 다만 최종 비용은 $232로 다른 방법($154~181)보다 많았다. 같은 9.60%에 도달한 시점끼리 비교하면 비용이 13.4% 적었다. Terminal-Bench 4.1에서는 평균 정확도 68.45%로 pass@$k$(65.48%)보다 2.98%p 높고 비용은 12.6% 적었다.
+SWE-sweep에서는 SMAT 수정률 11.60%로 가장 강한 기준선인 Mini-swarm + compact(9.60%)보다 약 21% 높았다. 다만 최종 비용은 232(dollar)로 다른 방법(154~181(dollar))보다 많았다. 같은 9.60%에 도달한 시점끼리 비교하면 비용이 13.4% 적었다. Terminal-Bench 4.1에서는 평균 정확도 68.45%로 pass@$k$(65.48%)보다 2.98%p 높고 비용은 12.6% 적었다.
 
 ablation에서는 FFmpeg에서 팀 구조 자율 관리가 14.97~22.39%p, 공유 맥락 관리가 추가로 3.02~3.72%p를 더했다. 고정 32명 팀은 FFmpeg에서 $132에서 $428까지 비용을 더 써도 2.34%p만 올랐다.
 
