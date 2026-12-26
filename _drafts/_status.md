@@ -3,6 +3,8 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2026-12-26 12:42 📄 논문 초안: [[feal-the-first-exam-for-agentic-laboratories]] ← https://arxiv.org/abs/2612.25628
+- 2026-12-26 12:42 📄 논문 초안: [[workx-a-privacy-first-and-cost-efficient-ai-assistant]] ← https://arxiv.org/abs/2612.36899
 - 2026-12-24 16:01 📄 논문 초안: [[demystifying-thinking-with-images]] ← https://arxiv.org/abs/2612.12272
 - 2026-12-24 16:01 📄 논문 초안: [[self-managing-agent-teams-achieve-collective-intelligence]] ← https://arxiv.org/abs/2612.34628
 - 2026-12-24 14:14 📤 게시: _posts/2026-12-24-what-matters-right-now-unpacking-attention-misalignment-in-m.md
