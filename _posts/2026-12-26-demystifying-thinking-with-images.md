@@ -8,10 +8,10 @@ tags:
   - AI
   - 머신러닝
   - 평가
-date: 2026-12-24 16:01:11 +0900
 mathjax: true
 author: Geunyeong Cho
 published: true
+date: 2026-12-26 13:18:51 +0900
 ---
 
 논문 : [arXiv 2612.12272](https://arxiv.org/abs/2612.12272) · Bingyang Wang, Xinyan Velocity Yu, Yunjie Tian et al.
@@ -47,12 +47,12 @@ TWI가 왜 성능을 올리는지는 잘 알려져 있지 않다. 세 구성 요
 
 $$ b = \Phi(q, R_{in}(I)), \quad C = R_{crop}(S_b), \quad a = \Phi(q, R_{in}(I), b, C) $$
 
-- $\Phi$: vision-language model, $q$: 질문, $I$: 원본 이미지
-- $R_{in}$, $R_{crop}$: 이미지를 모델의 픽셀 예산에 맞게 줄이는 함수
-- $b$: 예측한 bounding box, $S_b$: crop을 자르는 원본 $S$에서 영역 $b$
-- $C$: 모델에 돌려주는 crop, $a$: 답 또는 다음 grounding
+- $$\Phi$$: vision-language model, $$q$$: 질문, $$I$$: 원본 이미지
+- $$R_{in}$$, $$R_{crop}$$: 이미지를 모델의 픽셀 예산에 맞게 줄이는 함수
+- $$b$$: 예측한 bounding box, $$S_b$$: crop을 자르는 원본 $$S$$에서 영역 $$b$$
+- $$C$$: 모델에 돌려주는 crop, $$a$$: 답 또는 다음 grounding
 
-기본 설정은 $S = I$라서 원본이 픽셀 예산보다 크면 crop에 입력보다 자세한 정보가 담긴다. $S$가 줄인 입력 자체라면 focus는 영역을 키울 뿐 세부를 더하지 못한다. 저자들은 crop을 자르는 원본의 긴 변을 입력의 긴 변으로 나눈 값을 resolution gap이라 부른다.
+기본 설정은 $$S = I$$라서 원본이 픽셀 예산보다 크면 crop에 입력보다 자세한 정보가 담긴다. $$S$$가 줄인 입력 자체라면 focus는 영역을 키울 뿐 세부를 더하지 못한다. 저자들은 crop을 자르는 원본의 긴 변을 입력의 긴 변으로 나눈 값을 resolution gap이라 부른다.
 
 평가는 13개 벤치마크에서 한다. 평균 이미지 면적이 3.5~38.7 메가픽셀인 HRBench8K, HRBench4K, MME-RealWorld-Lite, V*Bench를 고해상도 벤치마크로, 나머지 9개를 일반 벤치마크로 나눈다. ablation은 벤치마크당 300문제 고정 표본을 쓴다. 해상도 통제 실험에는 긴 변이 7,680px 이상인 2,105문제를 모아 긴 변 256, 512, 1,024, 3,840, 7,680px로 줄여 쓴다.
 
