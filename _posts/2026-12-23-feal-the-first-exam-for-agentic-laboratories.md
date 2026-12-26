@@ -11,7 +11,7 @@ tags:
 mathjax: true
 author: Geunyeong Cho
 published: true
-date: 2026-12-26 13:26:06 +0900
+date: 2026-12-23 13:26:06 +0900
 ---
 논문 : [arXiv 2612.25628](https://arxiv.org/abs/2612.25628) · Renxiong Wang, Jingxuan Fan, Xueying Ding et al.
 
