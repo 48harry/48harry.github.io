@@ -2,14 +2,17 @@
 layout: post
 title: "GWM-Elysium-v1: Towards Agent-Driven World Models for Real-Time Omni Streaming Interaction"
 subtitle:
-description: "에이전트가 관리하는 참조 시퀀스로 영상과 소리를 실시간 생성하는 world model을 제안한 논문 리뷰"
-tags: ["paper-review", "AI", "에이전트", "성능"]
+description: 에이전트가 관리하는 참조 시퀀스로 영상과 소리를 실시간 생성하는 world model
+tags:
+  - paper-review
+  - AI
+  - 에이전트
+  - 성능
 date: 2026-12-31 10:36:03 +0900
 mathjax: true
 author: Geunyeong Cho
 published: false
 ---
-
 논문 : [arXiv 2612.45408](https://arxiv.org/abs/2612.45408) · Dianyi Wang, Leheyi De, Shu Yao et al.
 
 ### 배경
@@ -49,8 +52,6 @@ planner는 요청과 관련된 항목만 고친다. 사용자가 사진 속 안�
 
 renderer는 양방향 모델인 MiniMax-H3를 스트리밍용 causal 모델로 바꾼 것이다. 들어오는 영상을 chunk 하나씩(24fps에서 17프레임) 인코딩하고, attention은 chunk 안에서는 양방향, 최근 chunk들의 sliding window에 대해서는 causal로 건다.
 
-<!-- 🖼 Figure 7: chunk 안은 양방향, chunk 사이는 causal인 attention mask — 직접 붙여넣기 -->
-
 학습은 네 단계다.
 
 - 1단계: 7개 과제를 함께 학습한 양방향 teacher를 만든다. 영상과 소리가 같은 시간값을 공유하는 flow matching을 쓴다.
@@ -59,8 +60,6 @@ renderer는 양방향 모델인 MiniMax-H3를 스트리밍용 causal 모델로 �
 - 4단계: Self Gradient Forcing과 distribution matching distillation(DMD)으로 student가 자기 생성 결과를 기록으로 쓰면서 4단계 denoising을 배운다.
 
 4단계의 핵심 기법이 segment-aligned scoring이다. 채점 창을 고정하면 서로 다른 두 지시에 걸칠 수 있다. 그렇다고 지시별 구간만 따로 채점하면 전환 시점의 시각 맥락이 사라진다. 그래서 다중 이벤트 rollout마다 한 지시가 적용되는 구간 하나를 골라 그 지시로만 채점하고, 지시가 바뀐 뒤의 구간이면 teacher와 critic에게 student가 전환 직전에 만든 마지막 프레임도 함께 준다.
-
-<!-- 🖼 Figure 10: 지시가 바뀐 뒤 구간을 전환 직전 프레임과 함께 채점하는 segment-aligned scoring — 직접 붙여넣기 -->
 
 실시간 서빙을 위해 인코딩, denoising, 디코딩을 여러 GPU에 나눠 pipeline으로 돌리고, 조건이 바뀌면 segmented KV cache를 제자리에서 갱신한다. 공간 상호작용에서는 정적인 장면을 3D Gaussian splatting으로 그리고, 생성한 동적 사건 영상을 현재 시점에 합성한다. 2단계 회전 재투영으로 헤드셋은 영상 생성 속도와 별개로 화면 갱신마다 머리 움직임에 반응한다.
 
@@ -100,9 +99,3 @@ segment-aligned scoring의 효과는 238개 다중 턴 세션에서 쟀다.
 - 대부분의 벤치마크 점수가 VLM이나 LLM 평가자 채점이고, StreamAV-Bench에서 비교 대상은 원래 프롬프트를, GWM-Elysium-v1은 에이전트가 다듬은 조건을 썼다. 일부 비교에는 planner의 효과가 섞여 있다.
 - 기반 모델 대비 개선 폭은 과제마다 크게 다르다. OpenVE-Bench와 SolarRenderer에서는 차이가 작다.
 - H200 노드 두 개가 필요한 구성이라, 일반 사용자 환경에서의 실시간성과는 거리가 있다.
-
-### 마치면서
-
-<!-- ✏️ 내 생각 -->
-
-<!-- ✏️ 마치면서에 내 생각을 쓰고, 다 고쳤으면 위의 published를 true로 -->
