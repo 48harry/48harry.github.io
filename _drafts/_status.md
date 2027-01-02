@@ -3,6 +3,7 @@
 GitHub Actions가 쓰는 파일입니다. 실패한 링크는 다음 동기화 때 자동으로 다시 시도하고, 3번 실패하면 멈춰요.
 그 뒤에 다시 시도하려면 그 링크의 ❌ 줄들을 지우세요. 수집함은 그대로 두면 됩니다.
 
+- 2027-01-02 12:19 📤 게시: _posts/2027-01-02-when-agents-can-rewrite-model-weights.md
 - 2026-12-31 10:36 📄 논문 초안: [[when-agents-can-rewrite-model-weights]] ← https://arxiv.org/abs/2612.44245
 - 2026-12-31 10:36 📄 논문 초안: [[gwm-elysium-v1-towards-agent-driven-world-models-for-real-ti]] ← https://arxiv.org/abs/2612.45408
 - 2026-12-26 13:26 📤 게시: _posts/2026-12-26-feal-the-first-exam-for-agentic-laboratories.md

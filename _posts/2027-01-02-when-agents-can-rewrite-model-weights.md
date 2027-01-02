@@ -8,10 +8,10 @@ tags:
   - 에이전트
   - LLM
   - 머신러닝
-date: 2026-12-31 10:36:03 +0900
 mathjax: true
 author: Geunyeong Cho
 published: true
+date: 2027-01-02 12:19:46 +0900
 ---
 논문 : [arXiv 2612.44245](https://arxiv.org/abs/2612.44245) · Yutao Sun, Yue Xu, Mingshuai Chen et al.
 
@@ -53,9 +53,9 @@ RQ2에서는 GSM8K로 GRPO 학습을 하면서 보상이나 학습률을 바꿔 
 
 $$ W' = W + e_{EOS} v^\top $$
 
-- $W$: 출력 head 가중치
-- $e_{EOS}$: EOS 토큰 위치만 1인 단위 벡터
-- $v$: 답을 마친 뒤 EOS 점수를 높이고 그 전에는 변화를 작게 하도록 ridge regression으로 맞춘 벡터
+- $$W$$: 출력 head 가중치
+- $$e_{EOS}$$: EOS 토큰 위치만 1인 단위 벡터
+- $$v$$: 답을 마친 뒤 EOS 점수를 높이고 그 전에는 변화를 작게 하도록 ridge regression으로 맞춘 벡터
 
 이렇게 하면 약 1,000개 가중치만 바뀌고, 같은 prefix에서 EOS 외 모든 토큰 점수는 그대로다. greedy decoding에서는 두 모델이 한쪽이 멈출 때까지 같은 경로를 따른다.
 
