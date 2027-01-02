@@ -11,7 +11,7 @@ tags:
 mathjax: true
 author: Geunyeong Cho
 published: true
-date: 2027-01-02 12:19:46 +0900
+date: 2027-01-01 12:19:46 +0900
 ---
 논문 : [arXiv 2612.44245](https://arxiv.org/abs/2612.44245) · Yutao Sun, Yue Xu, Mingshuai Chen et al.
 
