@@ -9,7 +9,6 @@ mathjax: true
 author: Geunyeong Cho
 published: false
 ---
-
 논문 : [arXiv 2612.44721](https://arxiv.org/abs/2612.44721) · Haoxing Chen, Kun Chen, Xueyi Chen et al.
 
 ### 배경
